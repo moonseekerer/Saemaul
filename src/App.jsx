@@ -43,6 +43,8 @@ const Community = lazy(() => import('./pages/Community/Community'));
 const Chatbot = lazy(() => import('./pages/Chatbot/Chatbot'));
 const BookReader = lazy(() => import('./pages/BookReader/BookReader'));
 
+const Home = lazy(() => import('./pages/Home/Home'));
+
 const NavItem = ({ label, to }) => (
   <NavLink
     to={to || '#!'}
@@ -851,122 +853,8 @@ function App() {
       <main>
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-saemaul-green animate-spin" aria-label="Loading" /></div>}>
         <Routes>
-          <Route path="/" element={
-            <>
-              {/* Hero Section */}
-              <section className="relative pt-32 pb-16 sm:pt-40 sm:pb-24 lg:pt-48 lg:pb-32 overflow-hidden min-h-[80vh] flex items-center">
-            <div className="absolute inset-0 z-0">
-              <img 
-                src="/assets/national-sm-map.png" 
-                alt="Global Connection Map" 
-                className="w-full h-full object-cover opacity-30 sm:opacity-40"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-transparent to-slate-50" />
-            </div>
+          <Route path="/" element={<Home onWatchVideo={() => setIsVideoOpen(true)} />} />
 
-            <div className="container mx-auto px-6 relative z-10">
-              <div className="max-w-4xl mx-auto text-center animate-fade-in flex flex-col items-center">
-                <span className="inline-block px-4 py-1.5 mb-6 rounded-full bg-saemaul-green/10 text-saemaul-green text-xs sm:text-sm font-bold break-keep">
-                  {t('hero.badge')}
-                </span>
-                <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-black text-slate-900 leading-[1.2] sm:leading-tight mb-6 tracking-tight break-keep">
-                  {t('hero.title1')} <br />
-                  <span className="text-saemaul-green">{t('hero.title2')}</span>
-                </h1>
-                <p className="text-slate-600 text-sm sm:text-base md:text-lg max-w-2xl mb-10 leading-relaxed font-medium break-keep mx-auto">
-                  {t('hero.subtitle')}
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full sm:w-auto justify-center">
-                  <button 
-                    onClick={() => setIsVideoOpen(true)}
-                    className="px-8 py-3.5 sm:py-4 rounded-full font-bold border-2 border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300 bg-white/50 backdrop-blur-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Play size={16} className="fill-slate-600 text-slate-600" />
-                    {t('hero.cta_demo')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Feature Grid */}
-          <section className="py-24 bg-white relative">
-            <div className="container mx-auto px-6">
-              <div className="text-center max-w-3xl mx-auto mb-20">
-                <h2 className="text-4xl font-black text-slate-900 mb-4">
-                  {t('features.title')}
-                </h2>
-                <p className="text-slate-500 font-medium">
-                  {t('features.subtitle')}
-                </p>
-              </div>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-                <FeatureCard 
-                  icon={Bot}
-                  title={t('features.card3.title')}
-                  description={t('features.card3.desc')}
-                  color="emerald"
-                  learnMoreText={t('features.learn_more')}
-                  to="/chatbot"
-                />
-                <FeatureCard 
-                  icon={Home}
-                  title={t('features.card2.title')}
-                  description={t('features.card2.desc')}
-                  color="amber"
-                  learnMoreText={t('features.learn_more')}
-                  to="/community"
-                />
-                <FeatureCard 
-                  icon={UserCheck}
-                  title={t('features.card1.title')}
-                  description={t('features.card1.desc')}
-                  color="blue"
-                  learnMoreText={t('features.learn_more')}
-                  to="/saemaul-test"
-                />
-                <FeatureCard 
-                  icon={BookOpen}
-                  title={t('features.card4.title')}
-                  description={t('features.card4.desc')}
-                  color="indigo"
-                  learnMoreText={t('features.learn_more')}
-                  to="/hub"
-                />
-              </div>
-            </div>
-          </section>
-
-              {/* Feedback Invitation Banner Card */}
-              <section className="py-16 bg-slate-50">
-                <div className="container mx-auto px-6 max-w-5xl">
-                  <div className="bg-gradient-to-r from-slate-900 to-slate-950 p-8 sm:p-12 rounded-[32px] border border-slate-800 relative overflow-hidden shadow-xl flex flex-col md:flex-row items-center justify-between gap-8 group">
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(0,146,71,0.12),transparent_50%)]" />
-                    <div className="text-left relative z-10 max-w-xl">
-                      <div className="inline-flex items-center gap-2 px-3.5 py-1 bg-saemaul-green/10 text-saemaul-green text-xs font-bold rounded-full border border-saemaul-green/20 mb-4 uppercase tracking-wider">
-                        Feedback & Community
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-black text-white mb-3 tracking-tight">{t('app.feedbackBanner.title')}</h3>
-                      <p className="text-slate-400 text-sm sm:text-base leading-relaxed font-medium">
-                        {t('app.feedbackBanner.desc')}
-                      </p>
-                    </div>
-                    <Link 
-                      to="/feedback" 
-                      className="btn-primary py-3.5 px-8 text-sm font-bold shadow-lg shadow-saemaul-green/20 relative z-10 hover:-translate-y-1 transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer"
-                    >
-                      <MessageSquare size={16} />
-                      {t('app.feedbackBanner.cta')}
-                    </Link>
-                  </div>
-                </div>
-              </section>
-
-              {/* Partner Marquee */}
-              <PartnerBanner />
-            </>
-          } />
           <Route path="/saemaul-test" element={<SaemaulTest />} />
           <Route path="/test" element={<LeadershipTest />} />
           <Route path="/spirit-test" element={<SpiritTest />} />

@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap');
+
 @font-face {
     font-family: 'Presentation';
     src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2404@1.0/Freesentation-1Thin.woff2') format('woff2');
@@ -195,3 +197,9 @@
   }
 }
 
+
+
+/* 메인페이지 편집 스타일용 세리프 디스플레이 */
+.font-serif-display {
+    font-family: 'Noto Serif KR', 'Nanum Myeongjo', Georgia, serif;
+}
