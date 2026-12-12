@@ -122,15 +122,33 @@ const resources = {
   }
 };
 
+const savedLang = (() => {
+  try {
+    const v = localStorage.getItem('saemaul-lang');
+    return v === 'ko' || v === 'en' ? v : null;
+  } catch {
+    return null;
+  }
+})();
+
 i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: "ko", // 기본 언어
+    lng: savedLang || "ko", // 저장된 언어 우선, 없으면 기본 한국어
     fallbackLng: "en", // 실패할 경우 대체 언어
     interpolation: {
       escapeValue: false // React 자체가 XSS 취약점을 막아주므로 false로 설정
     }
   });
+
+// 언어 변경 시 선택을 저장해 새로고침·페이지 이동 후에도 유지
+i18n.on('languageChanged', (lng) => {
+  try {
+    localStorage.setItem('saemaul-lang', lng);
+  } catch {
+    // 저장 실패 시 무시
+  }
+});
 
 export default i18n;

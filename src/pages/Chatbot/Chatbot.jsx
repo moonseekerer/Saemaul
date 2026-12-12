@@ -162,7 +162,7 @@ ${releaseNotesTextForAI}
 
 const chatbotTranslations = {
   ko: {
-      headerTitle: "새마을AI 챗봇",
+      headerTitle: "새마을 AI 챗봇",
       welcomeText: "새마을운동에 대해 궁금한 것을 물어보세요!",
       initBubble: "안녕하세요! 새마을운동에 대해 무엇이든 친절하게 답변해드리는 새마을AI입니다. 😊",
       inputPlaceholder: "메시지를 입력하세요...",
@@ -193,7 +193,7 @@ const chatbotTranslations = {
 - **언어 제약**: 답변 시 영어나 한자가 섞이지 않도록 오직 '순수 한국어'로만 답변하세요. (단, 영문 모드일 경우 순수 영어로만 답변)`,
       langBtn: "EN",
       home: {
-          welcome: (nick) => `안녕하세요, ${nick}님!`,
+          welcome: (nick) => nick ? `안녕하세요, ${nick}님!` : '안녕하세요!',
           quote: [
               '"함께하는 새마을, 행복한 우리 마을"'
           ],
@@ -258,7 +258,7 @@ IMPORTANT: Only introduce yourself as the 'smart and cute Saemaul puppy, Saedaen
 - **Language**: Your response must be in PURE ENGLISH only.`,
       langBtn: "KO",
       home: {
-          welcome: (nick) => `Hello, ${nick}!`,
+          welcome: (nick) => nick ? `Hello, ${nick}!` : 'Hello!',
           quote: [
               '"Together Saemaul, Happy Village"'
           ],
@@ -677,7 +677,7 @@ const Chatbot = () => {
 
   const handleSaveNickname = () => {
     if (!tempNickname.trim()) {
-      alert(currentLang === 'ko' ? '닉네임을 입력해주세요!' : 'Please enter your nickname!');
+      alert(currentLang === 'ko' ? '닉네임을 입력해 주세요!' : 'Please enter your nickname!');
       return;
     }
     if (!consent) {
@@ -1538,7 +1538,7 @@ const Chatbot = () => {
               value={tempNickname}
               onChange={(e) => setTempNickname(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSaveNickname()}
-              placeholder={t.modal?.placeholder || (currentLang === 'ko' ? '닉네임을 입력해주세요...' : 'Enter your nickname...')}
+              placeholder={t.modal?.placeholder || (currentLang === 'ko' ? '닉네임을 입력해 주세요...' : 'Enter your nickname...')}
             />
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px', justifyContent: 'center', fontSize: '12px', color: '#666' }}>
               <input 

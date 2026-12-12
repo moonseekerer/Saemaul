@@ -243,7 +243,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
     e.preventDefault();
     const amount = parseInt(adminPointInput, 10);
     if (isNaN(amount) || amount <= 0) {
-      alert('유효한 포인트를 입력해주세요. (양수)');
+      alert('유효한 포인트를 입력해 주세요. (양수)');
       return;
     }
     const finalAmount = adjustMode === 'give' ? amount : -amount;

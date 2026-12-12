@@ -23,7 +23,7 @@ const SEO_MAP = {
     keywords: '3대정신, 근면, 자조, 협동, 정신 진단'
   },
   '/chatbot': {
-    title: '새마을AI 챗봇 새댕이 | 새마을-SDGs',
+    title: '새마을 AI 챗봇 새댕이 | 새마을-SDGs',
     description: '새댕이 AI 챗봇에게 새마을운동 10년사와 영광의 발자취 성공 사례를 물어보고 정확한 답변과 이북 링크를 제공받으세요.',
     keywords: '새마을 챗봇, AI 새댕이, Llama3, 돗재도로, 구담교, RAG, 팩트체크'
   },

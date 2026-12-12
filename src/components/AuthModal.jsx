@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Mail, Lock, User, Sparkles, ShieldCheck, AlertCircle } from 'lucide-react';
 import { 
   signInWithEmailAndPassword, 
@@ -12,8 +12,13 @@ import { auth, db } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { ensureUserProfile } from '../utils/points';
 
-export default function AuthModal({ isOpen, onClose }) {
-  const [activeTab, setActiveTab] = useState('login'); // 'login' | 'signup' | 'nickname'
+export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
+  const [activeTab, setActiveTab] = useState(initialTab); // 'login' | 'signup' | 'nickname'
+
+  // 모달이 열릴 때마다 요청된 탭으로 초기화
+  useEffect(() => {
+    if (isOpen) setActiveTab(initialTab);
+  }, [isOpen, initialTab]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
