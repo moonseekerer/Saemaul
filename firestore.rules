@@ -108,17 +108,11 @@ service cloud.firestore {
 
     // 10. 주민 의견 피드백 규칙 (Feedbacks)
     match /feedbacks/{feedbackId} {
-      // 주의: Feedback 페이지는 where 조건 없이 전체 컬렉션을 구독한다.
-      // Firestore 규칙은 필터가 아니므로, 여기서 비공개 글 읽기를 막으면
-      // 관리자 외 모든 사용자의 목록 쿼리 자체가 permission-denied로 깨진다.
-      // 그래서 읽기는 일단 유지한다. 즉 isPrivate는 현재 UI 마스킹일 뿐이며,
-      // 본문과 password 해시가 API로는 그대로 노출된다.
-      // 제대로 막으려면 먼저 Feedback.jsx 쿼리를 공개 글(where isPrivate==false)과
-      // 본인/관리자 글로 나눈 뒤, 이 규칙을 아래처럼 조여야 한다:
-      //   allow read: if resource.data.get('isPrivate', false) == false ||
-      //     (request.auth != null && (request.auth.uid == resource.data.get('writerUid', '') ||
-      //       request.auth.token.email == 'anstlr6665@gmail.com'));
-      allow read: if true;
+      // Feedback.jsx가 공개 글(where isPrivate==false)과 본인 비공개 글을
+      // 분리 구독하므로, 비공개 글은 작성자 본인/관리자만 읽을 수 있다.
+      allow read: if resource.data.get('isPrivate', false) == false ||
+        (request.auth != null && (request.auth.uid == resource.data.get('writerUid', '') ||
+          request.auth.token.email == 'anstlr6665@gmail.com'));
       // 비로그인 작성은 허용하되 writerUid 위조는 막는다 (게스트는 null, 로그인은 본인 uid만).
       allow create: if (request.auth == null && request.resource.data.get('writerUid', null) == null) ||
         (request.auth != null && request.resource.data.get('writerUid', null) == request.auth.uid);

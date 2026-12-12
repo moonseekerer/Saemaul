@@ -19,18 +19,14 @@ import {
 import { useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BADGES_LIST } from '../../utils/points';
+import { chatCompletion } from '../../utils/aiProxy';
 import './Chatbot.css';
 import TurnstileWidget, { turnstileEnabled, verifyTurnstileToken } from '../../components/TurnstileWidget';
 import { Bot, Trash2, Copy, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
 import UserListModal from '../../components/UserListModal';
 import UserProfileModal from '../../components/UserProfileModal';
 
-const apiKeys = [
-    import.meta.env.VITE_GROQ_API_KEY_1 || '',
-    import.meta.env.VITE_GROQ_API_KEY_2 || '',
-    import.meta.env.VITE_GROQ_API_KEY_3 || ''
-].filter(Boolean);
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+// AI 호출은 Cloudflare Worker 프록시를 경유한다 (API 키는 서버 secret에 보관)
 
 const Typewriter = ({ text, speed = 20, onComplete }) => {
   const [displayedText, setDisplayedText] = useState('');
@@ -838,86 +834,45 @@ const Chatbot = () => {
     if (user) await saveMessageToFirestore(newUserMsg);
     await collectQuestionForAdmin(text);
 
-    const modelsToTry = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
-    let success = false;
-    let lastError = null;
+    try {
+      const answer = await chatCompletion(
+        [
+          {
+            role: 'system',
+            content: t.systemPrompt(nickname) + `\n\n[학습 문서 내용]\n` + finalContext
+          },
+          { role: 'user', content: text }
+        ],
+        { temperature: 0.2 }
+      );
 
-    for (const model of modelsToTry) {
-      if (success) break;
+      const botTime = new Date().toLocaleTimeString(currentLang === 'ko' ? 'ko-KR' : 'en-US', {hour: '2-digit', minute:'2-digit'});
+      setIsLoading(false);
 
-      for (let i = 0; i < apiKeys.length; i++) {
-        const currentKey = apiKeys[i];
-        if (!currentKey) continue;
+      const botMsgId = (Date.now() + 1).toString();
+      const newBotMsg = { id: botMsgId, text: answer, type: 'bot', time: botTime, isNew: true };
 
-        try {
-          const response = await fetch(GROQ_API_URL, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer ' + currentKey
-            },
-            body: JSON.stringify({
-              model: model,
-              messages: [
-                { 
-                  role: 'system', 
-                  content: t.systemPrompt(nickname) + `\n\n[학습 문서 내용]\n` + finalContext 
-                },
-                { role: 'user', content: text }
-              ],
-              temperature: 0.2
-            })
-          });
+      let tempHistory = [...newHistory, newBotMsg];
+      setChatHistory(tempHistory);
 
-          const data = await response.json();
-          
-          if (response.ok) {
-            const answer = data.choices?.[0]?.message?.content || data.response || "응답을 파싱할 수 없습니다.";
-            const botTime = new Date().toLocaleTimeString(currentLang === 'ko' ? 'ko-KR' : 'en-US', {hour: '2-digit', minute:'2-digit'});
-            
-            setIsLoading(false); // 로딩 종료
+      const typingDuration = Math.min(answer.length * 15, 1500);
+      await new Promise(resolve => setTimeout(resolve, typingDuration + 300));
 
-            // 문단 단위 분할 제거: 전체 문장을 한 번에 출력 (복사 용이)
-            const botMsgId = (Date.now() + 1).toString();
-            const newBotMsg = { id: botMsgId, text: answer, type: 'bot', time: botTime, isNew: true };
-            
-            let tempHistory = [...newHistory, newBotMsg];
-            setChatHistory(tempHistory);
-            
-            // 전체 길이에 맞춘 타이핑 대기 시간 설정 (최대 1.5초 대기 가드 추가)
-            const typingDuration = Math.min(answer.length * 15, 1500); 
-            await new Promise(resolve => setTimeout(resolve, typingDuration + 300));
-            
-            // 타이핑 완료 처리 (버튼 등 활성화를 위해)
-            tempHistory = tempHistory.map(m => m.id === botMsgId ? { ...m, isNew: false } : m);
-            setChatHistory(tempHistory);
-            
-            // Firestore 저장
-            if (user) await saveMessageToFirestore({ text: answer, type: 'bot', time: botTime });
-            
-            localStorage.setItem('saemaul_chat_history', JSON.stringify(tempHistory));
-            success = true;
-            break; // API 키 루프 탈출
-          } else {
-            lastError = data.error?.message || "알 수 없는 오류";
-            // Rate limit 발생 시 다음 키나 다음 모델로 넘어감
-            console.warn(`Model ${model} failed with key ${i}: ${lastError}`);
-          }
-        } catch (e) {
-          console.error(e);
-          lastError = "네트워크 오류 또는 연결 실패";
-        }
-      }
-    }
+      tempHistory = tempHistory.map(m => m.id === botMsgId ? { ...m, isNew: false } : m);
+      setChatHistory(tempHistory);
 
-    if (!success) {
+      if (user) await saveMessageToFirestore({ text: answer, type: 'bot', time: botTime });
+
+      localStorage.setItem('saemaul_chat_history', JSON.stringify(tempHistory));
+    } catch (e) {
+      console.error(e);
       const botTime = new Date().toLocaleTimeString(currentLang === 'ko' ? 'ko-KR' : 'en-US', {hour: '2-digit', minute:'2-digit'});
       const errorMsg = { id: (Date.now()+1).toString(), text: `🚫 **응답 실패:**\n일시적으로 답변을 생성할 수 없습니다. 잠시 후 다시 시도해 주세요.`, type: 'bot', time: botTime };
       const finalHistory = [...newHistory, errorMsg];
       setChatHistory(finalHistory);
       localStorage.setItem('saemaul_chat_history', JSON.stringify(finalHistory));
     }
-    
+
     setIsLoading(false);
   };
 
