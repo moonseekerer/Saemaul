@@ -13,10 +13,10 @@ const resources = {
         join: "커뮤니티 가입"
       },
       hero: {
-        badge: "1970년대 역사 실화부터 인터랙티브 테스트까지",
+        badge: "새마을운동과 SDGs를 배우는 학생·연구자·주민을 위한 플랫폼",
         title1: "더 안전하고 행복한 세상을 향하여,",
         title2: "디지털로 꽃피우다",
-        subtitle: "역사 아카이브 속 '진짜' 성공 실화들을 탐색하고, 나만의 새마을 리더십과 6대 정신(근면·자조·협동·나눔·봉사·창조) 유형을 분석해 보세요. 똑똑한 AI 마스코트 새댕이, 그리고 디지털 마을회관 이웃들과 함께 더 나은 공동체의 내일을 만들어갑니다.",
+        subtitle: "새마을운동의 역사 자료와 SDGs 지식을 한곳에서 살펴보고, 리더십 테스트와 AI 챗봇 새댕이, 마을회관 커뮤니티로 직접 참여할 수 있는 학습·교류 공간입니다.",
         cta_start: "플랫폼 시작하기",
         cta_demo: "체험 영상 보기"
       },
@@ -72,10 +72,10 @@ const resources = {
         join: "Join Community"
       },
       hero: {
-        badge: "From 1970s historical facts to interactive tests",
+        badge: "For students, researchers, and residents learning Saemaul Undong and the SDGs",
         title1: "Towards a Safer and Happier World,",
         title2: "Blooming in digital era",
-        subtitle: "Explore real success stories in historical archives and analyze your Saemaul leadership archetype and 6 core values. Join AI mascot Saedaeng-i and neighbors in the digital village hall to build a brighter community.",
+        subtitle: "Explore Saemaul Undong history and SDG resources in one place, and take part through a leadership test, the AI chatbot Saedaeng-i, and the village hall community.",
         cta_start: "Start Platform",
         cta_demo: "Watch Demo"
       },

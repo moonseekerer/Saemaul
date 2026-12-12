@@ -21,6 +21,7 @@ import {
   Tag,
   ArrowRight,
   Trash2,
+  Pencil,
   XCircle,
   Loader2,
   Search,
@@ -296,6 +297,13 @@ const Community = ({ onSelectUser }) => {
   const [selectedCategory, setSelectedCategory] = useState('일반');
   const [locationInput, setLocationInput] = useState('');
   const [isWriting, setIsWriting] = useState(false);
+  const [isSubmittingPost, setIsSubmittingPost] = useState(false);
+  const submittingPostRef = useRef(false);
+
+  // Post Editing (inline)
+  const [editingPostId, setEditingPostId] = useState(null);
+  const [editText, setEditText] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   
   // Image Compression
   const [attachedImage, setAttachedImage] = useState(null);
@@ -905,25 +913,53 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
 
   const handleImageSelection = (e) => {
     const file = e.target.files[0];
+    // 같은 파일을 다시 선택해도 onChange가 동작하도록 입력값 초기화
+    e.target.value = '';
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert(`이미지 파일만 첨부할 수 있습니다. 선택한 파일(${file.name})은 이미지가 아닙니다.`);
+      return;
+    }
     setIsCompressing(true);
+    const failImage = (message) => {
+      setIsCompressing(false);
+      alert(message);
+    };
     const reader = new FileReader();
+    reader.onerror = () => failImage('이미지 파일을 읽는 중 오류가 발생했습니다. 다른 이미지로 다시 시도해 주세요.');
     reader.onload = (evt) => {
       const img = new Image();
+      img.onerror = () => failImage('이미지를 불러올 수 없습니다. 손상되었거나 지원하지 않는 형식일 수 있습니다. 다른 이미지로 다시 시도해 주세요.');
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width, height = img.height;
-        const MAX = 800;
-        if (width > height) {
-          if (width > MAX) { height = Math.round(height * (MAX / width)); width = MAX; }
-        } else {
-          if (height > MAX) { width = Math.round(width * (MAX / height)); height = MAX; }
+        try {
+          const canvas = document.createElement('canvas');
+          let width = img.width, height = img.height;
+          const MAX = 800;
+          if (width > height) {
+            if (width > MAX) { height = Math.round(height * (MAX / width)); width = MAX; }
+          } else {
+            if (height > MAX) { width = Math.round(width * (MAX / height)); height = MAX; }
+          }
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            failImage('이미지를 처리할 수 없습니다. 다른 이미지로 다시 시도해 주세요.');
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+          // Firestore 문서 1MiB 제한: base64 문자열 길이가 곧 바이트 수
+          const MAX_IMAGE_BYTES = 1024 * 1024;
+          if (dataUrl.length > MAX_IMAGE_BYTES) {
+            failImage(`압축 후에도 이미지 크기가 ${(dataUrl.length / (1024 * 1024)).toFixed(2)}MiB로, 게시글 저장 한도인 1MiB를 초과합니다. 더 작은 해상도의 이미지를 첨부해 주세요.`);
+            return;
+          }
+          setAttachedImage(dataUrl);
+          setIsCompressing(false);
+        } catch (err) {
+          console.error('Image compression error:', err);
+          failImage('이미지 압축 중 오류가 발생했습니다. 다른 이미지로 다시 시도해 주세요.');
         }
-        canvas.width = width; canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        setAttachedImage(canvas.toDataURL('image/jpeg', 0.6));
-        setIsCompressing(false);
       };
       img.src = evt.target.result;
     };
@@ -932,7 +968,9 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
 
   const handleSubmitPost = async (e) => {
     e.preventDefault();
-    if (!user || !postText.trim()) return;
+    if (!user || !postText.trim() || submittingPostRef.current) return;
+    submittingPostRef.current = true;
+    setIsSubmittingPost(true);
     
     // 자동 SDG 라벨 분류 로직
     let finalCategory = selectedCategory;
@@ -976,12 +1014,55 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
       } catch (pointErr) {
         console.error("Failed to add post point:", pointErr);
       }
-    } catch (e) { alert("작성 에러"); }
+    } catch (e) {
+      console.error("Post submit error:", e);
+      if (e?.message && (e.message.includes('1,048,576') || e.message.includes('1048576') || /larger than|maximum size/i.test(e.message))) {
+        alert('게시글 크기가 저장 한도인 1MiB를 초과했습니다. 첨부 이미지를 더 작은 것으로 바꾸거나 본문을 줄여 주세요.');
+      } else {
+        alert(`글 작성 중 오류가 발생했습니다: ${e?.message || '알 수 없는 오류'}`);
+      }
+    } finally {
+      submittingPostRef.current = false;
+      setIsSubmittingPost(false);
+    }
   };
 
   const handleDeletePost = async (postId) => {
     if (!window.confirm("이 게시물을 정말 삭제하시겠습니까?")) return;
-    try { await deleteDoc(doc(db, 'posts', postId)); } catch (e) {}
+    try {
+      await deleteDoc(doc(db, 'posts', postId));
+    } catch (e) {
+      console.error("Post delete error:", e);
+      alert(`게시물 삭제에 실패했습니다: ${e?.message || '알 수 없는 오류'}`);
+    }
+  };
+
+  const handleStartEditPost = (post) => {
+    setEditingPostId(post.id);
+    setEditText(post.content || '');
+  };
+
+  const handleCancelEditPost = () => {
+    setEditingPostId(null);
+    setEditText('');
+  };
+
+  const handleSaveEditPost = async (postId) => {
+    const trimmed = editText.trim();
+    if (!trimmed || isSavingEdit) return;
+    setIsSavingEdit(true);
+    try {
+      await updateDoc(doc(db, 'posts', postId), {
+        content: trimmed,
+        editedAt: serverTimestamp()
+      });
+      handleCancelEditPost();
+    } catch (e) {
+      console.error("Post edit error:", e);
+      alert(`게시물 수정에 실패했습니다: ${e?.message || '알 수 없는 오류'}`);
+    } finally {
+      setIsSavingEdit(false);
+    }
   };
 
   const handleLikePost = async (postId) => {
@@ -1145,8 +1226,10 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
   };
 
   const rawPosts = [...posts, ...fallbackPosts];
-  const displayedPosts = feedFilter 
-    ? rawPosts.filter(p => p.category === feedFilter || (p.content && p.content.includes(feedFilter)))
+  // 'SDG 1'이 'SDG 10' 본문에 부분 일치하지 않도록 단어 경계로 매칭
+  const feedFilterRegex = feedFilter ? new RegExp(`\\b${feedFilter.replace(' ', '\\s*')}\\b`, 'i') : null;
+  const displayedPosts = feedFilter
+    ? rawPosts.filter(p => p.category === feedFilter || (p.content && feedFilterRegex.test(p.content)))
     : rawPosts;
   const isAdmin = user && user.email === ADMIN_EMAIL;
 
@@ -1408,8 +1491,8 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                               </div>
                             </div>
                             <div className="flex items-center gap-2 ml-auto">
-                              <button type="button" onClick={() => { setIsWriting(false); setPostText(''); setAttachedImage(null); }} className="text-[#65676b] hover:text-[#1c1e21] font-extrabold text-[11px] px-3 py-1.5">취소</button>
-                              <button type="submit" disabled={!postText.trim() || isCompressing} className="bg-[#00843D] disabled:bg-[#e4e6eb] disabled:text-[#65676b] text-white text-[11px] font-black px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 transition-all h-[31px]"><Send size={10} />발행하기</button>
+                              <button type="button" disabled={isSubmittingPost} onClick={() => { setIsWriting(false); setPostText(''); setAttachedImage(null); }} className="text-[#65676b] hover:text-[#1c1e21] disabled:opacity-50 font-extrabold text-[11px] px-3 py-1.5">취소</button>
+                              <button type="submit" disabled={!postText.trim() || isCompressing || isSubmittingPost} className="bg-[#00843D] disabled:bg-[#e4e6eb] disabled:text-[#65676b] text-white text-[11px] font-black px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 transition-all h-[31px]">{isSubmittingPost ? <><Loader2 size={10} className="animate-spin" />발행 중...</> : <><Send size={10} />발행하기</>}</button>
                             </div>
                           </div>
                         </form>
@@ -1422,6 +1505,7 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                 <div className="flex flex-col gap-5">
                   {displayedPosts.map((post) => {
                     const canDelete = user && !post.id.startsWith('mock') && (user.uid === post.uid || isAdmin);
+                    const isEditing = editingPostId === post.id;
                     const isCurrentlyTranslating = !!isTranslatingMap[post.id];
                     const selectedLang = postTargetLang[post.id] || 'device';
                     
@@ -1451,15 +1535,34 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                               </div>
                             </div>
                           </div>
-                          {canDelete && (<button onClick={() => handleDeletePost(post.id)} className="text-[#65676b]/50 hover:text-red-500 hover:bg-red-50 rounded-full p-1.5 transition-colors"><Trash2 size={14} /></button>)}
+                          {canDelete && (
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <button onClick={() => handleStartEditPost(post)} title="게시물 수정" className="text-[#65676b]/50 hover:text-[#00843D] hover:bg-emerald-50 rounded-full p-1.5 transition-colors"><Pencil size={14} /></button>
+                              <button onClick={() => handleDeletePost(post.id)} title="게시물 삭제" className="text-[#65676b]/50 hover:text-red-500 hover:bg-red-50 rounded-full p-1.5 transition-colors"><Trash2 size={14} /></button>
+                            </div>
+                          )}
                         </div>
 
                         {/* Text Block */}
                         <div className="px-4 pb-3 text-[13.5px] font-medium leading-relaxed text-[#1c1e21] whitespace-pre-wrap break-words select-text">
-                          {post.content}
-                          
+                          {isEditing ? (
+                            <div className="flex flex-col gap-2">
+                              <textarea
+                                autoFocus
+                                value={editText}
+                                onChange={(e) => setEditText(e.target.value)}
+                                placeholder="게시물 내용을 수정해 주세요..."
+                                className="w-full bg-[#f0f2f5] border border-[#e4e6eb] focus:border-[#00843D] outline-none rounded-xl p-3 text-[13.5px] font-bold resize-none h-28 transition-all text-[#1c1e21]"
+                              />
+                              <div className="flex items-center justify-end gap-2">
+                                <button type="button" disabled={isSavingEdit} onClick={handleCancelEditPost} className="text-[#65676b] hover:text-[#1c1e21] disabled:opacity-50 font-extrabold text-[11px] px-3 py-1.5">취소</button>
+                                <button type="button" disabled={!editText.trim() || isSavingEdit} onClick={() => handleSaveEditPost(post.id)} className="bg-[#00843D] disabled:bg-[#e4e6eb] disabled:text-[#65676b] text-white text-[11px] font-black px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 transition-all h-[31px]">{isSavingEdit ? <><Loader2 size={10} className="animate-spin" />저장 중...</> : '수정 저장'}</button>
+                              </div>
+                            </div>
+                          ) : post.content}
+
                           {/* AI SMART TRANSLATION BOX: Dynamic Insertion below content */}
-                          {translatedTexts[post.id] && (
+                          {!isEditing && translatedTexts[post.id] && (
                             <div className="mt-3 p-3.5 bg-emerald-50/40 border-l-4 border-[#00843D] rounded-r-xl text-[12.5px] font-semibold text-slate-800 shadow-sm border border-black/5 animate-fadeIn">
                                <div className="text-[10px] text-[#00843D] font-black tracking-tight mb-1.5 flex items-center gap-1">
                                   <Sparkles size={11} className="animate-pulse" />
@@ -1673,7 +1776,7 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                                    <div key={post.id} className="bg-[#f8f9fa] border border-black/5 rounded-xl p-3.5 hover:bg-[#f0f2f5]/50 transition-all flex flex-col gap-2 relative group">
                                       <div className="flex items-center justify-between"><span className="text-[10px] bg-[#00843D]/10 text-[#00843D] px-2 py-0.5 rounded-full font-extrabold">{post.category || '일반'}</span><span className="text-[10px] font-bold text-[#65676b]">{formatTime(post.timestamp)}</span></div>
                                       <p className="text-[12.5px] font-medium text-[#1c1e21] leading-relaxed line-clamp-2 whitespace-pre-wrap">{post.content}</p>
-                                      <div className="flex items-center justify-between border-t border-[#e4e6eb]/50 pt-2 mt-1"><span className="text-[10px] font-bold text-[#65676b] flex items-center gap-1"><Heart size={10} /> {post.likes || 0}개</span><button onClick={() => handleDeletePost(post.id)} className="text-slate-400 hover:text-red-500 transition-colors"><Trash2 size={12} /></button></div>
+                                      <div className="flex items-center justify-between border-t border-[#e4e6eb]/50 pt-2 mt-1"><span className="text-[10px] font-bold text-[#65676b] flex items-center gap-1"><Heart size={10} /> {post.likes || 0}개</span><span className="flex items-center gap-2"><button onClick={() => { setFeedFilter(null); setActiveTab('feed'); handleStartEditPost(post); }} title="게시물 수정" className="text-slate-400 hover:text-[#00843D] transition-colors"><Pencil size={12} /></button><button onClick={() => handleDeletePost(post.id)} title="게시물 삭제" className="text-slate-400 hover:text-red-500 transition-colors"><Trash2 size={12} /></button></span></div>
                                    </div>
                                 ))) : (<div className="py-8 text-center text-slate-400 font-bold text-[12px] border border-dashed rounded-xl">소식 없음</div>)}
                           </div>
@@ -1723,7 +1826,7 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                             ))}
                           </div>
                           <button
-                            onClick={() => { setFeedFilter(goal.num); setActiveTab('feed'); }}
+                            onClick={() => { setFeedFilter(`SDG ${goal.num}`); setActiveTab('feed'); }}
                             className="mt-1 self-start flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-lg text-white transition-all hover:opacity-90"
                             style={{ backgroundColor: goal.color }}
                           >
@@ -1838,31 +1941,28 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                       const isOpen = expandedArchives[archive.id];
                       return (
                         <div key={archive.id} className="bg-white rounded-2xl border border-[#e4e6eb] shadow-sm overflow-hidden">
-                          <button
-                            onClick={() => setExpandedArchives(prev => ({ ...prev, [archive.id]: !prev[archive.id] }))}
-                            className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-[#f7f8fa] transition-colors"
-                          >
-                            <span className="text-base">📅</span>
-                            <div className="flex-1 min-w-0">
-                              <span className="font-black text-[13px] text-[#1c1e21]">{archive.label}</span>
-                              <span className="text-[10px] text-[#65676b] font-bold block">{archive.messageCount}개 메시지</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              {isAdmin && (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteArchive(archive.id);
-                                  }}
-                                  className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0 flex items-center justify-center"
-                                  title="아카이브 삭제"
-                                >
-                                  <Trash2 size={14} />
-                                </button>
-                              )}
+                          <div className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-[#f7f8fa] transition-colors">
+                            <button
+                              onClick={() => setExpandedArchives(prev => ({ ...prev, [archive.id]: !prev[archive.id] }))}
+                              className="flex-1 min-w-0 flex items-center gap-3 text-left"
+                            >
+                              <span className="text-base">📅</span>
+                              <span className="flex-1 min-w-0">
+                                <span className="font-black text-[13px] text-[#1c1e21]">{archive.label}</span>
+                                <span className="text-[10px] text-[#65676b] font-bold block">{archive.messageCount}개 메시지</span>
+                              </span>
                               <span className={`text-[10px] font-black text-[#00843D] transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}>▶</span>
-                            </div>
-                          </button>
+                            </button>
+                            {isAdmin && (
+                              <button
+                                onClick={() => handleDeleteArchive(archive.id)}
+                                className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0 flex items-center justify-center"
+                                title="아카이브 삭제"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
+                          </div>
                           {isOpen && (
                             <div className="border-t border-[#f0f2f5]">
                               {/* AI 요약 */}

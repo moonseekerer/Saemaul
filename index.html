@@ -2,7 +2,7 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="https://www.saemaul.or.kr/images/sub/company/ci_2img2.png" />
+    <link rel="icon" type="image/png" href="/mascot.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#00843D" />
@@ -14,14 +14,14 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="새마을운동 및 SDGs 글로벌 지속가능발전 플랫폼" />
     <meta property="og:description" content="새마을운동 정신을 바탕으로 글로벌 지속가능발전목표(SDGs) 달성을 위한 AI 데이터 아카이브 및 협력 플랫폼입니다." />
-    <meta property="og:image" content="https://saemaul-sdgs.web.app/assets/og-image.png" />
-    <meta property="og:url" content="https://saemaul-sdgs.web.app" />
+    <meta property="og:image" content="https://globalsaemaul.com/assets/og-image.png" />
+    <meta property="og:url" content="https://globalsaemaul.com" />
  
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:title" content="새마을운동 및 SDGs 글로벌 지속가능발전 플랫폼" />
     <meta property="twitter:description" content="새마을운동 정신을 바탕으로 글로벌 지속가능발전목표(SDGs) 달성을 위한 AI 데이터 아카이브 및 협력 플랫폼입니다." />
-    <meta property="twitter:image" content="https://saemaul-sdgs.web.app/assets/og-image.png" />
+    <meta property="twitter:image" content="https://globalsaemaul.com/assets/og-image.png" />
 
     <!-- KakaoTalk In-App Browser Auto Redirect -->
     <script>
@@ -34,11 +34,14 @@
     </script>
 
     <!-- Kakao SDK -->
-    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous"></script>
     <script>
-      if (!window.Kakao.isInitialized()) {
-        window.Kakao.init('6a476a3dc054388dd3c71e6993bf32f5');
-      }
+      // defer된 SDK는 DOMContentLoaded 전에 실행되므로, 초기화는 그 이후로 미룬다.
+      document.addEventListener('DOMContentLoaded', function () {
+        if (window.Kakao && !window.Kakao.isInitialized()) {
+          window.Kakao.init('6a476a3dc054388dd3c71e6993bf32f5');
+        }
+      });
     </script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

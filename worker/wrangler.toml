@@ -1,0 +1,14 @@
+# globalsaemaul AI 프록시 Worker 설정
+# 배포: 이 폴더에서 `npx wrangler deploy`
+# secret 입력: `npx wrangler secret put HASA_API_KEY` (또는 Cloudflare 대시보드에서 입력)
+# 주의: HASA_API_KEY 값은 이 파일에 절대 적지 않는다.
+
+name = "globalsaemaul-ai-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-12"
+
+[vars]
+# hasa.re.kr에서 사용 가능한 모델명으로 교체할 것 (모델 목록 확인 후 확정)
+HASA_MODEL = "gpt-4o-mini"
+# 선택: 기본 모델 실패 시 시도할 대체 모델 (없으면 비워둠)
+HASA_FALLBACK_MODEL = ""

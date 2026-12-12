@@ -1,15 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Link, NavLink, useNavigate, useParams, useLocation } from 'react-router-dom';
-import Feedback from './pages/Feedback/Feedback';
-import LeadershipTest from './pages/LeadershipTest/LeadershipTest';
-import SaemaulTest from './pages/SaemaulTest/SaemaulTest';
-import SpiritTest from './pages/SaemaulTest/SpiritTest';
-import VillageMap from './pages/SaemaulTest/VillageMap';
-import DocViewer from './pages/DocViewer/DocViewer';
-import KnowledgeHub from './pages/KnowledgeHub/KnowledgeHub';
-import Community from './pages/Community/Community';
-import Chatbot from './pages/Chatbot/Chatbot';
-import BookReader from './pages/BookReader/BookReader';
+
 import { 
   UserCheck, 
   Trophy, 
@@ -19,7 +10,6 @@ import {
   Globe, 
   Menu, 
   X,
-  ExternalLink,
   ArrowRight,
   Languages,
   MessageCircle,
@@ -40,6 +30,18 @@ import {
 import { ensureUserProfile, seedMockUsers } from './utils/points';
 import AuthModal from './components/AuthModal';
 import { useSEO } from './hooks/useSEO';
+
+// 라우트 단위 코드 분할: 각 페이지는 해당 경로에 들어갈 때만 불러온다.
+const Feedback = lazy(() => import('./pages/Feedback/Feedback'));
+const LeadershipTest = lazy(() => import('./pages/LeadershipTest/LeadershipTest'));
+const SaemaulTest = lazy(() => import('./pages/SaemaulTest/SaemaulTest'));
+const SpiritTest = lazy(() => import('./pages/SaemaulTest/SpiritTest'));
+const VillageMap = lazy(() => import('./pages/SaemaulTest/VillageMap'));
+const DocViewer = lazy(() => import('./pages/DocViewer/DocViewer'));
+const KnowledgeHub = lazy(() => import('./pages/KnowledgeHub/KnowledgeHub'));
+const Community = lazy(() => import('./pages/Community/Community'));
+const Chatbot = lazy(() => import('./pages/Chatbot/Chatbot'));
+const BookReader = lazy(() => import('./pages/BookReader/BookReader'));
 
 const NavItem = ({ label, to }) => (
   <NavLink
@@ -788,6 +790,8 @@ function App() {
   useSEO();
 
   const [isScrolled, setIsScrolled] = useState(false);
+  // 어두운 배경 페이지에서는 투명 네비가 묻히므로 흰 배경을 강제한다
+  const isDarkPage = ['/feedback', '/contact', '/chatbot'].includes(location.pathname);
   const [user, setUser] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false); // 모바일 메뉴 토글 상태
   const [isVideoOpen, setIsVideoOpen] = useState(false); // 영상 플레이어 모달 토글 상태
@@ -849,18 +853,18 @@ function App() {
         content: {
           title: 'Saemaul-SDGs Platform',
           description: 'Towards a Safer and Happier World, Saemaul-SDGs Platform',
-          imageUrl: 'https://saemaul-sdgs.web.app/assets/og-image.png',
+          imageUrl: 'https://globalsaemaul.com/assets/og-image.png',
           link: {
-            mobileWebUrl: 'https://saemaul-sdgs.web.app',
-            webUrl: 'https://saemaul-sdgs.web.app',
+            mobileWebUrl: 'https://globalsaemaul.com',
+            webUrl: 'https://globalsaemaul.com',
           },
         },
         buttons: [
           {
             title: '구경가기 👀',
             link: {
-              mobileWebUrl: 'https://saemaul-sdgs.web.app',
-              webUrl: 'https://saemaul-sdgs.web.app',
+              mobileWebUrl: 'https://globalsaemaul.com',
+              webUrl: 'https://globalsaemaul.com',
             },
           },
         ],
@@ -878,7 +882,7 @@ function App() {
     <div className="min-h-screen bg-slate-50 overflow-x-hidden">
       {/* Navigation */}
       {/* Navigation */}
-      <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled || isMenuOpen ? 'bg-white py-3 shadow-sm' : 'bg-transparent py-6'}`}>
+      <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled || isMenuOpen || isDarkPage ? 'bg-white/95 backdrop-blur py-3 shadow-sm' : 'bg-white/80 backdrop-blur sm:bg-transparent sm:backdrop-blur-0 py-3 sm:py-6'}`}>
         <div className="container mx-auto px-6 flex items-center justify-between relative">
           <Link to="/" onClick={() => setIsMenuOpen(false)} className="flex items-center gap-2 group z-50">
             <div className="w-10 h-10 overflow-hidden rounded-xl shadow-lg shadow-saemaul-green/20 flex items-center justify-center bg-white border border-slate-100 group-hover:scale-105 transition-transform">
@@ -988,6 +992,7 @@ function App() {
       </nav>
 
       <main>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-saemaul-green animate-spin" aria-label="Loading" /></div>}>
         <Routes>
           <Route path="/" element={
             <>
@@ -1004,6 +1009,9 @@ function App() {
 
             <div className="container mx-auto px-6 relative z-10">
               <div className="max-w-4xl mx-auto text-center animate-fade-in flex flex-col items-center">
+                <span className="inline-block px-4 py-1.5 mb-6 rounded-full bg-saemaul-green/10 text-saemaul-green text-xs sm:text-sm font-bold break-keep">
+                  {t('hero.badge')}
+                </span>
                 <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-black text-slate-900 leading-[1.2] sm:leading-tight mb-6 tracking-tight break-keep">
                   {t('hero.title1')} <br />
                   <span className="text-saemaul-green">{t('hero.title2')}</span>
@@ -1118,6 +1126,7 @@ function App() {
           <Route path="/profile/:id" element={<ProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </main>
 
       {/* Footer */}
@@ -1155,11 +1164,6 @@ function App() {
                   <a href="https://www.youtube.com/@globalsaemaul" target="_blank" rel="noopener noreferrer" aria-label="YouTube 채널" className="w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 transition-colors cursor-pointer text-white">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12z"/></svg>
                   </a>
-                  {[1,2].map(i => (
-                    <a href="#!" target="_blank" rel="noopener noreferrer" key={i} aria-label="Social media link" className="w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center hover:bg-saemaul-green transition-colors cursor-pointer text-white">
-                      <ExternalLink size={18} />
-                    </a>
-                  ))}
                 </div>
               </div>
             </div>
