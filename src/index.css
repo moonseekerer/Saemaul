@@ -1,4 +1,30 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+
+/* 마루부리 (네이버) — 메인페이지 디스플레이 세리프. 굵기별로 한 가족으로 묶는다. */
+@font-face {
+    font-family: 'MaruBuri';
+    src: url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Light.woff2') format('woff2');
+    font-weight: 300;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'MaruBuri';
+    src: url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'MaruBuri';
+    src: url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'MaruBuri';
+    src: url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
 
 @font-face {
     font-family: 'Presentation';
@@ -203,9 +229,62 @@
 
 
 
-/* 메인페이지 편집 스타일용 세리프 디스플레이 */
+/* 메인페이지 편집 스타일용 세리프 디스플레이.
+   라틴·숫자는 코모란트 가라몬드, 한글은 마루부리로 떨어진다. */
 .font-serif-display {
-    font-family: 'Noto Serif KR', 'Nanum Myeongjo', Georgia, serif;
+    font-family: 'Cormorant Garamond', 'MaruBuri', 'Nanum Myeongjo', Georgia, serif;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+}
+.font-display-latin {
+    font-family: 'Cormorant Garamond', 'MaruBuri', Georgia, serif;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+/* 메인페이지 장면 전환: 스크롤하면 섹션 단위로 샥샥 넘어간다.
+   메인에서만 html.home-snap 이 붙고, 넓은 화면에서만 스냅을 건다.
+   mandatory 가 아니라 proximity 라 긴 콘텐츠·푸터에서 갇히지 않는다. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html.home-snap {
+    scroll-snap-type: y proximity;
+    scroll-behavior: smooth;
+  }
+  html.home-snap .home-scene {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+/* 등장 전환: 아래에서 살짝 떠오르며 나타난다. */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal='image'] {
+  transform: translateY(22px);
+  clip-path: inset(0 0 12% 0);
+  transition:
+    opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
 }
 
 /* 긴 영어 문구·모바일 가로 넘침 방지 */
