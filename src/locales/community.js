@@ -292,6 +292,24 @@ export default {
           tag: '기념전시관',
           desc: '문충리 새마을운동 기록물과 전시 사용되던 농기구들이 전시되어 있으며, 사방 기념공원과 인접해 풍성한 볼거리를 제공합니다.',
         },
+        d4: {
+          title: '박정희대통령 생가·민족중흥관',
+          region: '경북 구미',
+          tag: '생가·기념관',
+          desc: '경북 구미시 박정희로 107. 박정희 대통령이 태어나 자란 집으로, 옆 민족중흥관에 전시실과 돔영상관이 마련되어 있습니다.',
+        },
+        d5: {
+          title: '박정희대통령역사자료관',
+          region: '경북 구미',
+          tag: '역사자료관',
+          desc: '경북 구미시 박정희로 123. 유품과 근현대 자료를 모은 박물관으로, 생가·새마을운동 테마공원과 박정희로를 따라 나란히 이어집니다.',
+        },
+        d6: {
+          title: '새마을역사관',
+          region: '경기 성남',
+          tag: '역사관·사전 예약 필요',
+          desc: '경기 성남시 분당구 새마을로 257. 새마을운동의 탄생·성장 과정과 유네스코 세계기록유산 기록물을 보존·전시하는 역사관입니다. 관람은 사전 예약이 필요합니다.',
+        },
       },
       sdg: {
         1: { desc: '모든 국가에서 모든 형태의 빈곤 퇴치', targets: ['2030년까지 절대빈곤 퇴치 ($1.25/일 미만)', '빈곤 인구 비율 50% 감소', '사회보호 시스템 구축', '경제적 자원에 대한 동등한 접근 보장'] },
@@ -639,6 +657,24 @@ export default {
           region: 'Pohang, Gyeongbuk',
           tag: 'Memorial Exhibition Hall',
           desc: 'Exhibits Saemaul Undong records from Munchung-ri and the farm tools of the time, next to Sabang Memorial Park for plenty more to see.',
+        },
+        d4: {
+          title: 'Birthplace of President Park Chung-hee & Minjok Jungheung Hall',
+          region: 'Gumi, Gyeongbuk',
+          tag: 'Birthplace & Memorial Hall',
+          desc: '107 Parkchunghee-ro, Gumi, Gyeongbuk. The house where President Park Chung-hee was born and raised, with an exhibition hall and dome theater in the adjacent Minjok Jungheung Hall.',
+        },
+        d5: {
+          title: 'Park Chung-hee Presidential Museum',
+          region: 'Gumi, Gyeongbuk',
+          tag: 'History Museum',
+          desc: '123 Parkchunghee-ro, Gumi, Gyeongbuk. A museum of presidential artifacts and modern history, lined up along Parkchunghee-ro with the birthplace and the Saemaul Undong Theme Park.',
+        },
+        d6: {
+          title: 'Saemaul History Hall',
+          region: 'Seongnam, Gyeonggi',
+          tag: 'History Hall · Reservation required',
+          desc: '257 Saemaul-ro, Bundang-gu, Seongnam, Gyeonggi. Preserves and exhibits the birth and growth of Saemaul Undong and its UNESCO Memory of the World records. Advance reservation is required to visit.',
         },
       },
       sdg: {

@@ -126,7 +126,7 @@ const sdgGoals = [
   { num: 17, emoji: '🤝', nameKo: '목표 달성을 위한 파트너십', nameEn: 'Partnerships for the Goals', color: '#19486A' }
 ];
 
-// Firestore destinations 컬렉션이 비어 있을 때 관리자 방문 시 자동 시딩되는 기본 여행지
+// 관리자 방문 시 Firestore destinations에 없는 기본 여행지만 자동 시딩된다
 const defaultDestinations = [
   {
     id: 1,
@@ -157,6 +157,36 @@ const defaultDestinations = [
     likes: 0,
     image: 'https://pohang.grandculture.net/Image?localCode=pohang&imageNum=GC057P02553&size=w600',
     officialUrl: 'https://www.pohang.go.kr/saemaul/main.do'
+  },
+  {
+    id: 4,
+    title: '박정희대통령 생가·민족중흥관',
+    region: '경북 구미',
+    tag: '생가·기념관',
+    desc: '경북 구미시 박정희로 107. 박정희 대통령이 태어나 자란 집으로, 옆 민족중흥관에 전시실과 돔영상관이 마련되어 있습니다.',
+    likes: 0,
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/%EB%B0%95%EC%A0%95%ED%9D%AC%EB%8C%80%ED%86%B5%EB%A0%B9%EC%83%9D%EA%B0%80.jpg/330px-%EB%B0%95%EC%A0%95%ED%9D%AC%EB%8C%80%ED%86%B5%EB%A0%B9%EC%83%9D%EA%B0%80.jpg',
+    officialUrl: 'https://www.gumi.go.kr/tour/tourist/view.do?idx=376&mid=0101000000'
+  },
+  {
+    id: 5,
+    title: '박정희대통령역사자료관',
+    region: '경북 구미',
+    tag: '역사자료관',
+    desc: '경북 구미시 박정희로 123. 유품과 근현대 자료를 모은 박물관으로, 생가·새마을운동 테마공원과 박정희로를 따라 나란히 이어집니다.',
+    likes: 0,
+    image: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Park-Chunghee_Statue.jpg/250px-Park-Chunghee_Statue.jpg',
+    officialUrl: 'https://www.gumi.go.kr/presidentpark/index.do'
+  },
+  {
+    id: 6,
+    title: '새마을역사관',
+    region: '경기 성남',
+    tag: '역사관·사전 예약 필요',
+    desc: '경기 성남시 분당구 새마을로 257. 새마을운동의 탄생·성장 과정과 유네스코 세계기록유산 기록물을 보존·전시하는 역사관입니다. 관람은 사전 예약이 필요합니다.',
+    likes: 0,
+    image: '',
+    officialUrl: 'https://ggtour.or.kr/travel-info/tourism-info/7265fccd-746a-11ee-b910-0242ac120002'
   }
 ];
 
@@ -250,15 +280,16 @@ const Community = ({ onSelectUser }) => {
       setDestinations(list);
       setDestinationsLoaded(true);
 
-      // 컬렉션이 비어 있으면 관리자 방문 시 기본 3건을 자동 시딩한다 (지식 허브 영상 탭과 같은 방식)
+      // 기본 여행지 중 아직 등록되지 않은 것만 관리자 방문 시 자동 시딩한다
       const currentUser = auth.currentUser;
-      if (list.length === 0 && !snapshot.metadata.fromCache && !seedingDestinationsRef.current &&
+      const missingDefaults = defaultDestinations.filter(d => !list.some(item => item.title === d.title));
+      if (missingDefaults.length > 0 && !snapshot.metadata.fromCache && !seedingDestinationsRef.current &&
           currentUser && currentUser.email === ADMIN_EMAIL) {
         seedingDestinationsRef.current = true;
         try {
-          for (const [idx, dest] of defaultDestinations.entries()) {
+          for (const dest of missingDefaults) {
             const { id, ...data } = dest;
-            await addDoc(collection(db, 'destinations'), { ...data, sortOrder: idx + 1, createdAt: serverTimestamp() });
+            await addDoc(collection(db, 'destinations'), { ...data, sortOrder: id, createdAt: serverTimestamp() });
           }
         } catch (err) {
           console.error('여행지 자동 시딩 오류:', err);
@@ -362,9 +393,12 @@ const Community = ({ onSelectUser }) => {
   };
 
   // 컬렉션이 비어 있는 동안(관리자 시딩 전)에는 기본 목록을 보여준다
-  const displayDestinations = destinations.length > 0
-    ? destinations
-    : defaultDestinations.map(d => ({ ...d, id: `default-${d.id}`, isFallback: true }));
+  const displayDestinations = [
+    ...destinations,
+    ...defaultDestinations
+      .filter(d => !destinations.some(item => item.title === d.title))
+      .map(d => ({ ...d, id: `default-${d.id}`, isFallback: true, sortOrder: d.id }))
+  ].sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
 
   const filteredDestinations = displayDestinations.filter(dest => {
     if (!searchQuery) return true;
@@ -1980,7 +2014,13 @@ const Community = ({ onSelectUser }) => {
                     return (
                       <div key={dest.id} className="bg-white rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.05)] border border-black/5 hover:translate-y-[-4px] transition-all flex flex-col group h-full">
                         <div className="h-44 overflow-hidden relative bg-[#eee] shrink-0">
-                          <img src={dest.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s]" />
+                          {dest.image ? (
+                            <img src={dest.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s]" />
+                          ) : (
+                            <div className="w-full h-full bg-gradient-to-br from-[#00843D] to-[#005c2b] flex items-center justify-center text-white/90">
+                              <MapPin size={40} />
+                            </div>
+                          )}
                           <span className="absolute top-3 left-3 bg-black/70 text-white text-[10px] font-black px-3 py-1 rounded-full">{destField(dest, 'region')} · {destField(dest, 'tag')}</span>
                           <button 
                             onClick={() => toggleBookmark(dest.id)}
