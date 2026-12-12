@@ -1182,7 +1182,7 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
           
           {/* 1. LEFT SIDEBAR */}
           <aside className="flex flex-col gap-5">
-            <nav className="flex flex-row lg:flex-col overflow-x-auto lg:overflow-visible py-2 lg:py-0 gap-2 lg:gap-1.5 scrollbar-none sticky top-24 z-10 bg-[#f0f2f5] lg:bg-transparent">
+            <nav className="grid grid-cols-5 lg:flex lg:flex-col py-2 lg:py-0 gap-1.5 sticky top-24 z-10 bg-[#f0f2f5] lg:bg-transparent">
               {[
                 { id: 'feed', label: '홈', icon: '🏠' },
                 { id: 'board', label: '프로젝트 게시판', icon: '📋' },
@@ -1193,14 +1193,14 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-colors whitespace-nowrap flex-shrink-0 lg:flex-shrink ${
+                  className={`flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 px-1 lg:px-4 py-2.5 lg:py-3 min-h-[52px] lg:min-h-[44px] rounded-xl font-bold text-[11px] lg:text-sm transition-colors ${
                     activeTab === tab.id 
                       ? 'bg-[#00843d]/10 text-[#00843D] shadow-sm border border-[#00843d]/5' 
                       : 'bg-white lg:bg-transparent hover:bg-black/5 text-[#1c1e21]'
                   }`}
                 >
                   <span className="text-base leading-none">{tab.icon}</span>
-                  <span>{tab.label}</span>
+                  <span className="leading-tight text-center lg:text-left break-keep">{tab.label}</span>
                 </button>
               ))}
             </nav>
@@ -1477,19 +1477,19 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                           <div className="flex items-center gap-5 shrink-0">
                             <button 
                               onClick={() => !post.id.startsWith('mock') && handleLikePost(post.id)} 
-                              className={`flex items-center gap-1.5 hover:text-red-500 transition-colors ${post.id.startsWith('mock') ? 'cursor-default opacity-80' : ''} ${userLikedPosts.has(post.id) ? 'text-red-500' : ''}`}
+                              className={`flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center px-2 -my-2 hover:text-red-500 transition-colors ${post.id.startsWith('mock') ? 'cursor-default opacity-80' : ''} ${userLikedPosts.has(post.id) ? 'text-red-500' : ''}`}
                             >
                               <Heart size={14} className={userLikedPosts.has(post.id) ? "fill-red-500 text-red-500" : ""} />
                               <span>{post.likes || 0}</span>
                             </button>
                             <button 
                               onClick={() => handleToggleComments(post.id)}
-                              className={`flex items-center gap-1.5 hover:text-[#00843D] transition-colors ${expandedComments[post.id] ? 'text-[#00843D]' : ''}`}
+                              className={`flex items-center gap-1.5 min-h-[44px] min-w-[44px] justify-center px-2 -my-2 hover:text-[#00843D] transition-colors ${expandedComments[post.id] ? 'text-[#00843D]' : ''}`}
                             >
                               <MessageCircle size={14} className={expandedComments[post.id] ? "fill-[#00843D]/10" : ""} />
                               <span>{commentsMap[post.id]?.length || 0}</span>
                             </button>
-                            <button onClick={() => handleShare(post.id)} className="flex items-center gap-1 hover:text-[#00843D] transition-colors"><Share2 size={13} /><span className="text-[11px]">{copiedId === post.id ? '복사됨!' : '공유'}</span></button>
+                            <button onClick={() => handleShare(post.id)} className="flex items-center gap-1 min-h-[44px] min-w-[44px] justify-center px-2 -my-2 hover:text-[#00843D] transition-colors"><Share2 size={13} /><span className="text-[11px]">{copiedId === post.id ? '복사됨!' : '공유'}</span></button>
                           </div>
 
                           {/* 🔥 SMART TRANSLATION UI (Bottom Right Alignment) */}
@@ -1499,7 +1499,7 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                              <select
                                value={selectedLang}
                                onChange={(e) => handleTargetLanguageChange(post.id, e.target.value)}
-                               className="bg-transparent border-none outline-none text-[10.5px] font-extrabold text-[#65676b] cursor-pointer max-w-[110px] text-ellipsis overflow-hidden focus:text-[#00843D]"
+                               className="bg-transparent border-none outline-none text-[11px] font-extrabold text-[#65676b] cursor-pointer max-w-[110px] min-h-[44px] text-ellipsis overflow-hidden focus:text-[#00843D]"
                              >
                                {SUPPORTED_LANGUAGES.map((l) => (
                                  <option key={l.code} value={l.code}>{l.name}</option>
@@ -1509,7 +1509,7 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                              <button
                                disabled={isCurrentlyTranslating}
                                onClick={() => handleTranslatePost(post.id, post.content)}
-                               className="bg-white hover:bg-[#00843D] hover:text-white disabled:bg-slate-100 text-[#00843D] text-[10px] font-black px-2 py-1 rounded-lg shadow-sm border border-slate-200 hover:border-[#00843D] active:scale-95 transition-all flex items-center gap-1 shrink-0"
+                               className="bg-white hover:bg-[#00843D] hover:text-white disabled:bg-slate-100 text-[#00843D] text-[11px] font-black px-3 min-h-[44px] rounded-lg shadow-sm border border-slate-200 hover:border-[#00843D] active:scale-95 transition-all flex items-center gap-1 shrink-0"
                              >
                                {isCurrentlyTranslating ? (
                                   <>

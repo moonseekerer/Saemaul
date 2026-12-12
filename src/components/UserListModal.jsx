@@ -110,8 +110,9 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
   // 2. 검색어 필터링
   const filteredUsers = usersList.filter(u => {
     const name = u.displayName || '';
-    const email = u.email || '';
     const query = searchQuery.toLowerCase();
+    if (!currentUser) return name.toLowerCase().includes(query);
+    const email = u.email || '';
     return name.toLowerCase().includes(query) || email.toLowerCase().includes(query);
   });
 
@@ -167,7 +168,7 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input 
               type="text"
-              placeholder="이웃 주민 이름 또는 이메일 검색..."
+              placeholder={currentUser ? "이웃 주민 이름 또는 이메일 검색..." : "이웃 주민 이름 검색..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-saemaul-green bg-white shadow-sm"

@@ -303,7 +303,7 @@ const Feedback = () => {
                     </span>
                     <span className="text-[10px] text-slate-500 mt-0.5">작성자와 플랫폼 관리자만 본문을 볼 수 있습니다.</span>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
+                  <label className="relative inline-flex items-center cursor-pointer min-h-[44px] min-w-[44px] justify-center -my-2">
                     <input 
                       type="checkbox" 
                       checked={isPrivate}
