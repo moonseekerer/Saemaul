@@ -1388,14 +1388,14 @@ const Community = ({ onSelectUser }) => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 px-1 lg:px-4 py-2.5 lg:py-3 min-h-[52px] lg:min-h-[44px] rounded-xl font-bold text-[11px] lg:text-sm transition-colors ${
+                  className={`flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 px-0.5 lg:px-4 py-2.5 lg:py-3 min-h-[52px] min-w-0 lg:min-h-[44px] rounded-xl font-bold text-[10px] sm:text-[11px] lg:text-sm transition-colors ${
                     activeTab === tab.id 
                       ? 'bg-[#00843d]/10 text-[#00843D] shadow-sm border border-[#00843d]/5' 
                       : 'bg-white lg:bg-transparent hover:bg-black/5 text-[#1c1e21]'
                   }`}
                 >
                   <span className="text-base leading-none">{tab.icon}</span>
-                  <span className="leading-tight text-center lg:text-left break-keep">{tab.label}</span>
+                  <span className="leading-tight text-center lg:text-left break-words hyphens-auto max-w-full">{tab.label}</span>
                 </button>
               ))}
             </nav>
