@@ -37,4 +37,4 @@ jobs:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SAEMAUL_SDGS }}
 
       - name: Deploy to Firebase Hosting
-        run: npx --yes firebase-tools@15 deploy --only hosting --project saemaul-sdgs --non-interactive
+        run: npx --yes firebase-tools@15 deploy --only hosting,firestore:rules --project saemaul-sdgs --non-interactive
