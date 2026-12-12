@@ -5,6 +5,7 @@ import {
   collection, 
   addDoc, 
   query, 
+  where,
   orderBy, 
   onSnapshot, 
   doc, 
@@ -100,26 +101,45 @@ const Feedback = () => {
   }, []);
 
   // 2. 피드백 리스트 실시간 조회 (Firestore feedbacks 컬렉션)
+  // 비공개 글 본문·암호 해시 노출을 막기 위해 쿼리를 분리한다:
+  // 공개 글은 누구나, 비공개 글은 작성자 본인/관리자만 구독한다.
+  // (firestore.rules의 feedbacks read 강화와 쌍으로 동작)
   useEffect(() => {
-    const feedbacksQuery = query(
-      collection(db, 'feedbacks'),
-      orderBy('createdAt', 'desc')
-    );
+    const isAdmin = userData?.role === 'admin';
+    const queries = isAdmin
+      ? [query(collection(db, 'feedbacks'), orderBy('createdAt', 'desc'))]
+      : [
+          query(collection(db, 'feedbacks'), where('isPrivate', '==', false)),
+          ...(currentUser
+            ? [query(collection(db, 'feedbacks'), where('writerUid', '==', currentUser.uid), where('isPrivate', '==', true))]
+            : []),
+        ];
 
-    const unsubscribeFeedbacks = onSnapshot(feedbacksQuery, (snapshot) => {
-      const list = [];
-      snapshot.forEach((doc) => {
-        list.push({ id: doc.id, ...doc.data() });
+    const buckets = queries.map(() => []);
+    const merge = () => {
+      const byId = new Map();
+      buckets.flat().forEach((item) => byId.set(item.id, item));
+      const list = [...byId.values()].sort((a, b) => {
+        const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();
+        const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
+        return tb - ta;
       });
       setFeedbacks(list);
       setIsLoading(false);
-    }, (error) => {
-      console.error("Error subscribing to feedbacks:", error);
-      setIsLoading(false);
-    });
+    };
 
-    return () => unsubscribeFeedbacks();
-  }, []);
+    const unsubscribes = queries.map((q, i) =>
+      onSnapshot(q, (snapshot) => {
+        buckets[i] = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        merge();
+      }, (error) => {
+        console.error("Error subscribing to feedbacks:", error);
+        setIsLoading(false);
+      })
+    );
+
+    return () => unsubscribes.forEach((u) => u());
+  }, [currentUser, userData]);
 
   // 3. 피드백 제출 핸들러
   const handleSubmit = async (e) => {
