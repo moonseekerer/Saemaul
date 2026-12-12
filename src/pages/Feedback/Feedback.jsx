@@ -252,7 +252,7 @@ const Feedback = () => {
           
           {/* 피드백 작성 구역 (2/5) */}
           <div className="lg:col-span-2">
-            <div className="glass-form-card p-6 rounded-3xl border border-slate-800 bg-slate-950/40 backdrop-blur-md sticky top-32">
+            <div className="glass-form-card p-6 rounded-3xl border border-slate-800 bg-slate-950/40 backdrop-blur-md lg:sticky lg:top-32">
               <h2 className="text-xl font-bold mb-4 text-slate-200 flex items-center gap-2">
                 <MessageSquare size={18} className="text-saemaul-green" />
                 {t('feedback.sendTitle')}
@@ -318,7 +318,7 @@ const Feedback = () => {
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                     {t('feedback.spamQuestion')}
                   </label>
-                  <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 md:gap-3">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 md:gap-3">
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <span className="text-sm font-mono font-black text-amber-500 bg-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-850 min-w-[95px] text-center select-none shadow-inner">
                         {captchaNum1} + {captchaNum2} = ?
@@ -337,7 +337,7 @@ const Feedback = () => {
                       placeholder={t('feedback.captchaPlaceholder')}
                       value={captchaAnswer}
                       onChange={(e) => setCaptchaAnswer(e.target.value)}
-                      className="form-input flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-saemaul-green transition-all"
+                      className="form-input flex-1 min-w-0 w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-saemaul-green transition-all"
                       required
                     />
                   </div>

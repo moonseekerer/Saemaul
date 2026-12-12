@@ -66,6 +66,10 @@
 @tailwind utilities;
 
 @layer base {
+  html, body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
   body {
     color: #0f172a; /* text-slate-900 */
     background-color: #f8fafc; /* bg-slate-50 */
@@ -77,7 +81,7 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-saemaul-green text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-saemaul-green/20 hover:bg-saemaul-dark transition-all hover:scale-105 active:scale-95 flex items-center gap-2 relative overflow-hidden;
+    @apply bg-saemaul-green text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-saemaul-green/20 hover:bg-saemaul-dark transition-all hover:scale-105 active:scale-95 flex items-center justify-center text-center gap-2 relative overflow-hidden whitespace-normal break-words;
   }
   
   .btn-primary::after {
@@ -195,3 +199,19 @@
   }
 }
 
+
+/* 긴 영어 문구·모바일 가로 넘침 방지 */
+h1, h2, h3, h4, button, a, label, td, th {
+  overflow-wrap: break-word;
+}
+img, video, iframe, table {
+  max-width: 100%;
+}
+input, textarea, select {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  input, textarea, select {
+    font-size: 16px; /* iOS 자동 확대 방지 */
+  }
+}
