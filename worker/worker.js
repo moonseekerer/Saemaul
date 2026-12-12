@@ -181,11 +181,19 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
         : jsonResponse({ error: result.error }, 502, origin);
     }
 
-    // POST /chat { messages, temperature?, maxTokens? } — 챗봇/요약 공용 중계
+    // POST /chat { messages, temperature?, maxTokens?, language? } — 챗봇/요약 공용 중계
     if (url.pathname === '/chat') {
-      const messages = validateMessages(body.messages, 30000);
+      let messages = validateMessages(body.messages, 30000);
       if (!messages) {
         return jsonResponse({ error: 'invalid messages' }, 400, origin);
+      }
+      // 영어 화면(language: 'en')에서는 답변도 영어로 강제한다. 한국어/미지정은 기존 그대로.
+      if (body.language === 'en') {
+        messages = [...messages, {
+          role: 'system',
+          content: `ANSWER LANGUAGE (highest priority): The user interface is in English, so reply ONLY in English, even if the question or source documents are in Korean. Translate any quoted material into English; do not output Korean sentences, and keep markdown link text in English.
+Fixed terminology: '새댕이' = Saedaeng-i, '마을회관' = Village Hall, '새마을운동' = Saemaul Undong, the traditional three spirits = Diligence, Self-help, Cooperation (in this order), Saemaul Spirit 2.0 = Sharing, Service, Creativity.`,
+        }];
       }
       const temperature = typeof body.temperature === 'number'
         ? Math.min(Math.max(body.temperature, 0), 1)

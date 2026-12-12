@@ -11,8 +11,10 @@ import {
 import { auth, db } from '../firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { ensureUserProfile } from '../utils/points';
+import { useTranslation } from 'react-i18next';
 
 export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState(initialTab); // 'login' | 'signup' | 'nickname'
 
   // 모달이 열릴 때마다 요청된 탭으로 초기화
@@ -46,9 +48,9 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
 
       // 이메일 인증 여부 검사 (강제하진 않고 경고만 출력)
       if (!user.emailVerified) {
-        setSuccessMsg('로그인되었습니다! (주의: 이메일 인증이 완료되지 않았습니다. 인증번호가 아닌 발송된 [인증 메일의 링크]를 클릭해야 완료됩니다. 메일이 오지 않았다면 스팸 메일함을 꼭 확인해 주세요.)');
+        setSuccessMsg(t('auth.loginSuccessUnverified'));
       } else {
-        setSuccessMsg('로그인에 성공했습니다!');
+        setSuccessMsg(t('auth.loginSuccess'));
       }
       
       // 약간의 딜레이 후 닫기
@@ -60,11 +62,11 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
     } catch (err) {
       console.error(err);
       if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
-        setErrorMsg('이메일 혹은 비밀번호가 일치하지 않습니다.');
+        setErrorMsg(t('auth.errInvalidCredential'));
       } else if (err.code === 'auth/invalid-email') {
-        setErrorMsg('유효하지 않은 이메일 형식입니다.');
+        setErrorMsg(t('auth.errInvalidEmail'));
       } else {
-        setErrorMsg(err.message || '로그인에 실패했습니다.');
+        setErrorMsg(err.message || t('auth.errLoginFailed'));
       }
     } finally {
       setIsLoading(false);
@@ -79,13 +81,13 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
     setSuccessMsg('');
 
     if (password !== confirmPassword) {
-      setErrorMsg('비밀번호가 일치하지 않습니다.');
+      setErrorMsg(t('auth.errPasswordMismatch'));
       setIsLoading(false);
       return;
     }
 
     if (nickname.trim().length < 2 || nickname.trim().length > 10) {
-      setErrorMsg('닉네임은 2자 이상 10자 이하로 입력해 주세요.');
+      setErrorMsg(t('auth.errNicknameLength'));
       setIsLoading(false);
       return;
     }
@@ -105,7 +107,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
       // 3. 인증 이메일 발송
       await sendEmailVerification(user);
 
-      setSuccessMsg('회원가입에 성공했습니다! 입력하신 이메일로 인증 메일이 발송되었습니다. [메일함에 도착한 링크]를 클릭하면 인증이 완료됩니다. 메일이 보이지 않을 경우 반드시 스팸 메일함을 확인해 주세요.');
+      setSuccessMsg(t('auth.signupSuccess'));
 
       setTimeout(() => {
         onClose();
@@ -115,11 +117,11 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
     } catch (err) {
       console.error(err);
       if (err.code === 'auth/email-already-in-use') {
-        setErrorMsg('이미 사용 중인 이메일 주소입니다.');
+        setErrorMsg(t('auth.errEmailInUse'));
       } else if (err.code === 'auth/weak-password') {
-        setErrorMsg('비밀번호는 최소 6자 이상이어야 합니다.');
+        setErrorMsg(t('auth.errWeakPassword'));
       } else {
-        setErrorMsg(err.message || '회원가입에 실패했습니다.');
+        setErrorMsg(err.message || t('auth.errSignupFailed'));
       }
     } finally {
       setIsLoading(false);
@@ -146,7 +148,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
         setPendingGoogleUser(user);
         setActiveTab('nickname');
       } else {
-        setSuccessMsg('성공적으로 로그인되었습니다!');
+        setSuccessMsg(t('auth.googleLoginSuccess'));
         setTimeout(() => {
           onClose();
           window.location.reload();
@@ -154,7 +156,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
       }
     } catch (err) {
       console.error("Google Login failed:", err);
-      setErrorMsg('구글 로그인에 실패했습니다.');
+      setErrorMsg(t('auth.errGoogleLoginFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -169,7 +171,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
     setErrorMsg('');
     
     if (nickname.trim().length < 2 || nickname.trim().length > 10) {
-      setErrorMsg('닉네임은 2자 이상 10자 이하로 입력해 주세요.');
+      setErrorMsg(t('auth.errNicknameLength'));
       setIsLoading(false);
       return;
     }
@@ -183,7 +185,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
       // 2. Firestore 프로필 최종 삽입
       await ensureUserProfile(pendingGoogleUser.uid, nickname.trim(), pendingGoogleUser.email);
       
-      setSuccessMsg('닉네임 설정이 완료되어 가입이 성공적으로 완료되었습니다! 🌱');
+      setSuccessMsg(t('auth.nicknameSuccess'));
       
       setTimeout(() => {
         onClose();
@@ -192,7 +194,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
 
     } catch (err) {
       console.error(err);
-      setErrorMsg('닉네임 설정 중 오류가 발생했습니다.');
+      setErrorMsg(t('auth.errNicknameFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -211,14 +213,14 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
             <span className="text-xl">🔑</span>
             <div>
               <h3 className="text-base font-black text-slate-900 leading-tight">
-                {activeTab === 'login' && '로그인'}
-                {activeTab === 'signup' && '주민 등록 (회원가입)'}
-                {activeTab === 'nickname' && '익명 닉네임 설정'}
+                {activeTab === 'login' && t('auth.loginTitle')}
+                {activeTab === 'signup' && t('auth.signupTitle')}
+                {activeTab === 'nickname' && t('auth.nicknameTitle')}
               </h3>
               <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
-                {activeTab === 'login' && '새마을 주민 계정으로 접속해 보세요.'}
-                {activeTab === 'signup' && '주민이 되어 마을 기여도를 쌓아보세요.'}
-                {activeTab === 'nickname' && '주민 명부에 노출될 닉네임을 설정해 주세요.'}
+                {activeTab === 'login' && t('auth.loginSubtitle')}
+                {activeTab === 'signup' && t('auth.signupSubtitle')}
+                {activeTab === 'nickname' && t('auth.nicknameSubtitle')}
               </p>
             </div>
           </div>
@@ -257,7 +259,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
                   : 'text-slate-400 hover:text-slate-600'
               }`}
             >
-              로그인
+              {t('auth.loginTab')}
             </button>
             <button
               onClick={() => { setActiveTab('signup'); setErrorMsg(''); setSuccessMsg(''); }}
@@ -267,7 +269,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
                   : 'text-slate-400 hover:text-slate-600'
               }`}
             >
-              주민 등록
+              {t('auth.signupTab')}
             </button>
           </div>
         )}
@@ -279,7 +281,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
           {activeTab === 'login' && (
             <form onSubmit={handleEmailLogin} className="space-y-4">
               <div>
-                <label className="text-[10px] font-black text-slate-400 block mb-1">이메일 주소</label>
+                <label className="text-[10px] font-black text-slate-400 block mb-1">{t('auth.emailLabel')}</label>
                 <div className="relative">
                   <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input 
@@ -294,7 +296,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
               </div>
 
               <div>
-                <label className="text-[10px] font-black text-slate-400 block mb-1">비밀번호</label>
+                <label className="text-[10px] font-black text-slate-400 block mb-1">{t('auth.passwordLabel')}</label>
                 <div className="relative">
                   <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input 
@@ -313,7 +315,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
                 disabled={isLoading}
                 className="w-full py-3 rounded-xl bg-saemaul-green hover:bg-emerald-600 text-white font-black text-xs shadow-md shadow-emerald-700/10 cursor-pointer active:scale-98 transition-all flex items-center justify-center gap-1.5"
               >
-                로그인 완료
+                {t('auth.loginSubmit')}
               </button>
             </form>
           )}
@@ -322,7 +324,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
           {activeTab === 'signup' && (
             <form onSubmit={handleEmailSignup} className="space-y-3.5">
               <div>
-                <label className="text-[10px] font-black text-slate-400 block mb-1">이메일 주소</label>
+                <label className="text-[10px] font-black text-slate-400 block mb-1">{t('auth.emailLabel')}</label>
                 <div className="relative">
                   <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input 
@@ -337,23 +339,23 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
               </div>
 
               <div>
-                <label className="text-[10px] font-black text-slate-400 block mb-1">주민 대표 닉네임</label>
+                <label className="text-[10px] font-black text-slate-400 block mb-1">{t('auth.nicknameLabel')}</label>
                 <div className="relative">
                   <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input 
                     type="text"
                     required
-                    placeholder="주민명부 노출용 (2~10자)"
+                    placeholder={t('auth.nicknamePlaceholder')}
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-saemaul-green"
                   />
                 </div>
-                <span className="text-[9px] text-slate-400 font-semibold block mt-1">⚠️ 소셜명(실명) 노출이 우려되면 꼭 고유 닉네임으로 설정하세요.</span>
+                <span className="text-[9px] text-slate-400 font-semibold block mt-1">{t('auth.nicknameWarning')}</span>
               </div>
 
               <div>
-                <label className="text-[10px] font-black text-slate-400 block mb-1">비밀번호 (6자 이상)</label>
+                <label className="text-[10px] font-black text-slate-400 block mb-1">{t('auth.passwordMinLabel')}</label>
                 <div className="relative">
                   <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input 
@@ -368,7 +370,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
               </div>
 
               <div>
-                <label className="text-[10px] font-black text-slate-400 block mb-1">비밀번호 재확인</label>
+                <label className="text-[10px] font-black text-slate-400 block mb-1">{t('auth.confirmPasswordLabel')}</label>
                 <div className="relative">
                   <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input 
@@ -387,7 +389,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
                 disabled={isLoading}
                 className="w-full py-3 rounded-xl bg-saemaul-green hover:bg-emerald-600 text-white font-black text-xs shadow-md shadow-emerald-700/10 cursor-pointer active:scale-98 transition-all flex items-center justify-center gap-1.5"
               >
-                주민 가입 승인 신청
+                {t('auth.signupSubmit')}
               </button>
             </form>
           )}
@@ -398,18 +400,18 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
               <div className="p-4 bg-emerald-50/50 border border-emerald-100 rounded-2xl flex items-center gap-3">
                 <Sparkles size={24} className="text-saemaul-green shrink-0" />
                 <p className="text-[11px] text-[#00843D] font-bold leading-relaxed">
-                  구글 계정 연동을 완료했습니다! 실명 노출을 원치 않으시면, 아래 주민 명부에 등록할 **대표 닉네임**을 지정해 주세요.
+                  {t('auth.googleNotice')}
                 </p>
               </div>
 
               <div>
-                <label className="text-[10px] font-black text-slate-400 block mb-1">주민 대표 닉네임</label>
+                <label className="text-[10px] font-black text-slate-400 block mb-1">{t('auth.nicknameLabel')}</label>
                 <div className="relative">
                   <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input 
                     type="text"
                     required
-                    placeholder="닉네임 입력 (2~10자)"
+                    placeholder={t('auth.nicknameInputPlaceholder')}
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:border-saemaul-green"
@@ -422,7 +424,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
                 disabled={isLoading}
                 className="w-full py-3 rounded-xl bg-saemaul-green hover:bg-emerald-600 text-white font-black text-xs shadow-md shadow-emerald-700/10 cursor-pointer active:scale-98 transition-all flex items-center justify-center gap-1.5"
               >
-                설정 완료 및 주민 등록
+                {t('auth.nicknameSubmit')}
               </button>
             </form>
           )}
@@ -430,7 +432,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
           {/* 소셜 로그인 통합 버튼 (최초 가입자 설정 폼이 아닐 때만 노출) */}
           {activeTab !== 'nickname' && (
             <div className="mt-6 pt-5 border-t border-slate-100 text-center">
-              <span className="text-[9px] font-black text-slate-400 tracking-wider uppercase mb-3.5 block">간편 연동 로그인</span>
+              <span className="text-[9px] font-black text-slate-400 tracking-wider uppercase mb-3.5 block">{t('auth.socialLogin')}</span>
               <button
                 onClick={handleGoogleLogin}
                 disabled={isLoading}
@@ -442,7 +444,7 @@ export default function AuthModal({ isOpen, onClose, initialTab = 'login' }) {
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.85z" />
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.85c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
-                <span>Google 계정으로 시작하기</span>
+                <span>{t('auth.googleStart')}</span>
               </button>
             </div>
           )}

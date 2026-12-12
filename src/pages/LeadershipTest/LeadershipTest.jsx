@@ -20,7 +20,7 @@ const LEADERSHIP_ANALYZING_FACTS = {
   OFFICIAL: "당시 새마을 담당 공무원들은 권위를 벗어던지고 현장에서 마을 사람들과 부대끼며 밤낮없이 시멘트를 나르고 자재 조달을 도왔답니다. 현장에서 완성되는 꼼꼼한 밀착 지원 정신을 닮았어요!",
   OFFICIAL_EN: "At that time, Saemaul public officials cast off their authority and worked hand-in-hand with villagers on site, carrying cement and helping procure materials day and night. You resemble this spirit of meticulous close support finished on the ground!",
   EXPERT: "새마을운동은 막연한 노동을 넘어 학계 연구진과 전문가들이 대거 결합하여 과학적 주택 설계, 정밀 농업 지도, 수자원 개발을 접목한 고도의 '지식형 농촌 스마트 혁신'이었답니다.",
-  EXPERT_EN: "Beyond mere manual labor, the Saemaul Movement was a sophisticated 'knowledge-based rural smart innovation' incorporating scientific housing design, precision agricultural guidance, and water resources development with massive scholar and expert participation."
+  EXPERT_EN: "Beyond mere manual labor, the Saemaul Undong was a sophisticated 'knowledge-based rural smart innovation' incorporating scientific housing design, precision agricultural guidance, and water resources development with massive scholar and expert participation."
 };
 
 const translateHistoricalNote = (note, isEn) => {
@@ -30,24 +30,25 @@ const translateHistoricalNote = (note, isEn) => {
   const figureMap = {
     "새마을지도자 최원규": "Saemaul Leader Choi Won-gyu",
     "의성군 주민 149명": "149 Residents of Uiseong-gun",
-    "면장 금중진": "Town Chief Geum Jung-jin",
+    "면장 금중진": "Township Chief Geum Jung-jin",
     "신진토건·CAC 사령부": "Shinjin Construction & CAC Command",
     "대의원 이찬규": "Delegate Lee Chan-gyu",
     "부녀노인회 유필규 회장 외 14명": "Elder Yu Pil-gyu & 14 others",
-    "군수 문병우": "Governor Moon Byung-woo",
+    "군수 문병우": "County Governor Moon Byung-woo",
     "도급업자 권태영": "Contractor Kwon Tae-young",
     "부녀지도자 엄화자": "Women's Leader Eom Hwa-ja",
     "구담교 기술진": "Gudam Bridge Engineers",
     "추진위원장 문학구": "Chairman Moon Hak-gu",
     "구담 2동 부녀회": "Gudam 2-dong Women's Club",
-    "면장 구재우": "Town Chief Gu Jae-u",
+    "면장 구재우": "Township Chief Gu Jae-u",
     "한천면민 일동": "All Hancheon-myeon Residents",
-    "화순군수 문병우": "Hwasun Governor Moon Byung-woo",
-    "문학구 위원장·금중진 면장": "Chairman Moon & Chief Geum",
+    "화순군수 문병우": "Hwasun County Governor Moon Byung-woo",
+    "문학구 위원장·금중진 면장": "Chairman Moon Hak-gu & Township Chief Geum Jung-jin",
     "한천면 주민들": "Hancheon-myeon Residents",
     "돗재도로 성과 수치": "Dotjae Road Performance Data",
     "돗재도로 효과 분석": "Dotjae Road Benefit Analysis",
-    "CAC 사령부": "CAC Command"
+    "CAC 사령부": "CAC Command",
+    "도원1리 주민들": "Residents of Dowon 1-ri"
   };
 
   const contextMap = {
@@ -66,7 +67,7 @@ const translateHistoricalNote = (note, isEn) => {
     "사재 300만 원을 쾌척하여 구담교 기공의 불씨를 지폈습니다.": "Donated 3 million KRW of personal wealth to ignite the Gudam Bridge groundbreaking.",
     "평생 모은 관광 적금 15만 원 전액을 기부했습니다. '죽기 전에 다리 놓는 데 보태야 한다'며.": "Donated all 150,000 KRW of lifetime travel savings, saying 'I must contribute to building the bridge before I die.'",
     "추천 2m부터 우리 힘으로 뚫어보자며 면민 대회를 주재해 주민 동참을 이끌었습니다.": "Hosted a town assembly to lead resident participation, saying 'Let's pave from a width of 2m by ourselves!'",
-    "폭 2m부터 우리 힘으로 뚫어보자며 면민 대회를 주재해 주민 동참을 이끌었습니다.": "Hosted a town assembly to lead resident participation, saying 'Let's pave from a width of 2m by ourselves!'",
+    "\"폭 2m부터 우리 힘으로 뚫어보자\"며 면민 대회를 주재해 주민 동참을 이끌었습니다.": "Hosted a town assembly to lead resident participation, saying 'Let's pave from a width of 2m by ourselves!'",
     "손실 위기에서도 주민들의 단결에 감동받아 공사 대금 2,500만 원을 조건 없이 기부했습니다.": "Moved by the unity of residents even amidst risk of loss, unconditionally donated 25 million KRW of construction fees.",
     "기계화 영농을 직접 도입해 가구당 소득을 30만 원에서 170만 원으로 끌어올렸습니다.": "Directly introduced mechanized farming, raising household income from 300,000 KRW to 1.7 million KRW.",
     "지게를 영원히 퇴역시키고 경운기 시대를 열어 마을 전체가 함께 풍요로워졌습니다.": "Retired the A-frame carrier forever and opened the cultivator era, enriching the entire village together.",
@@ -100,7 +101,7 @@ const translateHistoricalNote = (note, isEn) => {
 };
 
 // ── 점수 분석 패널 ──
-const StatsPanel = ({ scores, selectedAnswers }) => {
+const StatsPanel = ({ scores, selectedAnswers, isEn }) => {
   const [open, setOpen] = useState(false);
   const total = questions.length;
   const typeOrder = ['LEADER', 'VILLAGER', 'OFFICIAL', 'EXPERT'];
@@ -114,8 +115,8 @@ const StatsPanel = ({ scores, selectedAnswers }) => {
       >
         <div className="flex items-center gap-3">
           <BarChart2 size={20} className="text-slate-600" />
-          <span className="font-black text-slate-800 text-base">나의 답변 분석</span>
-          <span className="text-xs text-slate-400 font-medium">총 {total}문항 결과</span>
+          <span className="font-black text-slate-800 text-base">{isEn ? 'My Answer Analysis' : '나의 답변 분석'}</span>
+          <span className="text-xs text-slate-400 font-medium">{isEn ? `${total} questions total` : `총 ${total}문항 결과`}</span>
         </div>
         <ChevronDown size={18} className={`text-slate-500 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -124,7 +125,7 @@ const StatsPanel = ({ scores, selectedAnswers }) => {
         <div className="p-6 space-y-8 bg-white">
           {/* 1) 유형별 점수 바 */}
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">유형별 점수</p>
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">{isEn ? 'Score by Type' : '유형별 점수'}</p>
             <div className="space-y-3">
               {typeOrder.map(type => {
                 const m = TYPE_META[type];
@@ -135,7 +136,7 @@ const StatsPanel = ({ scores, selectedAnswers }) => {
                   <div key={type}>
                     <div className="flex justify-between items-center mb-1">
                       <span className={`text-sm font-bold ${isMax ? m.text : 'text-slate-500'}`}>
-                        {isMax && '👑 '}{m.label}
+                        {isMax && '👑 '}{isEn ? m.labelEn : m.label}
                       </span>
                       <span className={`text-sm font-black ${isMax ? m.text : 'text-slate-400'}`}>
                         {score} / {total}
@@ -155,7 +156,7 @@ const StatsPanel = ({ scores, selectedAnswers }) => {
 
           {/* 2) 문항별 선택 내역 */}
           <div>
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">문항별 선택 내역</p>
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">{isEn ? 'Choices by Question' : '문항별 선택 내역'}</p>
             <div className="space-y-3">
               {selectedAnswers.map((ans, i) => {
                 const m = TYPE_META[ans.type];
@@ -166,11 +167,11 @@ const StatsPanel = ({ scores, selectedAnswers }) => {
                         {i + 1}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs text-slate-500 mb-1 font-medium truncate">{questions[i].question}</p>
-                        <p className="text-slate-800 text-sm font-bold leading-snug">{ans.text}</p>
+                        <p className="text-xs text-slate-500 mb-1 font-medium truncate">{isEn ? questions[i].questionEn : questions[i].question}</p>
+                        <p className="text-slate-800 text-sm font-bold leading-snug">{isEn ? (ans.textEn || questions[i].options.find(o => o.text === ans.text)?.textEn || ans.text) : ans.text}</p>
                         <div className="mt-2 flex items-center gap-2">
                           <span className={`px-2 py-0.5 rounded-full text-xs font-black ${m.color} text-white`}>
-                            +1 {m.label}
+                            +1 {isEn ? m.labelEn : m.label}
                           </span>
                         </div>
                       </div>
@@ -245,6 +246,7 @@ const LeadershipTest = () => {
       const newAnswers = [...selectedAnswers, {
         type: option.type,
         text: option.text,
+        textEn: option.textEn,
         historicalNote: option.historicalNote,
       }];
       
@@ -315,7 +317,7 @@ const LeadershipTest = () => {
 
   const copyLink = () => {
     navigator.clipboard.writeText(window.location.href);
-    alert('테스트 링크가 클립보드에 복사되었습니다!');
+    alert(isEn ? 'The test link has been copied to your clipboard!' : '테스트 링크가 클립보드에 복사되었습니다!');
   };
 
   const shareToKakao = () => {
@@ -324,21 +326,21 @@ const LeadershipTest = () => {
       window.Kakao.Share.sendDefault({
         objectType: 'feed',
         content: {
-          title: `나의 새마을 리더십 유형은? [${result.role}]`,
-          description: `"${result.title}" — 지금 바로 테스트해보세요!`,
+          title: isEn ? `What is my Saemaul leadership type? [${result.roleEn}]` : `나의 새마을 리더십 유형은? [${result.role}]`,
+          description: isEn ? `"${result.titleEn}" — Take the test now!` : `"${result.title}" — 지금 바로 테스트해보세요!`,
           imageUrl: 'https://globalsaemaul.com/assets/og-image.png',
           link: { mobileWebUrl: 'https://globalsaemaul.com/test', webUrl: 'https://globalsaemaul.com/test' },
         },
-        buttons: [{ title: '나도 테스트 하러가기 👀', link: { mobileWebUrl: 'https://globalsaemaul.com/test', webUrl: 'https://globalsaemaul.com/test' } }],
+        buttons: [{ title: isEn ? 'Take the Test 👀' : '나도 테스트 하러가기 👀', link: { mobileWebUrl: 'https://globalsaemaul.com/test', webUrl: 'https://globalsaemaul.com/test' } }],
       });
     } else {
-      alert('카카오톡 공유 기능이 초기화되지 않았습니다.');
+      alert(isEn ? 'KakaoTalk sharing has not been initialized.' : '카카오톡 공유 기능이 초기화되지 않았습니다.');
     }
   };
 
   // ── 분석 대기 화면 ──
   if (isAnalyzing) {
-    const factText = LEADERSHIP_ANALYZING_FACTS[pendingResult] || "당신의 탁월한 선택을 통해 리더십 유형을 분석하고 있어요!";
+    const factText = (isEn ? LEADERSHIP_ANALYZING_FACTS[`${pendingResult}_EN`] : LEADERSHIP_ANALYZING_FACTS[pendingResult]) || (isEn ? 'Analyzing your leadership type from your excellent choices!' : '당신의 탁월한 선택을 통해 리더십 유형을 분석하고 있어요!');
     return (
       <div className="min-h-screen bg-slate-50 pt-24 pb-20 flex items-center justify-center">
         <div className="container mx-auto px-6 max-w-lg text-center">
@@ -357,14 +359,14 @@ const LeadershipTest = () => {
             </div>
 
             <h2 className="text-2xl font-black text-slate-900 mb-2 flex items-center gap-2">
-              <span className="animate-bounce">🌱</span> 분석 중입니다...
+              <span className="animate-bounce">🌱</span> {isEn ? 'Analyzing...' : '분석 중입니다...'}
             </h2>
-            <p className="text-sm text-slate-500 font-bold mb-8 tracking-tight">새댕이가 당신의 선택지를 꼼꼼히 읽어보는 중이에요!</p>
+            <p className="text-sm text-slate-500 font-bold mb-8 tracking-tight">{isEn ? 'Saedaeng-i is carefully reading your choices!' : '새댕이가 당신의 선택지를 꼼꼼히 읽어보는 중이에요!'}</p>
 
             {/* 새댕이 말풍선 */}
             <div className="w-full bg-emerald-50 border border-emerald-100 rounded-3xl p-6 relative animate-fade-in">
               <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-emerald-50 border-t border-l border-emerald-100 rotate-45" />
-              <span className="inline-block bg-emerald-600 text-white text-xs font-black px-2.5 py-1 rounded-full mb-3">💡 새댕이의 한마디</span>
+              <span className="inline-block bg-emerald-600 text-white text-xs font-black px-2.5 py-1 rounded-full mb-3">💡 {isEn ? 'A Word from Saedaeng-i' : '새댕이의 한마디'}</span>
               <p className="text-slate-800 text-[15px] font-bold leading-relaxed break-keep">
                 "{factText}"
               </p>
@@ -394,9 +396,9 @@ const LeadershipTest = () => {
                 <div className="w-24 h-24 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center mb-6 shadow-inner border border-white/30">
                   <Icon size={48} className="text-white" />
                 </div>
-                <h2 className="text-white/90 font-bold text-sm tracking-widest uppercase mb-2">나의 새마을 리더십 유형</h2>
-                <h1 className="text-4xl md:text-5xl font-black text-white mb-4 drop-shadow-md">{result.role}</h1>
-                <p className="text-xl font-medium text-white/90">"{result.title}"</p>
+                <h2 className="text-white/90 font-bold text-sm tracking-widest uppercase mb-2">{isEn ? 'My Saemaul Leadership Type' : '나의 새마을 리더십 유형'}</h2>
+                <h1 className="text-4xl md:text-5xl font-black text-white mb-4 drop-shadow-md">{isEn ? result.roleEn : result.role}</h1>
+                <p className="text-xl font-medium text-white/90">"{isEn ? result.titleEn : result.title}"</p>
               </div>
             </div>
 
@@ -404,13 +406,13 @@ const LeadershipTest = () => {
 
               {/* 설명 + 명언 */}
               <div className="text-center mb-8">
-                {result.description.split('\n\n').map((para, i) => (
+                {(isEn ? result.descriptionEn : result.description).split('\n\n').map((para, i) => (
                   <p key={i} className={`text-slate-800 leading-relaxed mb-4 ${
                     i === 0 ? 'text-xl font-medium' : 'text-base text-slate-600'
                   }`}>{para}</p>
                 ))}
                 <div className="mt-4 p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                  <p className="text-lg italic text-slate-600 font-bold">"{result.quote}"</p>
+                  <p className="text-lg italic text-slate-600 font-bold">"{isEn ? result.quoteEn : result.quote}"</p>
                 </div>
               </div>
 
@@ -419,29 +421,29 @@ const LeadershipTest = () => {
                 <div className={`mb-8 rounded-3xl border-2 ${result.borderColor} ${result.lightColor} p-6`}>
                   <div className="flex items-center gap-2 mb-3">
                     <Scroll size={16} className={result.textColor} />
-                    <span className={`text-xs font-black uppercase tracking-widest ${result.textColor}`}>실제 역사 사례</span>
+                    <span className={`text-xs font-black uppercase tracking-widest ${result.textColor}`}>{isEn ? 'Real Historical Case' : '실제 역사 사례'}</span>
                   </div>
-                  <h4 className={`font-black text-base text-slate-800 mb-3`}>{result.historicalCase.title}</h4>
-                  <p className="text-slate-600 text-sm leading-relaxed">{result.historicalCase.content}</p>
+                  <h4 className={`font-black text-base text-slate-800 mb-3`}>{isEn ? result.historicalCase.titleEn : result.historicalCase.title}</h4>
+                  <p className="text-slate-600 text-sm leading-relaxed">{isEn ? result.historicalCase.contentEn : result.historicalCase.content}</p>
                 </div>
               )}
 
               {/* 특성 태그 */}
               <div className="flex flex-wrap justify-center gap-3 mb-10">
-                {result.traits.map((t, i) => (
+                {(isEn ? result.traitsEn : result.traits).map((t, i) => (
                   <span key={i} className={`px-4 py-2 rounded-full font-bold text-sm ${result.lightColor} ${result.textColor}`}>#{t}</span>
                 ))}
               </div>
 
               {/* ★ 답변 분석 패널 ★ */}
-              <StatsPanel scores={scores} selectedAnswers={selectedAnswers} />
+              <StatsPanel scores={scores} selectedAnswers={selectedAnswers} isEn={isEn} />
 
               {/* 역사 인물 카드 */}
               {myNotes.length > 0 && (
                 <div className="mb-10">
                   <div className="flex items-center gap-2 mb-4">
                     <Scroll size={18} className={result.textColor} />
-                    <h3 className={`font-black text-base ${result.textColor}`}>내 선택과 닮은 『영광의 발자취』 실화</h3>
+                    <h3 className={`font-black text-base ${result.textColor}`}>{isEn ? 'True Stories from 『Footsteps of Glory』 That Resemble My Choices' : '내 선택과 닮은 『영광의 발자취』 실화'}</h3>
                   </div>
                   <div className="space-y-4">
                     {myNotes.map((note, i) => {
@@ -514,7 +516,7 @@ const LeadershipTest = () => {
                 <div className="absolute top-0 right-0 p-4 opacity-10"><BookOpen size={100} className="text-emerald-500" /></div>
                 <div className="relative z-10">
                   <span className="text-emerald-600 font-bold text-xs tracking-widest uppercase mb-2 block">Learn More</span>
-                  <h3 className="text-xl font-black text-slate-900 mb-3">{isEn ? "4 Key Drivers of Saemaul Movement" : "새마을운동의 4대 추진주체"}</h3>
+                  <h3 className="text-xl font-black text-slate-900 mb-3">{isEn ? "4 Key Drivers of Saemaul Undong" : "새마을운동의 4대 추진주체"}</h3>
                   <p className="text-slate-600 text-sm leading-relaxed mb-6 max-w-sm">
                     {isEn ? "Learn how residents, leaders, public officials, and experts cooperated to create miracles through real history." : "주민, 지도자, 공무원, 전문가가 어떻게 협력하여 기적을 만들었는지 실제 역사를 통해 학습해 보세요."}
                   </p>

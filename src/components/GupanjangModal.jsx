@@ -1,8 +1,44 @@
 import React, { useState } from 'react';
 import { X, Lock, Check, Sparkles, ShoppingCart, Award } from 'lucide-react';
 import { BADGES_LIST, TITLES_LIST, BADGE_PREREQUISITES, buyBadge, equipTitle, buyNicknameChangeTicket } from '../utils/points';
+import { useTranslation } from 'react-i18next';
+
+// 뱃지·칭호는 DB에 한국어 문자열로 저장되므로, 표시할 때만 번역 키로 매핑한다.
+const BADGE_KEYS = {
+  '기초 새마을 뱃지': 'basic',
+  '자조 새마을 뱃지': 'selfHelp',
+  '자립 새마을 뱃지': 'selfReliance',
+  '자영 새마을 뱃지': 'selfManagement',
+  '복지 새마을 뱃지': 'welfare'
+};
+const TITLE_KEYS = {
+  '새마을 새싹': 'sprout',
+  '아침을 깨우는 자': 'dawnRiser',
+  '백만 송이 새벽별': 'dawnStars',
+  '마을 대변인': 'spokesperson',
+  '따뜻한 이웃': 'warmNeighbor',
+  '마을의 자랑': 'pride',
+  '기록 복원가': 'recordRestorer',
+  '역사 편찬위원': 'historyEditor',
+  '새마을의 눈': 'eyeOfSaemaul'
+};
+const BADGE_TITLE_KEYS = {
+  '[기초] 새마을지도자': 'basic',
+  '[자조] 새마을지도자': 'selfHelp',
+  '[자립] 새마을지도자': 'selfReliance',
+  '[자영] 새마을지도자': 'selfManagement',
+  '[복지] 새마을지도자': 'welfare'
+};
+const badgeLabel = (t, badgeId) => (BADGE_KEYS[badgeId] ? t(`badges.${BADGE_KEYS[badgeId]}.name`) : badgeId);
+const badgeShortLabel = (t, badgeId) => (BADGE_KEYS[badgeId] ? t(`badges.${BADGE_KEYS[badgeId]}.short`) : badgeId);
+const titleLabel = (t, raw) => {
+  if (TITLE_KEYS[raw]) return t(`titles.${TITLE_KEYS[raw]}.name`);
+  if (BADGE_TITLE_KEYS[raw]) return t(`badges.${BADGE_TITLE_KEYS[raw]}.title`);
+  return raw;
+};
 
 export default function GupanjangModal({ isOpen, onClose, currentUser, currentUserData }) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('shop'); // 'shop' | 'title'
   const [isLoading, setIsLoading] = useState(false);
   const [hoveredTitleId, setHoveredTitleId] = useState(null);
@@ -18,21 +54,21 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
   // 1. 뱃지 구매 핸들러
   const handleBuyBadge = async (badge) => {
     if (!currentUser) {
-      alert("로그인이 필요한 서비스입니다.");
+      alert(t('gupanjang.alertLoginRequired'));
       return;
     }
     if (userPoints < badge.price) {
-      alert("포인트가 부족합니다. 출석체크나 글 작성 등을 통해 포인트를 더 모아보세요!");
+      alert(t('gupanjang.alertNotEnoughPoints'));
       return;
     }
 
     setIsLoading(true);
     try {
       await buyBadge(currentUser.uid, badge.id, badge.price);
-      alert(`🎉 [${badge.name}] 구매가 완료되었습니다! 장착 탭에서 해당 지도자 칭호를 장착해보세요.`);
+      alert(t('gupanjang.alertBadgeBought', { name: badgeLabel(t, badge.id) }));
     } catch (err) {
       console.error(err);
-      alert(err.message || "구매 처리 중 에러가 발생했습니다.");
+      alert(err.message || t('gupanjang.alertBuyFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -46,7 +82,7 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
       await equipTitle(currentUser.uid, titleId);
     } catch (err) {
       console.error(err);
-      alert(err.message || "칭호 장착 중 에러가 발생했습니다.");
+      alert(err.message || t('gupanjang.alertEquipFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -55,21 +91,21 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
   // 3. 닉네임 변경권 구매 핸들러
   const handleBuyNicknameTicket = async () => {
     if (!currentUser) {
-      alert("로그인이 필요한 서비스입니다.");
+      alert(t('gupanjang.alertLoginRequired'));
       return;
     }
     if (userPoints < 50) {
-      alert("포인트가 부족합니다. 출석체크나 글 작성 등을 통해 포인트를 더 모아보세요!");
+      alert(t('gupanjang.alertNotEnoughPoints'));
       return;
     }
 
     setIsLoading(true);
     try {
       await buyNicknameChangeTicket(currentUser.uid);
-      alert("🎫 닉네임 변경권 구매가 완료되었습니다!");
+      alert(t('gupanjang.alertTicketBought'));
     } catch (err) {
       console.error(err);
-      alert(err.message || "구매 처리 중 에러가 발생했습니다.");
+      alert(err.message || t('gupanjang.alertBuyFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -77,11 +113,12 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
 
   // 사용자가 획득 가능한 모든 칭호 목록 취합
   const getAllPossibleTitles = () => {
-    const normalTitles = TITLES_LIST.map(t => ({
-      id: t.id,
-      description: t.description,
-      hint: t.hint,
-      isUnlocked: unlockedTitles.includes(t.id),
+    const normalTitles = TITLES_LIST.map(title => ({
+      id: title.id,
+      label: titleLabel(t, title.id),
+      description: TITLE_KEYS[title.id] ? t(`titles.${TITLE_KEYS[title.id]}.description`) : title.description,
+      hint: TITLE_KEYS[title.id] ? t(`titles.${TITLE_KEYS[title.id]}.hint`) : title.hint,
+      isUnlocked: unlockedTitles.includes(title.id),
       isBadge: false
     }));
 
@@ -89,8 +126,9 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
       const isPurchased = purchasedBadges.includes(b.id) || b.price === 0;
       return {
         id: b.title,
-        description: `${b.name} 보유자에게 부여되는 정식 지도자 직책`,
-        hint: `구판장 상점에서 [${b.name}] 구매 시 해금`,
+        label: titleLabel(t, b.title),
+        description: t('gupanjang.badgeTitleDesc', { name: badgeLabel(t, b.id) }),
+        hint: t('gupanjang.badgeTitleHint', { name: badgeLabel(t, b.id) }),
         isUnlocked: isPurchased,
         isBadge: true
       };
@@ -116,10 +154,10 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
             </div>
             <div>
               <h3 className="text-lg font-black tracking-tight text-slate-900 flex items-center gap-2">
-                새마을 구판장
+                {t('gupanjang.title')}
                 <span className="text-[10px] font-black text-slate-400 px-2 py-0.5 rounded bg-slate-200">Cooperative Store</span>
               </h3>
-              <p className="text-xs text-slate-500 font-semibold mt-0.5">땀 흘려 모은 기여 포인트로 칭호와 뱃지를 획득하세요.</p>
+              <p className="text-xs text-slate-500 font-semibold mt-0.5">{t('gupanjang.subtitle')}</p>
             </div>
           </div>
           <button 
@@ -133,7 +171,7 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
         {/* 내 포인트 정보 바 */}
         <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 font-bold">내 보유 기여 포인트:</span>
+            <span className="text-xs text-slate-500 font-bold">{t('gupanjang.myPoints')}</span>
             <span className="text-base font-black text-amber-600">💰 {userPoints} P</span>
           </div>
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-saemaul-green border border-emerald-100 text-[10px] font-black tracking-wider">
@@ -152,7 +190,7 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
             }`}
           >
             <ShoppingCart size={14} />
-            <span>뱃지 구매</span>
+            <span>{t('gupanjang.shopTab')}</span>
           </button>
           <button
             onClick={() => setActiveTab('title')}
@@ -163,7 +201,7 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
             }`}
           >
             <Award size={14} />
-            <span>칭호 장착</span>
+            <span>{t('gupanjang.titleTab')}</span>
           </button>
         </div>
 
@@ -195,24 +233,24 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
                           <span className="text-2xl">{badge.name.split(" ")[0]}</span>
                           {isOwned ? (
                             <span className="text-[9px] font-black px-2 py-0.5 rounded bg-emerald-50 text-saemaul-green border border-emerald-100">
-                              보유 중
+                              {t('gupanjang.owned')}
                             </span>
                           ) : !isPrereqOwned ? (
                             <span className="text-[9px] font-black px-2 py-0.5 rounded bg-slate-100 text-slate-400 border border-slate-200 flex items-center gap-1">
-                              <Lock size={9} /> 잠김
+                              <Lock size={9} /> {t('gupanjang.locked')}
                             </span>
                           ) : (
                             <span className="text-xs font-black text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-100">
-                              {badge.price === 0 ? "무료" : `💰 ${badge.price} P`}
+                              {badge.price === 0 ? t('gupanjang.free') : `💰 ${badge.price} P`}
                             </span>
                           )}
                         </div>
-                        <h4 className="text-sm font-black text-slate-800 mb-1">{badge.name.substring(3)}</h4>
-                        <p className={`text-xs text-slate-500 leading-relaxed ${!isOwned && !isPrereqOwned ? 'mb-2' : 'mb-4'}`}>{badge.description}</p>
+                        <h4 className="text-sm font-black text-slate-800 mb-1">{badgeLabel(t, badge.id)}</h4>
+                        <p className={`text-xs text-slate-500 leading-relaxed ${!isOwned && !isPrereqOwned ? 'mb-2' : 'mb-4'}`}>{BADGE_KEYS[badge.id] ? t(`badges.${BADGE_KEYS[badge.id]}.description`) : badge.description}</p>
                         {!isOwned && !isPrereqOwned && (
                           <div className="text-[9px] font-bold text-amber-600 mb-3 flex items-center gap-1 bg-amber-50 border border-amber-100 px-2.5 py-1 rounded-lg">
                             <Lock size={10} className="shrink-0" />
-                            <span>선행 뱃지: {prerequisite.replace(" 새마을 뱃지", "")} 뱃지 필요</span>
+                            <span>{t('gupanjang.prerequisite', { name: badgeShortLabel(t, prerequisite) })}</span>
                           </div>
                         )}
                       </div>
@@ -229,12 +267,12 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
                         }`}
                       >
                         {isOwned 
-                          ? "보유 중" 
+                          ? t('gupanjang.owned') 
                           : !isPrereqOwned 
-                          ? `${prerequisite.replace(" 새마을 뱃지", "")} 필요` 
+                          ? t('gupanjang.prerequisiteShort', { name: badgeShortLabel(t, prerequisite) }) 
                           : badge.price === 0 
-                          ? "즉시 획득" 
-                          : "구매하기"}
+                          ? t('gupanjang.claimNow') 
+                          : t('gupanjang.buy')}
                       </button>
                     </div>
                   );
@@ -244,7 +282,7 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
               {/* 구판장 잡화점 (소모품 판매) */}
               <div className="border-t border-slate-100 pt-6">
                 <h4 className="text-xs font-black text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-1.5">
-                  <span>🛍️</span> 구판장 잡화점 (소모품)
+                  <span>🛍️</span> {t('gupanjang.generalStore')}
                 </h4>
                 
                 <div className="p-5 rounded-2xl border bg-white border-slate-250/80 shadow-sm flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap">
@@ -254,12 +292,12 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
                     </div>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h5 className="text-xs font-black text-slate-800">주민 닉네임 변경권</h5>
+                        <h5 className="text-xs font-black text-slate-800">{t('gupanjang.nicknameTicket')}</h5>
                         <span className="text-[9px] font-black px-1.5 py-0.5 bg-emerald-50 text-saemaul-green rounded border border-emerald-100">
-                          보유: {nicknameChangeTickets}개
+                          {t('gupanjang.ticketOwned', { count: nicknameChangeTickets })}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 mt-1">이웃 주민 명부나 커뮤니티에 표시될 닉네임을 1회 변경할 수 있는 주민권입니다.</p>
+                      <p className="text-xs text-slate-400 mt-1">{t('gupanjang.ticketDesc')}</p>
                     </div>
                   </div>
                   
@@ -270,7 +308,7 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
                       disabled={isLoading}
                       className="px-4 py-2 rounded-xl bg-saemaul-green hover:bg-emerald-600 text-white font-bold text-xs cursor-pointer active:scale-95 disabled:opacity-50"
                     >
-                      구매하기
+                      {t('gupanjang.buy')}
                     </button>
                   </div>
                 </div>
@@ -282,9 +320,9 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
           {activeTab === 'title' && (
             <div className="space-y-4">
               <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center justify-between text-xs text-slate-500">
-                <span className="font-bold">현재 장착 중인 대표 칭호:</span>
+                <span className="font-bold">{t('gupanjang.currentTitle')}</span>
                 <span className="font-black text-saemaul-green text-xs px-2.5 py-1 rounded bg-saemaul-green/10 border border-saemaul-green/20">
-                  👑 {equippedTitle}
+                  👑 {titleLabel(t, equippedTitle)}
                 </span>
               </div>
 
@@ -319,11 +357,11 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
                             <span className={`text-xs font-black ${
                               title.isUnlocked ? 'text-slate-800' : 'text-slate-400 line-through'
                             }`}>
-                              {title.id}
+                              {title.label}
                             </span>
                             {title.isBadge && (
                               <span className="text-[8px] font-black px-1.5 py-0.5 rounded bg-amber-50 text-amber-600 border border-amber-100">
-                                지도자 칭호
+                                {t('gupanjang.leaderTitle')}
                               </span>
                             )}
                           </div>
@@ -340,18 +378,18 @@ export default function GupanjangModal({ isOpen, onClose, currentUser, currentUs
                         )}
                         {!title.isUnlocked && (
                           <span className="text-[9px] font-bold text-slate-400 bg-slate-200 px-2 py-0.5 rounded border border-slate-300">
-                            잠김
+                            {t('gupanjang.locked')}
                           </span>
                         )}
 
                         {title.isUnlocked && isCurrent && (
                           <span className="flex items-center gap-1 text-xs font-black text-saemaul-green bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">
-                            <Check size={12} /> 장착됨
+                            <Check size={12} /> {t('gupanjang.equipped')}
                           </span>
                         )}
                         {title.isUnlocked && !isCurrent && (
                           <span className="text-[10px] font-bold text-slate-500 border border-slate-300 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 transition-colors">
-                            장착하기
+                            {t('gupanjang.equip')}
                           </span>
                         )}
                       </div>

@@ -23,6 +23,7 @@ export function translateText(text, targetLanguage) {
 }
 
 // 챗봇/요약 등 메시지 기반 호출
-export function chatCompletion(messages, { temperature = 0.2, maxTokens } = {}) {
-  return postProxy('/chat', { messages, temperature, maxTokens });
+// language: 'en'이면 Worker가 영어 답변 지시를 시스템 메시지로 덧붙인다 (한국어면 기존대로)
+export function chatCompletion(messages, { temperature = 0.2, maxTokens, language } = {}) {
+  return postProxy('/chat', { messages, temperature, maxTokens, ...(language ? { language } : {}) });
 }

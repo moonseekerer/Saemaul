@@ -44,6 +44,7 @@ import {
   Timestamp 
 } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
+import { useTranslation } from 'react-i18next';
 
 // 도서 설정 상수
 const BOOKS_CONFIG = {
@@ -557,9 +558,9 @@ const TRANSLATIONS = {
 };
 
 // PDF page (0~maxPage) to display page string
-const getDisplayPageStr = (p, config) => {
-  if (p === 0) return '대시보드';
-  if (config.frontPageCount > 0 && p <= config.frontPageCount) return `앞${p}`;
+const getDisplayPageStr = (p, config, labels) => {
+  if (p === 0) return labels?.dashboard ?? '대시보드';
+  if (config.frontPageCount > 0 && p <= config.frontPageCount) return `${labels?.frontPrefix ?? '앞'}${p}`;
   if (config.frontPageCount > 0) return `${p - config.frontPageCount}`;
   return `${p}`; // frontPageCount=0: 원본 PDF 번호 그대로
 };
@@ -567,9 +568,10 @@ const getDisplayPageStr = (p, config) => {
 // Parse display page string/number to PDF page (0~maxPage)
 const parseDisplayPage = (str, config) => {
   const trimmed = str.trim();
-  if (trimmed === '0' || trimmed.toLowerCase() === '대시보드') return 0;
-  if (config.frontPageCount > 0 && trimmed.startsWith('앞')) {
-    const val = parseInt(trimmed.substring(1), 10);
+  if (trimmed === '0' || trimmed === '대시보드' || trimmed.toLowerCase() === 'dashboard') return 0;
+  const frontMatch = trimmed.match(/^(?:앞|front)\s*(\d+)$/i);
+  if (config.frontPageCount > 0 && frontMatch) {
+    const val = parseInt(frontMatch[1], 10);
     if (!isNaN(val) && val >= 1 && val <= config.frontPageCount) return val;
   }
   const val = parseInt(trimmed, 10);
@@ -634,18 +636,21 @@ const cleanMarkdownForTTS = (md) => {
 };
 
 const BookReader = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { bookId } = useParams();
   const activeBookId = bookId || '10years';
   const config = BOOKS_CONFIG[activeBookId] || BOOKS_CONFIG['10years'];
+  const bookTitle = t(activeBookId === 'glory' ? 'reader.bookTitleGlory' : 'reader.bookTitle10years');
+  const pageLabels = { dashboard: t('reader.dashboardLabel'), frontPrefix: t('reader.frontPagePrefix') };
   
   // URL에서 page 파라미터 파싱
   const initialPage = parseInt(searchParams.get('page'), 10);
   const startPage = isNaN(initialPage) ? 1 : Math.max(0, Math.min(config.maxPage, initialPage));
   
   const [pageNum, setPageNum] = useState(startPage);
-  const [pageInputValue, setPageInputValue] = useState(getDisplayPageStr(startPage, config));
+  const [pageInputValue, setPageInputValue] = useState(getDisplayPageStr(startPage, config, pageLabels));
   
   // 네비게이션 바 접기/펼치기 상태
   const [navCollapsed, setNavCollapsed] = useState(false);
@@ -796,7 +801,7 @@ const BookReader = () => {
     if (!isNaN(pageParam) && pageParam !== pageNum) {
       const validPage = Math.max(0, Math.min(config.maxPage, pageParam));
       setPageNum(validPage);
-      setPageInputValue(getDisplayPageStr(validPage, config));
+      setPageInputValue(getDisplayPageStr(validPage, config, pageLabels));
       setEditMode(false); // 페이지가 바뀌면 편집모드 해제
       setShowMemos(false); // 메모창 닫기
     }
@@ -805,7 +810,7 @@ const BookReader = () => {
   const handlePageChange = (newPage) => {
     const validPage = Math.max(0, Math.min(config.maxPage, newPage));
     setPageNum(validPage);
-    setPageInputValue(getDisplayPageStr(validPage, config));
+    setPageInputValue(getDisplayPageStr(validPage, config, pageLabels));
     setSearchParams({ page: validPage });
     setEditMode(false);
     setShowMemos(false); // 메모창 닫기
@@ -1055,7 +1060,7 @@ const BookReader = () => {
         console.error('PDF 로드 오류 상세:', err);
         if (active) {
           const detailMsg = err?.message ? ` (${err.message})` : '';
-          setPdfError(`PDF 원본 파일을 읽어오지 못했습니다${detailMsg}. 네트워크 상태나 브라우저 캐시를 확인해주세요.`);
+          setPdfError(t('reader.pdfLoadError', { detail: detailMsg }));
           setLoadingPdf(false);
         }
       }
@@ -1344,7 +1349,7 @@ const BookReader = () => {
       });
     } catch (err) {
       console.error('상태 변경 실패:', err);
-      alert('상태 변경에 실패했습니다.');
+      alert(t('reader.alertStatusChangeFailed'));
     }
   };
 
@@ -1357,7 +1362,7 @@ const BookReader = () => {
       await deleteDoc(doc(db, 'error_reports', reportId));
     } catch (err) {
       console.error('삭제 실패:', err);
-      alert('삭제에 실패했습니다.');
+      alert(t('reader.alertDeleteFailed'));
     }
   };
 
@@ -1386,7 +1391,7 @@ const BookReader = () => {
       setEditMode(false);
     } catch (err) {
       console.error('본문 저장 실패:', err);
-      alert('저장에 실패했습니다. 권한이 없거나 네트워크 에러입니다.');
+      alert(t('reader.alertSaveFailed'));
     } finally {
       setSavingEdit(false);
     }
@@ -1421,7 +1426,7 @@ const BookReader = () => {
   const handleAutoTranslateCurrentPage = async () => {
     const originText = koTextMap[pageNum] || '';
     if (!originText.trim()) {
-      alert('번역할 원문이 존재하지 않습니다.');
+      alert(t('reader.alertNoSourceText'));
       return;
     }
     setTranslatingText(true);
@@ -1430,7 +1435,7 @@ const BookReader = () => {
       setAutoTranslatedText(translated);
     } catch (err) {
       console.error(err);
-      alert('자동 번역 호출에 실패했습니다. 요청량이 많거나 네트워크 에러입니다.');
+      alert(t('reader.alertAutoTranslateFailed'));
     } finally {
       setTranslatingText(false);
     }
@@ -1440,7 +1445,7 @@ const BookReader = () => {
   const handleFetchTranslationDraft = async () => {
     const originText = koTextMap[pageNum] || '';
     if (!originText.trim()) {
-      alert('번역할 원문이 존재하지 않습니다.');
+      alert(t('reader.alertNoSourceText'));
       return;
     }
     setTranslatingText(true);
@@ -1449,7 +1454,7 @@ const BookReader = () => {
       setEditText(translated);
     } catch (err) {
       console.error(err);
-      alert('번역 초안을 가져오는 도중 에러가 발생했습니다.');
+      alert(t('reader.alertDraftFailed'));
     } finally {
       setTranslatingText(false);
     }
@@ -1461,7 +1466,7 @@ const BookReader = () => {
     
     const finalContent = customText !== undefined ? customText : report.correctedText;
     if (!finalContent.trim()) {
-      alert('반영할 본문 내용이 비어 있습니다.');
+      alert(t('reader.alertEmptyApplyContent'));
       return;
     }
     
@@ -1499,7 +1504,7 @@ const BookReader = () => {
       setEditingReportId(null);
     } catch (err) {
       console.error('승인 처리 중 에러:', err);
-      alert('처리에 실패했습니다.');
+      alert(t('reader.alertProcessFailed'));
     }
   };
 
@@ -1597,7 +1602,7 @@ const BookReader = () => {
       case 'resolved':
         return <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-900/40 text-emerald-400 border border-emerald-800/50"><CheckCircle size={12} /> {ui.filterResolved}</span>;
       case 'reviewed':
-        return <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-900/40 text-indigo-400 border border-indigo-800/50"><Clock size={12} /> 검토완료</span>;
+        return <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-900/40 text-indigo-400 border border-indigo-800/50"><Clock size={12} /> {t('reader.statusReviewed')}</span>;
       case 'pending':
       default:
         return <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-200 animate-pulse"><AlertCircle size={12} /> {ui.filterPending}</span>;
@@ -1711,10 +1716,10 @@ const BookReader = () => {
       return ui.sectionBody;
     } else {
       if (page <= 14) return ui.sectionToc;
-      if (page <= 126) return '제1편 새마을운동의 역사적 배경';
-      if (page <= 352) return '제2편 새마을운동의 이념과 계획';
-      if (page <= 580) return '제3편 새마을운동의 성과';
-      return '제4편 새마을운동의 성공 요인';
+      if (page <= 126) return t('reader.sectionPart1');
+      if (page <= 352) return t('reader.sectionPart2');
+      if (page <= 580) return t('reader.sectionPart3');
+      return t('reader.sectionPart4');
     }
   };
 
@@ -1740,7 +1745,7 @@ const BookReader = () => {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] md:text-xs font-black px-1.5 py-0.5 md:px-2 bg-saemaul-green/20 text-saemaul-green rounded border border-saemaul-green/30 flex-shrink-0">{ui.reader}</span>
-              <h1 className="text-xs md:text-base font-black text-slate-100 tracking-tight truncate max-w-[150px] xs:max-w-xs sm:max-w-none">{config.title}</h1>
+              <h1 className="text-xs md:text-base font-black text-slate-100 tracking-tight truncate max-w-[150px] xs:max-w-xs sm:max-w-none">{bookTitle}</h1>
             </div>
             <p className="text-[10px] md:text-xs text-slate-400 mt-0.5 font-medium truncate">
               {ui.currentSection}: <span className="text-amber-500 font-bold">{getPageSectionTitle(pageNum)}</span>
@@ -1756,10 +1761,10 @@ const BookReader = () => {
               value={bookLanguage}
               onChange={(e) => setBookLanguage(e.target.value)}
               className="bg-transparent text-xs font-black text-slate-200 focus:outline-none cursor-pointer pr-1"
-              aria-label="도서 열람 언어 선택"
+              aria-label={t('reader.langSelectLabel')}
             >
-              <option value="ko" className="bg-slate-900 text-slate-200">한국어 (정제본)</option>
-              <option value="ko_hanja" className="bg-slate-900 text-slate-200">한국어 (한자 병기)</option>
+              <option value="ko" className="bg-slate-900 text-slate-200">{t('reader.langKoRefined')}</option>
+              <option value="ko_hanja" className="bg-slate-900 text-slate-200">{t('reader.langKoHanja')}</option>
               <option value="en" className="bg-slate-900 text-slate-200">English (EN)</option>
               <option value="es" className="bg-slate-900 text-slate-200">Español (ES)</option>
               <option value="zh" className="bg-slate-900 text-slate-200">中文 (ZH)</option>
@@ -1778,11 +1783,11 @@ const BookReader = () => {
                 ? 'bg-saemaul-green border-saemaul-green text-white' 
                 : 'bg-slate-800 border-slate-700/40 text-slate-200 hover:bg-slate-700 hover:text-white'
             }`}
-            title="오디오북으로 듣기 (TTS)"
-            aria-label="오디오북 재생기"
+            title={t('reader.audiobookTitle')}
+            aria-label={t('reader.audiobookPlayerLabel')}
           >
             <span className="flex items-center gap-1.5 font-bold text-xs">
-              🎧 <span className="hidden xs:inline">오디오북</span>
+              🎧 <span className="hidden xs:inline">{t('reader.audiobook')}</span>
             </span>
           </button>
 
@@ -1794,7 +1799,7 @@ const BookReader = () => {
                 ? 'bg-indigo-600 border-indigo-500 text-white' 
                 : 'bg-slate-800 border-slate-700/40 text-slate-200 hover:bg-slate-700 hover:text-white'
             }`}
-            aria-label="메뉴 열기"
+            aria-label={t('reader.menuOpenLabel')}
           >
             {menuOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
@@ -1811,7 +1816,7 @@ const BookReader = () => {
                 <div className="flex flex-col gap-1.5 border-b border-slate-900 pb-3">
                   <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider flex items-center gap-1.5 select-none">
                     <Globe size={11} className="text-slate-400" />
-                    언어 설정
+                    {t('reader.languageSettings')}
                   </span>
                   <select
                     value={bookLanguage}
@@ -1821,8 +1826,8 @@ const BookReader = () => {
                     }}
                     className="w-full bg-slate-900 border border-slate-850 rounded-xl px-3 py-2 text-xs font-black text-slate-200 focus:outline-none cursor-pointer"
                   >
-                    <option value="ko" className="bg-slate-900 text-slate-200">한국어 (정제본)</option>
-                    <option value="ko_hanja" className="bg-slate-900 text-slate-200">한국어 (한자 병기)</option>
+                    <option value="ko" className="bg-slate-900 text-slate-200">{t('reader.langKoRefined')}</option>
+                    <option value="ko_hanja" className="bg-slate-900 text-slate-200">{t('reader.langKoHanja')}</option>
                     {config.hasMultilang && (
                       <>
                         <option value="en" className="bg-slate-900 text-slate-200">English (EN)</option>
@@ -1903,7 +1908,7 @@ const BookReader = () => {
                   className="flex items-center gap-2.5 w-full text-left px-3 py-2 text-xs font-black text-emerald-400 hover:bg-emerald-500/10 rounded-xl transition-all border-t border-slate-900/60 pt-3.5 cursor-pointer"
                 >
                   <BookOpen size={14} />
-                  목차로 돌아가기
+                  {t('reader.backToToc')}
                 </button>
               </div>
             </>
@@ -1931,15 +1936,15 @@ const BookReader = () => {
               ))}
             </div>
             <div className="text-xs font-medium text-slate-350">
-              <span className="text-slate-500 font-bold mr-1.5">오디오북:</span>
-              {ttsPlaying ? (ttsPaused ? '일시 정지됨' : '낭독 중...') : '준비 완료 (재생 버튼을 눌러주세요)'}
+              <span className="text-slate-500 font-bold mr-1.5">{t('reader.audiobook')}:</span>
+              {ttsPlaying ? (ttsPaused ? t('reader.ttsPaused') : t('reader.ttsReading')) : t('reader.ttsReady')}
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             {/* 배속 조절 */}
             <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1">
-              <span className="text-[10px] font-bold text-slate-500 mr-1 select-none">배속</span>
+              <span className="text-[10px] font-bold text-slate-500 mr-1 select-none">{t('reader.playbackSpeed')}</span>
               <select
                 value={ttsRate}
                 onChange={(e) => setTtsRate(parseFloat(e.target.value))}
@@ -1961,7 +1966,7 @@ const BookReader = () => {
                 onChange={(e) => setAutoPageFlip(e.target.checked)}
                 className="accent-saemaul-green w-3 h-3 cursor-pointer"
               />
-              <span className="text-[10px] font-bold text-slate-300">자동 페이지 넘김</span>
+              <span className="text-[10px] font-bold text-slate-300">{t('reader.autoPageFlip')}</span>
             </label>
 
             <span className="text-slate-800 select-none">|</span>
@@ -1971,7 +1976,7 @@ const BookReader = () => {
               <button
                 onClick={pauseTTS}
                 className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-all flex items-center justify-center cursor-pointer font-bold text-xs"
-                title="일시 정지"
+                title={t('reader.pause')}
               >
                 ⏸
               </button>
@@ -1979,7 +1984,7 @@ const BookReader = () => {
               <button
                 onClick={resumeTTS}
                 className="p-1.5 rounded-lg bg-saemaul-green hover:bg-emerald-600 text-white transition-all flex items-center justify-center cursor-pointer font-bold text-xs"
-                title="낭독 시작"
+                title={t('reader.startReading')}
               >
                 ▶
               </button>
@@ -1993,7 +1998,7 @@ const BookReader = () => {
                   ? 'bg-red-950/40 border border-red-900/40 text-red-400 hover:bg-red-900/50 cursor-pointer'
                   : 'bg-slate-900 text-slate-600 cursor-not-allowed border border-transparent'
               }`}
-              title="정지"
+              title={t('reader.stop')}
             >
               ⏹
             </button>
@@ -2008,13 +2013,13 @@ const BookReader = () => {
             onClick={() => setActiveMobileTab('text')}
             className={`flex-1 py-3 transition-colors ${activeMobileTab === 'text' ? 'text-indigo-400 bg-indigo-500/5' : 'text-slate-400'}`}
           >
-            본문 텍스트 보기
+            {t('reader.mobileTextTab')}
           </button>
           <button 
             onClick={() => setActiveMobileTab('pdf')}
             className={`flex-1 py-3 transition-colors ${activeMobileTab === 'pdf' ? 'text-indigo-400 bg-indigo-500/5' : 'text-slate-400'}`}
           >
-            PDF 원본 파일 보기
+            {t('reader.mobilePdfTab')}
           </button>
         </div>
       )}
@@ -2032,12 +2037,12 @@ const BookReader = () => {
             >
               {/* PDF Toolbar (완벽 고정) */}
               <div className="bg-slate-950/80 backdrop-blur border-b border-slate-800 px-4 py-2 flex items-center justify-between z-10 flex-shrink-0 w-full">
-                <span className="text-xs font-bold text-slate-400 select-none">PDF 원본 파일 (사본)</span>
+                <span className="text-xs font-bold text-slate-400 select-none">{t('reader.pdfOriginalLabel')}</span>
                 <div className="flex items-center gap-1 bg-slate-900/60 p-0.5 rounded-lg border border-slate-800/40">
                   <button 
                     onClick={() => setPdfScale(prev => Math.max(0.6, prev - 0.1))} 
                     className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                    title="축소"
+                    title={t('reader.zoomOut')}
                   >
                     <ZoomOut size={14} />
                   </button>
@@ -2045,7 +2050,7 @@ const BookReader = () => {
                   <button 
                     onClick={() => setPdfScale(prev => Math.min(2.0, prev + 0.1))} 
                     className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                    title="확대"
+                    title={t('reader.zoomIn')}
                   >
                     <ZoomIn size={14} />
                   </button>
@@ -2053,7 +2058,7 @@ const BookReader = () => {
                   <button 
                     onClick={() => setPdfScale(window.innerWidth < 768 ? 0.8 : 1.2)} 
                     className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                    title="기본 크기"
+                    title={t('reader.resetZoom')}
                   >
                     <RotateCcw size={14} />
                   </button>
@@ -2127,14 +2132,14 @@ const BookReader = () => {
                         className="px-5 py-3 text-xs font-black bg-emerald-650 hover:bg-emerald-700 text-white rounded-xl transition-all cursor-pointer shadow-lg shadow-emerald-500/20 flex items-center gap-1.5"
                       >
                         <BookOpen size={12} />
-                        목차로 돌아가기
+                        {t('reader.backToToc')}
                       </button>
                       {isAdmin && (
                         <button
                           onClick={handleStartEdit}
                           className="px-5 py-3 text-xs font-black bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl transition-all cursor-pointer shadow-lg shadow-indigo-500/20"
                         >
-                          이 페이지 직접 편집 (관리자)
+                          {t('reader.editThisPageAdmin')}
                         </button>
                       )}
                     </div>
@@ -2217,7 +2222,7 @@ const BookReader = () => {
                         >
                           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-900 pb-3">
                             <div className="flex items-center gap-3">
-                              <span className="text-xs font-black text-slate-400">{report.reporter || '익명'}</span>
+                              <span className="text-xs font-black text-slate-400">{report.reporter || t('reader.anonymous')}</span>
                               <span className="text-[10px] text-indigo-400 font-extrabold px-2 py-0.5 bg-indigo-500/10 rounded-md border border-indigo-500/10">
                                 {report.language ? report.language.toUpperCase() : 'KO'}
                               </span>
@@ -2232,7 +2237,7 @@ const BookReader = () => {
                                 className="px-2.5 py-1 bg-slate-800 hover:bg-slate-750 text-slate-350 hover:text-white rounded-lg text-[10px] font-black transition-colors cursor-pointer border border-slate-750/30 flex items-center gap-1"
                               >
                                 <FileText size={10} />
-                                {getDisplayPageStr(report.page, config)}p {ui.goToPage}
+                                {getDisplayPageStr(report.page, config, pageLabels)}p {ui.goToPage}
                               </button>
                             </div>
                           </div>
@@ -2325,7 +2330,7 @@ const BookReader = () => {
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
                     className="flex-grow w-full h-[450px] min-h-[400px] bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-2xl p-6 text-slate-200 placeholder-slate-600 outline-none font-mono text-sm leading-relaxed"
-                    placeholder="여기에 이 페이지의 마크다운 번역본 텍스트를 입력해 주세요."
+                    placeholder={t('reader.editPlaceholder')}
                   />
                   <div className="flex justify-end gap-2">
                     <button
@@ -2354,9 +2359,9 @@ const BookReader = () => {
                   {isAdmin && (
                     <div className="mb-2 bg-indigo-500/5 border border-indigo-500/20 rounded-2xl p-4.5 flex items-center justify-between animate-fadeIn">
                       <div>
-                        <h4 className="text-xs sm:text-sm font-black text-indigo-400">본문 직접 편집 (관리자 권한)</h4>
+                        <h4 className="text-xs sm:text-sm font-black text-indigo-400">{t('reader.adminEditTitle')}</h4>
                         <p className="text-[11px] text-slate-400 mt-1">
-                          현재 선택된 언어({bookLanguage.toUpperCase()}) 버전의 이 페이지 본문을 즉시 오버라이드하여 수정합니다.
+                          {t('reader.adminEditDesc', { lang: bookLanguage.toUpperCase() })}
                         </p>
                       </div>
                       <button
@@ -2364,7 +2369,7 @@ const BookReader = () => {
                         onClick={handleStartEdit}
                         className="px-4 py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl text-xs font-black transition-all cursor-pointer shadow-lg shadow-indigo-500/10"
                       >
-                        본문 편집 시작
+                        {t('reader.startEditing')}
                       </button>
                     </div>
                   )}
@@ -2375,7 +2380,7 @@ const BookReader = () => {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2 text-amber-400 font-bold text-xs sm:text-sm">
                           <AlertTriangle size={16} />
-                          <span>{ui.openMemos} ({currentPageReports.length}건)</span>
+                          <span>{ui.openMemos} {t('reader.memoCount', { count: currentPageReports.length })}</span>
                         </div>
                         <button
                           type="button"
@@ -2395,7 +2400,7 @@ const BookReader = () => {
                           {currentPageReports.map((report) => (
                             <div key={report.id} className="bg-slate-950/40 p-3.5 rounded-xl border border-slate-900 flex flex-col gap-3">
                               <div className="flex items-center justify-between text-[10px] text-slate-500">
-                                <span className="font-semibold text-slate-400">{report.reporter} 님의 의견</span>
+                                <span className="font-semibold text-slate-400">{t('reader.reporterOpinion', { name: report.reporter })}</span>
                                 <span>{getFormattedDate(report.createdAt)}</span>
                               </div>
                               <div>
@@ -2441,23 +2446,23 @@ const BookReader = () => {
                             <div className="w-12 h-12 bg-amber-500/10 text-amber-500 rounded-2xl flex items-center justify-center mb-5 border border-amber-500/20">
                               <AlertTriangle size={24} />
                             </div>
-                            <h3 className="text-lg font-black text-slate-200 mb-2">텍스트 복원 진행 중인 페이지</h3>
+                            <h3 className="text-lg font-black text-slate-200 mb-2">{t('reader.emptyPageTitle')}</h3>
                             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed mb-6 font-medium">
-                              현재 <strong>{config.title}</strong> 현대어 번역 및 디지털 정제 작업이 진행 중입니다. (전체 {config.maxPage}페이지 수록 완료)
+                              {t('reader.emptyPageDescBefore')}<strong>{bookTitle}</strong>{t('reader.emptyPageDescAfter', { maxPage: config.maxPage })}
                               <br /><br />
-                              좌측의 <strong>PDF 원본 파일</strong>을 참조해 읽으실 수 있습니다.
+                              {t('reader.emptyPagePdfBefore')}<strong>{t('reader.pdfOriginalStrong')}</strong>{t('reader.emptyPagePdfAfter')}
                             </p>
                             <div className="bg-slate-900/60 rounded-2xl p-4 border border-slate-800 flex flex-col gap-3">
-                              <h4 className="text-slate-300 text-xs font-bold">오타 교정 및 한문 해석 제안 참여</h4>
+                              <h4 className="text-slate-300 text-xs font-bold">{t('reader.suggestTitle')}</h4>
                               <p className="text-slate-500 text-[11px] leading-relaxed">
-                                해당 페이지의 번역 초안을 등록하거나 한자 오타 교정을 제안하고 싶으시다면, 우측 상단의 <strong>[오류 정정 제안]</strong> 버튼을 통해 제출해주시면 최종 버전에 반영됩니다.
+                                {t('reader.suggestDescBefore')}<strong>{t('reader.suggestButtonName')}</strong>{t('reader.suggestDescAfter')}
                               </p>
                               <button
                                 type="button"
                                 onClick={handleOpenReportModal}
                                 className="w-full mt-1 py-2.5 text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl transition-all cursor-pointer"
                               >
-                                이 페이지 번역/정정 제안하기
+                                {t('reader.suggestForPage')}
                               </button>
                             </div>
                           </div>
@@ -2485,7 +2490,7 @@ const BookReader = () => {
                                 {translatingText ? (
                                   <>
                                     <Loader2 size={14} className="animate-spin" />
-                                    <span>Google 번역 처리 중...</span>
+                                    <span>{t('reader.googleTranslating')}</span>
                                   </>
                                 ) : (
                                   <>
@@ -2634,7 +2639,7 @@ const BookReader = () => {
                     className="bg-slate-900 hover:bg-slate-800/80 border border-slate-800/80 rounded-xl p-3.5 text-left transition-all hover:border-slate-700 flex flex-col gap-2 cursor-pointer w-full"
                   >
                     <div className="flex justify-between items-center text-[10px] font-black text-slate-400">
-                      <span>{getDisplayPageStr(res.page, config)}페이지</span>
+                      <span>{t('reader.pageLabel', { page: getDisplayPageStr(res.page, config, pageLabels) })}</span>
                       <span className="text-indigo-400 uppercase">{bookLanguage.toUpperCase()}</span>
                     </div>
                     <p className="text-slate-350 text-[11px] leading-relaxed break-keep font-medium">
@@ -2675,7 +2680,7 @@ const BookReader = () => {
                   <label className="block text-slate-400 font-bold mb-1.5 text-xs">{ui.errorPageLabel}</label>
                   <input 
                     type="text" 
-                    value={`${getDisplayPageStr(pageNum, config)} ${ui.langFilterLabel ? '페이지' : 'Page'}`} 
+                    value={t('reader.pageLabel', { page: getDisplayPageStr(pageNum, config, pageLabels) })} 
                     disabled 
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-slate-500 font-extrabold outline-none"
                   />
@@ -2805,11 +2810,11 @@ const BookReader = () => {
             <div 
               className="bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-slate-800/90 text-slate-300 px-4 py-2 rounded-full flex items-center gap-2.5 shadow-2xl cursor-pointer group transition-all animate-fadeIn hover:scale-105 border-indigo-500/30"
               onClick={() => setNavCollapsed(false)}
-              title="페이지 네비게이터 펼치기"
+              title={t('reader.expandNavigator')}
             >
               <BookOpen size={14} className="text-saemaul-green group-hover:scale-110 transition-transform" />
               <span className="text-xs font-black tracking-tight text-slate-200">
-                {getDisplayPageStr(pageNum, config)} <span className="text-slate-500 font-normal">/ {getDisplayPageStr(config.maxPage, config)}p</span>
+                {getDisplayPageStr(pageNum, config, pageLabels)} <span className="text-slate-500 font-normal">/ {getDisplayPageStr(config.maxPage, config, pageLabels)}p</span>
               </span>
               <ChevronUp size={14} className="text-indigo-400 group-hover:translate-y-[-1px] transition-transform" />
             </div>
@@ -2821,7 +2826,7 @@ const BookReader = () => {
                 onClick={() => handlePageChange(pageNum - 1)}
                 disabled={pageNum <= 1}
                 className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-all border border-slate-850 cursor-pointer"
-                title="이전 페이지"
+                title={t('reader.prevPage')}
               >
                 <ChevronLeft size={16} />
               </button>
@@ -2838,7 +2843,7 @@ const BookReader = () => {
                         handlePageChange(target);
                       } else {
                         alert('Page range: 1~' + config.maxPage);
-                        setPageInputValue(getDisplayPageStr(pageNum, config));
+                        setPageInputValue(getDisplayPageStr(pageNum, config, pageLabels));
                       }
                     }
                   }}
@@ -2847,12 +2852,12 @@ const BookReader = () => {
                     if (target !== null) {
                       handlePageChange(target);
                     } else {
-                      setPageInputValue(getDisplayPageStr(pageNum, config));
+                      setPageInputValue(getDisplayPageStr(pageNum, config, pageLabels));
                     }
                   }}
                   className="w-16 bg-slate-900 border border-slate-800 text-slate-100 text-center py-1 rounded-xl text-xs font-black focus:border-indigo-500 focus:outline-none"
                 />
-                <span className="text-xs text-slate-500 font-bold select-none">/ {getDisplayPageStr(config.maxPage, config)}</span>
+                <span className="text-xs text-slate-500 font-bold select-none">/ {getDisplayPageStr(config.maxPage, config, pageLabels)}</span>
               </div>
 
               <button
@@ -2860,7 +2865,7 @@ const BookReader = () => {
                 onClick={() => handlePageChange(pageNum + 1)}
                 disabled={pageNum >= config.maxPage}
                 className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-all border border-slate-850 cursor-pointer"
-                title="다음 페이지"
+                title={t('reader.nextPage')}
               >
                 <ChevronRight size={16} />
               </button>
@@ -2871,7 +2876,7 @@ const BookReader = () => {
                 type="button"
                 onClick={() => setNavCollapsed(true)}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 transition-all cursor-pointer"
-                title="시야 확보를 위해 바 접기"
+                title={t('reader.collapseNavigator')}
               >
                 <ChevronDown size={16} />
               </button>

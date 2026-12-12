@@ -10,6 +10,31 @@ import {
   fetchFollowersList, 
   fetchFollowingList 
 } from '../utils/points';
+import { useTranslation } from 'react-i18next';
+
+// 칭호는 DB에 한국어 문자열로 저장되므로, 표시할 때만 번역 키로 매핑한다.
+const TITLE_KEYS = {
+  '새마을 새싹': 'titles.sprout.name',
+  '아침을 깨우는 자': 'titles.dawnRiser.name',
+  '백만 송이 새벽별': 'titles.dawnStars.name',
+  '마을 대변인': 'titles.spokesperson.name',
+  '따뜻한 이웃': 'titles.warmNeighbor.name',
+  '마을의 자랑': 'titles.pride.name',
+  '기록 복원가': 'titles.recordRestorer.name',
+  '역사 편찬위원': 'titles.historyEditor.name',
+  '새마을의 눈': 'titles.eyeOfSaemaul.name',
+  '[기초] 새마을지도자': 'badges.basic.title',
+  '[자조] 새마을지도자': 'badges.selfHelp.title',
+  '[자립] 새마을지도자': 'badges.selfReliance.title',
+  '[자영] 새마을지도자': 'badges.selfManagement.title',
+  '[복지] 새마을지도자': 'badges.welfare.title'
+};
+const titleLabel = (t, raw) => (TITLE_KEYS[raw] ? t(TITLE_KEYS[raw]) : raw);
+// 목업 주민 이름도 표시만 번역한다 (원본 값은 그대로 유지).
+const displayNameLabel = (t, user) =>
+  user.uid && user.uid.startsWith('mock_')
+    ? t(`mockNames.${user.uid}`, { defaultValue: user.displayName })
+    : user.displayName;
 
 const MOCK_USERS = [
   {
@@ -63,6 +88,7 @@ const MOCK_USERS = [
 ];
 
 export default function UserProfileModal({ isOpen, onClose, targetUid, currentUser, currentUserData, onChangeUser }) {
+  const { t } = useTranslation();
   const [profileData, setProfileData] = useState(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [isFollowedBy, setIsFollowedBy] = useState(false);
@@ -149,7 +175,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
   const handleStartEditNick = () => {
     const tickets = profileData?.nicknameChangeTickets || 0;
     if (tickets <= 0) {
-      alert("닉네임을 변경하려면 구판장 잡화점에서 닉네임 변경권(50 P)을 먼저 구매하셔야 합니다. 🏪");
+      alert(t('userProfile.alertTicketNeeded'));
       return;
     }
     setNewNickInput(profileData.displayName || '');
@@ -158,21 +184,21 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
 
   const handleSaveNickname = async () => {
     if (!newNickInput.trim()) {
-      alert("닉네임을 입력해 주세요.");
+      alert(t('userProfile.alertEnterNickname'));
       return;
     }
     if (newNickInput.trim().length < 2 || newNickInput.trim().length > 10) {
-      alert("닉네임은 2자 이상 10자 이하로 입력해야 합니다.");
+      alert(t('userProfile.alertNicknameLength'));
       return;
     }
     try {
       setIsLoading(true);
       await updateUserNicknameWithTicket(currentUser.uid, newNickInput.trim());
-      alert("닉네임이 성공적으로 변경되었습니다! 🎫");
+      alert(t('userProfile.alertNicknameChanged'));
       setIsEditingNick(false);
     } catch (err) {
       console.error(err);
-      alert(err.message || "닉네임 변경에 실패했습니다.");
+      alert(err.message || t('userProfile.alertNicknameFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -182,7 +208,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
 
   const handleOpenFollowList = async (type) => {
     if (!canViewFollowLists) {
-      alert("이웃 주민을 팔로우하거나 팔로잉을 맺어야 팔로우/팔로워 목록을 볼 수 있습니다. 🤝");
+      alert(t('userProfile.alertFollowRequired'));
       return;
     }
     setActiveFollowListTab(type);
@@ -197,7 +223,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
       setFollowListUsers(list);
     } catch (err) {
       console.error(err);
-      alert("목록을 불러오는 중 오류가 발생했습니다.");
+      alert(t('userProfile.alertListFailed'));
     } finally {
       setIsFollowListLoading(false);
     }
@@ -208,7 +234,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
   // 3. 팔로우/언팔로우 토글 처리
   const handleFollowToggle = async () => {
     if (!currentUser) {
-      alert("로그인이 필요합니다.");
+      alert(t('userProfile.alertLoginRequired'));
       return;
     }
     if (isMe) return;
@@ -218,7 +244,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
       await toggleFollowUser(currentUser.uid, targetUid);
     } catch (err) {
       console.error(err);
-      alert(err.message || "팔로우 처리 중 에러가 발생했습니다.");
+      alert(err.message || t('userProfile.alertFollowFailed'));
     } finally {
       setFollowLoading(false);
     }
@@ -232,7 +258,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
       await updateProfileVisibility(currentUser.uid, nextState);
     } catch (err) {
       console.error(err);
-      alert("프로필 공개 상태 변경에 실패했습니다.");
+      alert(t('userProfile.alertVisibilityFailed'));
     }
   };
 
@@ -243,7 +269,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
     e.preventDefault();
     const amount = parseInt(adminPointInput, 10);
     if (isNaN(amount) || amount <= 0) {
-      alert('유효한 포인트를 입력해 주세요. (양수)');
+      alert(t('userProfile.alertInvalidPoints'));
       return;
     }
     const finalAmount = adjustMode === 'give' ? amount : -amount;
@@ -253,13 +279,13 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
         currentUser.uid,
         targetUid,
         finalAmount,
-        adminPointReason || (adjustMode === 'give' ? '관리자 포인트 지급' : '관리자 포인트 회수')
+        adminPointReason || (adjustMode === 'give' ? t('userProfile.defaultGiveReason') : t('userProfile.defaultTakeReason'))
       );
-      alert(`✅ ${profileData?.displayName}님에게 ${finalAmount > 0 ? '+' : ''}${finalAmount} P 처리 완료!`);
+      alert(t('userProfile.alertAdjustDone', { name: displayNameLabel(t, profileData || {}), amount: `${finalAmount > 0 ? '+' : ''}${finalAmount}` }));
       setAdminPointInput('');
       setAdminPointReason('');
     } catch (err) {
-      alert(`오류: ${err.message}`);
+      alert(t('userProfile.alertError', { message: err.message }));
     } finally {
       setIsAdjusting(false);
     }
@@ -272,7 +298,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
         {/* 모달 헤더 바 */}
         <div className="h-1.5 w-full bg-saemaul-green" />
         <div className="flex justify-between items-center p-5 border-b border-slate-100 bg-slate-50">
-          <span className="text-xs font-black text-slate-400 uppercase tracking-widest">주민 인적사항</span>
+          <span className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('userProfile.header')}</span>
           <button 
             onClick={onClose}
             className="w-8 h-8 rounded-lg bg-slate-200/50 text-slate-500 flex items-center justify-center hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer"
@@ -284,11 +310,11 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
         {isLoading ? (
           <div className="p-12 text-center text-slate-400 font-semibold flex flex-col items-center justify-center gap-3">
             <div className="w-8 h-8 rounded-full border-4 border-slate-200 border-t-saemaul-green animate-spin" />
-            <span>주민 대장 열람 중...</span>
+            <span>{t('userProfile.loading')}</span>
           </div>
         ) : !profileData ? (
           <div className="p-12 text-center text-slate-400 font-semibold">
-            가입되지 않았거나 프로필이 존재하지 않는 주민입니다.
+            {t('userProfile.notFound')}
           </div>
         ) : (
           <div className="p-6">
@@ -311,17 +337,17 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                         className="border border-slate-200 rounded px-2 py-0.5 text-xs font-bold w-24 sm:w-28 focus:outline-none focus:border-saemaul-green bg-white text-slate-800"
                         required
                       />
-                      <button onClick={handleSaveNickname} className="text-[10px] font-black text-saemaul-green hover:underline cursor-pointer">저장</button>
-                      <button onClick={() => setIsEditingNick(false)} className="text-[10px] font-black text-slate-400 hover:underline cursor-pointer">취소</button>
+                      <button onClick={handleSaveNickname} className="text-[10px] font-black text-saemaul-green hover:underline cursor-pointer">{t('userProfile.save')}</button>
+                      <button onClick={() => setIsEditingNick(false)} className="text-[10px] font-black text-slate-400 hover:underline cursor-pointer">{t('userProfile.cancel')}</button>
                     </div>
                   ) : (
                     <>
-                      <h4 className="text-lg font-black text-slate-800 truncate">{profileData.displayName}</h4>
+                      <h4 className="text-lg font-black text-slate-800 truncate">{displayNameLabel(t, profileData)}</h4>
                       {isMe && (
                         <button 
                           onClick={handleStartEditNick}
                           className="text-xs text-slate-400 hover:text-saemaul-green cursor-pointer"
-                          title="닉네임 변경 (변경권 필요)"
+                          title={t('userProfile.editNicknameTitle')}
                         >
                           ✏️
                         </button>
@@ -330,20 +356,20 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                   )}
                   {profileData.role === 'admin' && (
                     <span className="flex items-center gap-0.5 text-[9px] font-black bg-blue-50 text-blue-600 border border-blue-200 px-1.5 py-0.5 rounded">
-                      <Shield size={10} /> 관리자
+                      <Shield size={10} /> {t('userProfile.admin')}
                     </span>
                   )}
                 </div>
                 {(isMe || isAdmin) && profileData.email && (<p className="text-xs text-slate-500 font-medium truncate mt-0.5">{profileData.email}</p>)}
                 <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-50 text-saemaul-green border border-emerald-100 text-[10px] font-black">
-                  👑 {profileData.equippedTitle || "새마을 새싹"}
+                  👑 {titleLabel(t, profileData.equippedTitle || '새마을 새싹')}
                 </div>
               </div>
               
               {/* 관리자 열람 권한 표시 */}
               {isAdmin && !isMe && !profileData.isProfilePublic && (
                 <div className="text-[9px] font-black bg-red-50 text-red-500 border border-red-200 px-2 py-1 rounded absolute top-16 right-6 flex items-center gap-1">
-                  <Lock size={10} /> 관리자 열람 모드
+                  <Lock size={10} /> {t('userProfile.adminViewMode')}
                 </div>
               )}
             </div>
@@ -354,9 +380,9 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                 <div className="w-12 h-12 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mb-4">
                   <Lock size={20} />
                 </div>
-                <h5 className="font-black text-slate-800 text-sm">비공개 프로필</h5>
+                <h5 className="font-black text-slate-800 text-sm">{t('userProfile.privateTitle')}</h5>
                 <p className="text-slate-400 text-xs mt-1.5 max-w-xs leading-relaxed font-semibold">
-                  해당 회원이 프로필을 비공개로 설정하였습니다. 정보 보호를 위해 열람이 제한됩니다.
+                  {t('userProfile.privateDesc')}
                 </p>
                 {!isMe && (
                   <button
@@ -371,12 +397,12 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                     {isFollowing ? (
                       <>
                         <UserCheck size={14} />
-                        <span>팔로잉 중</span>
+                        <span>{t('userProfile.following')}</span>
                       </>
                     ) : (
                       <>
                         <UserPlus size={14} />
-                        <span>팔로우</span>
+                        <span>{t('userProfile.follow')}</span>
                       </>
                     )}
                   </button>
@@ -393,13 +419,13 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                         onClick={() => setActiveFollowListTab(null)}
                         className="text-xs font-black text-slate-500 hover:text-saemaul-green flex items-center gap-1 cursor-pointer"
                       >
-                        ← 뒤로
+                        {t('userProfile.back')}
                       </button>
                       <span className="text-xs font-black text-slate-800">
-                        {activeFollowListTab === 'followers' ? '팔로워 주민 명단' : '팔로잉 주민 명단'}
+                        {activeFollowListTab === 'followers' ? t('userProfile.followersList') : t('userProfile.followingList')}
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-400 font-black">총 {followListUsers.length}명</span>
+                    <span className="text-[10px] text-slate-400 font-black">{t('userProfile.totalCount', { count: followListUsers.length })}</span>
                   </div>
 
                   {/* 목록 */}
@@ -407,11 +433,11 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                     {isFollowListLoading ? (
                       <div className="py-12 text-center text-slate-400 font-semibold flex flex-col items-center justify-center gap-2">
                         <div className="w-5 h-5 rounded-full border-2 border-slate-200 border-t-saemaul-green animate-spin" />
-                        <span className="text-xs">명단 불러오는 중...</span>
+                        <span className="text-xs">{t('userProfile.listLoading')}</span>
                       </div>
                     ) : followListUsers.length === 0 ? (
                       <div className="py-12 text-center text-slate-400 text-xs font-black">
-                        등록된 이웃 주민이 없습니다.
+                        {t('userProfile.listEmpty')}
                       </div>
                     ) : (
                       <div className="divide-y divide-slate-100">
@@ -432,10 +458,10 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                               />
                               <div className="overflow-hidden">
                                 <span className="text-xs font-black text-slate-700 group-hover:text-saemaul-green truncate block">
-                                  {item.displayName || "익명의 주민"}
+                                  {displayNameLabel(t, item) || t('residents.anonymous')}
                                 </span>
                                 <span className="text-[9px] text-slate-400 font-bold block">
-                                  👑 {item.equippedTitle || "새마을 새싹"}
+                                  👑 {titleLabel(t, item.equippedTitle || '새마을 새싹')}
                                 </span>
                               </div>
                             </div>
@@ -456,27 +482,27 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                     <div className="flex flex-col items-center justify-center">
                       <span className="text-lg font-black text-slate-800">{profileData.postCount || 0}</span>
                       <span className="text-[10px] font-bold text-slate-400 mt-0.5 flex items-center gap-1">
-                        <FileText size={10} /> 게시글
+                        <FileText size={10} /> {t('userProfile.posts')}
                       </span>
                     </div>
                     <div 
                       onClick={() => handleOpenFollowList('followers')}
                       className="flex flex-col items-center justify-center border-x border-slate-100 cursor-pointer group/item"
-                      title="팔로워 명단 조회"
+                      title={t('userProfile.followersTitle')}
                     >
                       <span className="text-lg font-black text-slate-800 group-hover/item:text-saemaul-green group-hover/item:underline">{profileData.followerCount || 0}</span>
                       <span className="text-[10px] font-bold text-slate-400 mt-0.5 flex items-center gap-1 group-hover/item:text-saemaul-green">
-                        <Users size={10} /> 팔로워
+                        <Users size={10} /> {t('userProfile.followers')}
                       </span>
                     </div>
                     <div 
                       onClick={() => handleOpenFollowList('following')}
                       className="flex flex-col items-center justify-center cursor-pointer group/item"
-                      title="팔로잉 명단 조회"
+                      title={t('userProfile.followingTitle')}
                     >
                       <span className="text-lg font-black text-slate-800 group-hover/item:text-saemaul-green group-hover/item:underline">{profileData.followingCount || 0}</span>
                       <span className="text-[10px] font-bold text-slate-400 mt-0.5 flex items-center gap-1 group-hover/item:text-saemaul-green">
-                        <Users size={10} /> 팔로잉
+                        <Users size={10} /> {t('userProfile.followingLabel')}
                       </span>
                     </div>
                   </div>
@@ -484,27 +510,27 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                 {/* 2. 기여 세부 정보 */}
                 <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 space-y-3">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-400">보유 기여 포인트</span>
+                    <span className="font-bold text-slate-400">{t('userProfile.pointsHeld')}</span>
                     <span className="font-black text-slate-700">💰 {profileData.points || 0} P</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-400">누적 획득 포인트</span>
+                    <span className="font-bold text-slate-400">{t('userProfile.pointsTotal')}</span>
                     <span className="font-black text-slate-700">🏆 {profileData.totalPoints || 0} P</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-400">누적 출석 횟수</span>
-                    <span className="font-black text-slate-700">📅 {profileData.attendanceCount || 0}회</span>
+                    <span className="font-bold text-slate-400">{t('userProfile.attendance')}</span>
+                    <span className="font-black text-slate-700">📅 {t('userProfile.attendanceUnit', { count: profileData.attendanceCount || 0 })}</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-400">오독 정정 승인 건수</span>
-                    <span className="font-black text-slate-700">🔍 {profileData.approvedFixCount || 0}건</span>
+                    <span className="font-bold text-slate-400">{t('userProfile.approvedFixes')}</span>
+                    <span className="font-black text-slate-700">🔍 {t('userProfile.approvedFixesUnit', { count: profileData.approvedFixCount || 0 })}</span>
                   </div>
                 </div>
 
                 {/* 3. 보유한 칭호 리스트 */}
                 <div>
                   <h5 className="text-xs font-black text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1">
-                    <Award size={12} className="text-saemaul-green" /> 획득한 칭호
+                    <Award size={12} className="text-saemaul-green" /> {t('userProfile.titlesOwned')}
                   </h5>
                   <div className="flex flex-wrap gap-1.5">
                     {(profileData.unlockedTitles || ["새마을 새싹"]).map((title, idx) => (
@@ -516,7 +542,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                             : 'bg-white border-slate-200 text-slate-600'
                         }`}
                       >
-                        {title}
+                        {titleLabel(t, title)}
                       </span>
                     ))}
                   </div>
@@ -533,7 +559,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                         ) : (
                           <EyeOff size={16} className="text-slate-400" />
                         )}
-                        <span className="text-xs font-black text-slate-700">프로필 타인 공개 설정</span>
+                        <span className="text-xs font-black text-slate-700">{t('userProfile.visibilitySetting')}</span>
                       </div>
                       <button
                         onClick={handleVisibilityToggle}
@@ -560,12 +586,12 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                       {isFollowing ? (
                         <>
                           <UserCheck size={16} />
-                          <span>팔로잉 중</span>
+                          <span>{t('userProfile.following')}</span>
                         </>
                       ) : (
                         <>
                           <UserPlus size={16} />
-                          <span>팔로우 하기</span>
+                          <span>{t('userProfile.followAction')}</span>
                         </>
                       )}
                     </button>
@@ -576,7 +602,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                 {isAdmin && (
                   <div className="mt-4 border-t border-slate-100 pt-4">
                     <h5 className="text-xs font-black text-red-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-                      <Shield size={12} /> 관리자 포인트 조정
+                      <Shield size={12} /> {t('userProfile.adminAdjustTitle')}
                     </h5>
                     <form onSubmit={handleAdminPointAdjust} className="flex flex-col gap-2.5">
                       {/* 지급 / 회수 모드 선택 */}
@@ -590,7 +616,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                               : 'border-slate-200 text-slate-400 hover:bg-slate-50'
                           }`}
                         >
-                          <PlusCircle size={13} /> 포인트 지급
+                          <PlusCircle size={13} /> {t('userProfile.givePoints')}
                         </button>
                         <button
                           type="button"
@@ -601,14 +627,14 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                               : 'border-slate-200 text-slate-400 hover:bg-slate-50'
                           }`}
                         >
-                          <MinusCircle size={13} /> 포인트 회수
+                          <MinusCircle size={13} /> {t('userProfile.takePoints')}
                         </button>
                       </div>
                       <div className="flex gap-2">
                         <input
                           type="number"
                           min="1"
-                          placeholder="포인트 (P)"
+                          placeholder={t('userProfile.pointsPlaceholder')}
                           value={adminPointInput}
                           onChange={(e) => setAdminPointInput(e.target.value)}
                           className="w-24 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-saemaul-green"
@@ -616,7 +642,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                         />
                         <input
                           type="text"
-                          placeholder="사유 (선택)"
+                          placeholder={t('userProfile.reasonPlaceholder')}
                           value={adminPointReason}
                           onChange={(e) => setAdminPointReason(e.target.value)}
                           className="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-saemaul-green"
@@ -634,7 +660,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                         {isAdjusting ? (
                           <Loader2 size={14} className="animate-spin" />
                         ) : (
-                          adjustMode === 'give' ? `+${adminPointInput || 0} P 지급하기` : `-${adminPointInput || 0} P 회수하기`
+                          adjustMode === 'give' ? t('userProfile.giveSubmit', { amount: adminPointInput || 0 }) : t('userProfile.takeSubmit', { amount: adminPointInput || 0 })
                         )}
                       </button>
                     </form>

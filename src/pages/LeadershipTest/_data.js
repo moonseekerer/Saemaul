@@ -4,7 +4,7 @@ const questions = [
   {
     id: 1,
     background: "1970년대 초, 당신의 마을에 새마을운동 예산으로 안길 확장 공사가 결정되었습니다. 그런데 문제가 생겼습니다. 공사 노선이 확정되자 땅 일부가 편입되는 지주 3명이 '절대 안 된다'며 강력히 반대하고 나선 것입니다. 이들 없이는 공사를 시작할 수 없고, 설득에 실패하면 마을 전체의 개발이 멈춰버립니다.",
-    backgroundEn: "In the early 1970s, a village road expansion project was decided under the Saemaul Movement budget. However, a problem arose. Once the route was finalized, three landowners whose lands were included opposed it strongly, saying 'Absolutely not!' Without their consent, construction cannot start, and if persuasion fails, the development of the entire village will halt.",
+    backgroundEn: "In the early 1970s, a village road expansion project was decided under the Saemaul Undong budget. However, a problem arose. Once the route was finalized, three landowners whose lands were included opposed it strongly, saying 'Absolutely not!' Without their consent, construction cannot start, and if persuasion fails, the development of the entire village will halt.",
     question: "당신이 이 사업을 이끌고 있다면 어떻게 하겠습니까?",
     questionEn: "If you were leading this project, how would you proceed?",
     options: [
@@ -29,7 +29,7 @@ const questions = [
   {
     id: 2,
     background: "마을 앞 강이 매년 범람해 주민들의 논밭을 삼키지만, 다리 하나 없어 학생들은 목숨을 걸고 나룻배를 타야 합니다. 다리 건설 비용은 3억 원. 그러나 군청에서 내려온 예산은 단 3,600만 원뿐입니다. 주민회의에서 '이 돈으론 불가능하다'는 말이 나오자 사람들이 하나둘 자리를 뜨기 시작합니다.",
-    backgroundEn: "The river in front of the village floods every year, swallowing up fields, but without a single bridge, students have to risk their lives taking a ferry. The bridge construction costs 300 million KRW. However, the budget allocated from the county office is only 36 million KRW. When someone in the town hall says 'It is impossible with this money,' people start leaving one by one.",
+    backgroundEn: "The river in front of the village floods every year, swallowing up fields, but without a single bridge, students have to risk their lives taking a ferry. The bridge construction costs 300 million KRW. However, the budget allocated from the county office is only 36 million KRW. When someone at the residents' meeting says 'It is impossible with this money,' people start leaving one by one.",
     question: "주민들이 포기하려 합니다. 당신의 첫 번째 행동은?",
     questionEn: "The residents are about to give up. What is your first move?",
     options: [
@@ -154,7 +154,7 @@ const questions = [
   {
     id: 7,
     background: "마을 개발 사업에 '결사반대'를 외치는 핵심 반대파 1인이 있습니다. 그는 마을회관 앞에 현수막까지 걸고, 다른 주민들을 찾아다니며 반대 서명을 받으러 다닙니다. 그와 대화 한번 나눠보기로 했습니다. 어떻게 접근하시겠습니까?",
-    backgroundEn: "There is one core opposer shouting 'Desperate Opposition!' to the village project. He even hung banners in front of the town hall and visits other residents to collect opposing signatures. You decided to talk with him. How will you approach?",
+    backgroundEn: "There is one core opposer shouting 'Desperate Opposition!' to the village project. He even hung banners in front of the Village Hall and visits other residents to collect opposing signatures. You decided to talk with him. How will you approach?",
     question: "당신의 설득 방식은?",
     questionEn: "What is your persuasion strategy?",
     options: [
@@ -211,7 +211,7 @@ const resultsData = {
     icon: Users,
     color: "bg-emerald-500", lightColor: "bg-emerald-50", textColor: "text-emerald-600", borderColor: "border-emerald-200",
     description: "당신은 새마을운동의 가장 강력한 원동력입니다. 이웃과 협력하고 땀 흘려 일하며 기적을 현실로 만드는 진정한 실천가입니다.\n\n당신 같은 유형의 사람은 혼자 앞에 서기보다 서로의 어깨를 기대며 함께 걷는 것에서 가장 큰 힘을 발휘합니다. 이웃의 아픔에 공감하고, 마을 전체의 문제를 나의 문제로 받아들이는 따뜻한 공동체 의식이 당신의 가장 큰 자산입니다. 새마을운동의 역사에서 실제로 가장 많은 기적을 만들어낸 것은 바로 당신과 같은 평범한 주민들의 뜨거운 헌신이었습니다.\n\n강점은 높은 공감 능력, 지속적인 실천력, 그리고 이웃을 하나로 묶는 포용력입니다. 다만 때로는 리더가 없을 때 방향을 잃기 쉬우므로, 스스로 작은 결정이라도 이끌어 보는 연습이 필요할 수 있습니다.",
-    descriptionEn: "You are the strongest driving force of the Saemaul Movement. A true practitioner who cooperates with neighbors, sweats together, and turns miracles into reality.\n\nInstead of standing alone in front, a person of your type exerts the greatest strength when walking shoulder-to-shoulder with others. Empathizing with neighbors' pain and accepting the village's problems as your own is your greatest asset. In the history of the Saemaul Movement, most miracles were built by the warm devotion of ordinary villagers like you.\n\nYour strengths include high empathy, consistent execution, and inclusive power that unites neighbors. However, you might lose direction easily when a leader is absent, so practicing leading small decisions on your own could be helpful.",
+    descriptionEn: "You are the strongest driving force of the Saemaul Undong. A true practitioner who cooperates with neighbors, sweats together, and turns miracles into reality.\n\nInstead of standing alone in front, a person of your type exerts the greatest strength when walking shoulder-to-shoulder with others. Empathizing with neighbors' pain and accepting the village's problems as your own is your greatest asset. In the history of the Saemaul Undong, most miracles were built by the warm devotion of ordinary villagers like you.\n\nYour strengths include high empathy, consistent execution, and inclusive power that unites neighbors. However, you might lose direction easily when a leader is absent, so practicing leading small decisions on your own could be helpful.",
     historicalCase: {
       title: "경북 구담교 — 평생의 적금을 내어놓은 노인의 마음",
       titleEn: "Gudam Bridge, Gyeongbuk — The Heart of an Elder Donating Lifetime Savings",
@@ -259,7 +259,7 @@ const resultsData = {
     icon: Lightbulb,
     color: "bg-purple-500", lightColor: "bg-purple-50", textColor: "text-purple-600", borderColor: "border-purple-200",
     description: "당신은 직관보다는 데이터와 분석을 믿는 지식인입니다. 한정된 자원으로 최고의 효율을 낼 수 있도록 과학적인 해결책을 제시하는 전략가입니다.\n\n당신 같은 유형의 사람은 감정보다 숫자를 신뢰하고, 경험보다 검증된 방법론을 선호합니다. 문제의 본질을 분석하고, 최선의 해결 경로를 설계하며, 복잡한 상황을 단순하고 명쾌한 논리로 정리합니다. 새마을운동에서도 기술 전문가와 외부 협력사의 과학적 접근이 없었다면 3억 원짜리 교량을 9천만 원에 건설하는 기적은 불가능했을 것입니다.\n\n강점은 객관적 분석력, 효율적 자원 배분, 기술적 통찰력입니다. 다만 지나친 논리 중심의 접근은 사람의 마음을 얻는 데 한계가 될 수 있으므로, 데이터와 인간적 공감을 함께 활용하는 균형이 중요합니다.",
-    descriptionEn: "You are an intellectual who trusts data and analysis over intuition. A strategist who provides scientific solutions to achieve maximum efficiency with limited resources.\n\nYou trust numbers over emotions and prefer proven methodologies over subjective experiences. You analyze the essence of problems, design the best path for solutions, and simplify complex situations with clear logic. In the Saemaul Movement, without technical experts and scientific approaches, the miracle of building a 300 million KRW bridge with only 90 million KRW would have been impossible.\n\nYour strengths include objective analysis, efficient resource allocation, and technical insight. However, an excessively logic-driven approach has limits in winning hearts, so balance using both data and human empathy.",
+    descriptionEn: "You are an intellectual who trusts data and analysis over intuition. A strategist who provides scientific solutions to achieve maximum efficiency with limited resources.\n\nYou trust numbers over emotions and prefer proven methodologies over subjective experiences. You analyze the essence of problems, design the best path for solutions, and simplify complex situations with clear logic. In the Saemaul Undong, without technical experts and scientific approaches, the miracle of building a 300 million KRW bridge with only 90 million KRW would have been impossible.\n\nYour strengths include objective analysis, efficient resource allocation, and technical insight. However, an excessively logic-driven approach has limits in winning hearts, so balance using both data and human empathy.",
     historicalCase: {
       title: "경북 구담교 — 3억 공사를 9천만 원에 완성한 설계의 힘",
       titleEn: "Gudam Bridge, Gyeongbuk — The Power of Design completing 300M KRW construction with 90M",

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import EventDialog from './EventDialog';
 import { questions } from './SpiritTest';
 
@@ -53,18 +54,18 @@ const MAP = [
 
 // 이벤트 위치 → 사용자에게 보여줄 위치 이름
 const EVENT_LABELS = {
-  10: '마을 입구',
-  11: '창업 공방',
-  12: '공동 우물',
-  13: '마을 게시판',
-  14: '수로 공사장',
-  15: '커뮤니티 센터',
-  16: '축제 광장',
-  17: '농업 연구소',
-  18: '아랫동네',
-  19: '복지 센터',
-  20: '디지털 허브',
-  21: '서버실',
+  10: { ko: '마을 입구', en: 'Village Entrance' },
+  11: { ko: '창업 공방', en: 'Startup Workshop' },
+  12: { ko: '공동 우물', en: 'Communal Well' },
+  13: { ko: '마을 게시판', en: 'Village Bulletin Board' },
+  14: { ko: '수로 공사장', en: 'Canal Construction Site' },
+  15: { ko: '커뮤니티 센터', en: 'Community Center' },
+  16: { ko: '축제 광장', en: 'Festival Plaza' },
+  17: { ko: '농업 연구소', en: 'Agriculture Lab' },
+  18: { ko: '아랫동네', en: 'Lower Village' },
+  19: { ko: '복지 센터', en: 'Welfare Center' },
+  20: { ko: '디지털 허브', en: 'Digital Hub' },
+  21: { ko: '서버실', en: 'Server Room' },
 };
 
 // ──────────────────────────────────────────────
@@ -281,8 +282,10 @@ const DPad = ({ onMoveStart, onMoveEnd }) => {
 // ──────────────────────────────────────────────
 const VillageMap = () => {
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
+  const isEn = i18n.language === 'en';
   const [searchParams] = useSearchParams();
-  const playerName  = searchParams.get('name')  || '용사';
+  const playerName  = searchParams.get('name')  || (isEn ? 'Hero' : '용사');
   const playerClass = searchParams.get('class') || 'Pioneer';
 
   // 모바일 감지 (터치 지원 또는 화면 폭 768px 미만)
@@ -560,7 +563,7 @@ const VillageMap = () => {
             )}
             {/* 이벤트 마커 */}
             {isEv && (
-              <EventMarker completed={isDone} label={EVENT_LABELS[tileVal]} />
+              <EventMarker completed={isDone} label={EVENT_LABELS[tileVal]?.[isEn ? 'en' : 'ko']} />
             )}
           </div>
         );
@@ -574,7 +577,9 @@ const VillageMap = () => {
   const playerScreenY = (playerPos.row - camRow) * TILE_SIZE;
 
   const progressCount = completed.size;
-  const classBadge = { Pioneer: '마을 개척자', Healer: '상생 힐러', Architect: '스마트 아키텍트' }[playerClass] || '';
+  const classBadge = (isEn
+    ? { Pioneer: 'Village Pioneer', Healer: 'Mutual-Growth Healer', Architect: 'Smart Architect' }
+    : { Pioneer: '마을 개척자', Healer: '상생 힐러', Architect: '스마트 아키텍트' })[playerClass] || '';
 
   return (
     <div 
@@ -638,7 +643,7 @@ const VillageMap = () => {
             display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end',
           }}>
             <span style={{ fontSize: 16 }}>🗡</span>
-            <span>{progressCount}<span style={{ color: '#555577', fontSize: 11 }}>/12</span> 퀘스트 완료</span>
+            <span>{progressCount}<span style={{ color: '#555577', fontSize: 11 }}>/12</span> {isEn ? 'quests complete' : '퀘스트 완료'}</span>
           </div>
           {/* 진행 막대 */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -708,7 +713,7 @@ const VillageMap = () => {
             QUEST CLEAR!
           </div>
           <div style={{ fontSize: 14, color: '#aaaadd', marginBottom: 28, lineHeight: 2.2, fontWeight: 500 }}>
-            마을 12개 퀘스트를 모두 완수했습니다!
+            {isEn ? 'You completed all 12 village quests!' : '마을 12개 퀘스트를 모두 완수했습니다!'}
           </div>
 
           {/* 점수 미리보기 */}
@@ -719,14 +724,14 @@ const VillageMap = () => {
             padding: '20px 28px', marginBottom: 28,
             minWidth: 340,
           }}>
-            <div style={{ fontSize: 12, color: '#8888cc', marginBottom: 14, fontWeight: 'bold' }}>— 퀘스트 응답 요약 —</div>
+            <div style={{ fontSize: 12, color: '#8888cc', marginBottom: 14, fontWeight: 'bold' }}>— {isEn ? 'Quest Response Summary' : '퀘스트 응답 요약'} —</div>
             {[
-              { label: '근면', keys: [0,1], color: '#ff6b35' },
-              { label: '자조', keys: [2,3], color: '#4fc3f7' },
-              { label: '협동', keys: [4,5], color: '#66bb6a' },
-              { label: '나눔', keys: [6,7], color: '#f48fb1' },
-              { label: '봉사', keys: [8,9], color: '#ce93d8' },
-              { label: '창조', keys: [10,11], color: '#ffd54f' },
+              { label: isEn ? 'Diligence' : '근면', keys: [0,1], color: '#ff6b35' },
+              { label: isEn ? 'Self-help' : '자조', keys: [2,3], color: '#4fc3f7' },
+              { label: isEn ? 'Cooperation' : '협동', keys: [4,5], color: '#66bb6a' },
+              { label: isEn ? 'Sharing' : '나눔', keys: [6,7], color: '#f48fb1' },
+              { label: isEn ? 'Service' : '봉사', keys: [8,9], color: '#ce93d8' },
+              { label: isEn ? 'Creativity' : '창조', keys: [10,11], color: '#ffd54f' },
             ].map(({ label, keys, color }) => {
               const score = keys.reduce((s, k) => s + (responsesRef.current[k] || 0), 0);
               const pct   = Math.round((score / 10) * 100);
@@ -760,7 +765,7 @@ const VillageMap = () => {
             onMouseDown={e => { e.currentTarget.style.transform = 'translate(2px,2px)'; e.currentTarget.style.boxShadow = '2px 2px 0 #000'; }}
             onMouseUp={e   => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '4px 4px 0 #000'; }}
           >
-            ▶ 정신 유형 결과 확인하기
+            ▶ {isEn ? 'See My Spirit Type Result' : '정신 유형 결과 확인하기'}
           </button>
 
           <button
@@ -772,7 +777,7 @@ const VillageMap = () => {
               fontWeight: 'bold',
             }}
           >
-            일반 진단 센터로 돌아가기
+            {isEn ? 'Back to the Diagnosis Center' : '일반 진단 센터로 돌아가기'}
           </button>
         </div>
       )}

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import './Feedback.css';
 import TurnstileWidget, { turnstileEnabled, verifyTurnstileToken } from '../../components/TurnstileWidget';
+import { useTranslation } from 'react-i18next';
 
 const hashPassword = async (rawPassword) => {
   const encoder = new TextEncoder();
@@ -38,6 +39,10 @@ const hashPassword = async (rawPassword) => {
 
 const Feedback = () => {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+  const locale = (i18n.language || 'ko').startsWith('en') ? 'en-US' : 'ko-KR';
+  // Firestore 저장값(기본 작성자명)은 그대로 두고 표시만 번역한다
+  const nameLabel = (name) => ({ '익명 주민': t('feedback.names.anonymousResident'), '새마을 주민': t('feedback.names.saemaulResident') }[name] || name);
   
   // Auth 및 User Profile 상태
   const [currentUser, setCurrentUser] = useState(null);
@@ -158,23 +163,23 @@ const Feedback = () => {
     // Turnstile이 켜져 있으면(사이트 키 설정 시) 서버 검증, 아니면 기존 수식 캡챠
     if (turnstileEnabled) {
       if (!turnstileToken) {
-        alert("스팸 방지 확인을 완료해 주세요!");
+        alert(t('feedback.alerts.spamRequired'));
         return;
       }
       const verified = await verifyTurnstileToken(turnstileToken);
       if (!verified) {
-        alert("스팸 방지 확인에 실패했습니다. 다시 시도해 주세요!");
+        alert(t('feedback.alerts.spamFailed'));
         setTurnstileToken(null);
         return;
       }
     } else if (parseInt(captchaAnswer) !== (captchaNum1 + captchaNum2)) {
-      alert("보안 수식의 계산 결과가 올바르지 않습니다. 다시 계산해 주세요!");
+      alert(t('feedback.alerts.captchaWrong'));
       generateCaptcha();
       return;
     }
 
     if (password.trim().length < 4) {
-      alert("의견 수정을 위한 암호를 4자리 이상 입력해 주세요!");
+      alert(t('feedback.alerts.passwordShort'));
       return;
     }
 
@@ -203,7 +208,7 @@ const Feedback = () => {
       setTimeout(() => setSubmitSuccess(false), 3000);
     } catch (error) {
       console.error("Error submitting feedback:", error);
-      alert("피드백 등록에 실패했습니다. 다시 시도해 주세요.");
+      alert(t('feedback.alerts.submitFailed'));
     } finally {
       setIsSubmitting(false);
     }
@@ -237,8 +242,8 @@ const Feedback = () => {
             <ArrowLeft size={18} />
           </button>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-slate-100">주민 의견 피드백 수렴</h1>
-            <p className="text-slate-400 text-sm mt-1">새마을-SDGs 플랫폼 개선을 위한 의견을 자유롭게 나누어주세요.</p>
+            <h1 className="text-3xl font-black tracking-tight text-slate-100">{t('feedback.title')}</h1>
+            <p className="text-slate-400 text-sm mt-1">{t('feedback.sub')}</p>
           </div>
         </div>
 
@@ -250,7 +255,7 @@ const Feedback = () => {
             <div className="glass-form-card p-6 rounded-3xl border border-slate-800 bg-slate-950/40 backdrop-blur-md sticky top-32">
               <h2 className="text-xl font-bold mb-4 text-slate-200 flex items-center gap-2">
                 <MessageSquare size={18} className="text-saemaul-green" />
-                의견 보내기
+                {t('feedback.sendTitle')}
               </h2>
               
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -258,10 +263,10 @@ const Feedback = () => {
                 {/* 비로그인 유저일 경우 닉네임 입력란 노출 */}
                 {!currentUser && (
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">작성자 명칭</label>
+                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('feedback.writerLabel')}</label>
                     <input 
                       type="text"
-                      placeholder="닉네임 (미기입시 익명)"
+                      placeholder={t('feedback.writerPlaceholder')}
                       value={writerName}
                       onChange={(e) => setWriterName(e.target.value)}
                       className="form-input bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-saemaul-green transition-all"
@@ -272,9 +277,9 @@ const Feedback = () => {
 
                 {/* 피드백 본문 입력 */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">건의 및 피드백 내용</label>
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('feedback.contentLabel')}</label>
                   <textarea 
-                    placeholder="오타 수정 제안, 추가 기능 건의, 사용 소감 등 다양한 피드백을 환영합니다. (최대 300자)"
+                    placeholder={t('feedback.contentPlaceholder')}
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     className="form-textarea bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 h-36 focus:outline-none focus:border-saemaul-green transition-all resize-none"
@@ -286,10 +291,10 @@ const Feedback = () => {
 
                 {/* 🔒 암호 설정 필드 */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">의견 암호 (4자리 이상)</label>
+                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('feedback.passwordLabel')}</label>
                   <input 
                     type="password"
-                    placeholder="향후 수정/삭제를 위한 암호 설정"
+                    placeholder={t('feedback.passwordPlaceholder')}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="form-input bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-saemaul-green transition-all"
@@ -303,7 +308,7 @@ const Feedback = () => {
                   <div className="flex flex-col gap-1.5 bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/60">
                     <label className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                      스팸 방지 확인
+                      {t('feedback.spamCheck')}
                     </label>
                     <TurnstileWidget onToken={setTurnstileToken} />
                   </div>
@@ -311,7 +316,7 @@ const Feedback = () => {
                 <div className="flex flex-col gap-1.5 bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/60">
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                    스팸 방지 보안 질문
+                    {t('feedback.spamQuestion')}
                   </label>
                   <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-2 md:gap-3">
                     <div className="flex items-center gap-2 flex-shrink-0">
@@ -321,7 +326,7 @@ const Feedback = () => {
                       <button
                         type="button"
                         onClick={generateCaptcha}
-                        title="보안 질문 변경"
+                        title={t('feedback.refreshCaptcha')}
                         className="p-2.5 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-750 rounded-xl border border-slate-700/60 transition-all flex items-center justify-center flex-shrink-0 cursor-pointer feedback-captcha-refresh-btn"
                       >
                         <RotateCw size={14} />
@@ -329,7 +334,7 @@ const Feedback = () => {
                     </div>
                     <input 
                       type="number"
-                      placeholder="계산 결과 입력"
+                      placeholder={t('feedback.captchaPlaceholder')}
                       value={captchaAnswer}
                       onChange={(e) => setCaptchaAnswer(e.target.value)}
                       className="form-input flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-saemaul-green transition-all"
@@ -344,9 +349,9 @@ const Feedback = () => {
                   <div className="flex flex-col text-left">
                     <span className="text-xs font-bold text-slate-350 flex items-center gap-1.5">
                       {isPrivate ? <Lock size={12} className="text-amber-500" /> : <Unlock size={12} className="text-slate-400" />}
-                      비공개 설정
+                      {t('feedback.privateLabel')}
                     </span>
-                    <span className="text-[10px] text-slate-500 mt-0.5">작성자와 플랫폼 관리자만 본문을 볼 수 있습니다.</span>
+                    <span className="text-[10px] text-slate-500 mt-0.5">{t('feedback.privateNote')}</span>
                   </div>
                   <label className="relative inline-flex items-center cursor-pointer min-h-[44px] min-w-[44px] justify-center -my-2">
                     <input 
@@ -374,7 +379,7 @@ const Feedback = () => {
                   ) : (
                     <>
                       <Send size={14} />
-                      의견 등록하기
+                      {t('feedback.submit')}
                     </>
                   )}
                 </button>
@@ -384,7 +389,7 @@ const Feedback = () => {
               {submitSuccess && (
                 <div className="mt-4 flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl text-xs font-semibold animate-fadeIn justify-center">
                   <CheckCircle2 size={14} />
-                  성공적으로 의견이 등록되었습니다. 감사합니다!
+                  {t('feedback.success')}
                 </div>
               )}
             </div>
@@ -393,7 +398,7 @@ const Feedback = () => {
           {/* 피드백 리스트 (3/5) */}
           <div className="lg:col-span-3 flex flex-col gap-4">
             <h3 className="text-lg font-bold text-slate-350 border-b border-slate-800 pb-3 flex items-center gap-2">
-              주민 의견 목록 ({feedbacks.length})
+              {t('feedback.listTitle', { count: feedbacks.length })}
               {userData && userData.role === 'admin' && (
                 <span className="text-[10px] bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded-full font-black">
                   ADMIN VIEWING
@@ -404,13 +409,13 @@ const Feedback = () => {
             {isLoading ? (
               <div className="flex flex-col items-center justify-center py-20 gap-3">
                 <div className="w-8 h-8 border-4 border-slate-800 border-t-saemaul-green rounded-full animate-spin" />
-                <span className="text-xs text-slate-500 font-bold">의견 목록 로딩 중...</span>
+                <span className="text-xs text-slate-500 font-bold">{t('feedback.loading')}</span>
               </div>
             ) : feedbacks.length === 0 ? (
               <div className="text-center py-20 bg-slate-950/20 border border-slate-800/40 rounded-3xl">
                 <MessageSquare className="mx-auto text-slate-600 mb-3" size={32} />
-                <p className="text-sm text-slate-500 font-bold">아직 접수된 피드백 의견이 없습니다.</p>
-                <p className="text-xs text-slate-650 mt-1">첫 번째 소중한 의견의 주인공이 되어주세요!</p>
+                <p className="text-sm text-slate-500 font-bold">{t('feedback.empty')}</p>
+                <p className="text-xs text-slate-650 mt-1">{t('feedback.emptySub')}</p>
               </div>
             ) : (
               <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto pr-1 feedback-list-scroll">
@@ -441,18 +446,18 @@ const Feedback = () => {
                             </div>
                           )}
                           <div className="flex flex-col text-left">
-                            <span className="text-xs font-black text-slate-200">{item.writerName}</span>
+                            <span className="text-xs font-black text-slate-200">{nameLabel(item.writerName)}</span>
                             <span className="text-[9px] text-slate-500 flex items-center gap-1 mt-0.5">
                               <Clock size={9} />
                               {item.createdAt?.seconds 
-                                ? new Date(item.createdAt.seconds * 1000).toLocaleString('ko-KR', {
+                                ? new Date(item.createdAt.seconds * 1000).toLocaleString(locale, {
                                     month: 'numeric',
                                     day: 'numeric',
                                     hour: '2-digit',
                                     minute: '2-digit',
                                     hour12: false
                                   })
-                                : '방금 전'
+                                : t('feedback.justNow')
                               }
                             </span>
                           </div>
@@ -462,7 +467,7 @@ const Feedback = () => {
                         {item.isPrivate && (
                           <span className="flex items-center gap-1 text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/20">
                             <Lock size={9} />
-                            비공개
+                            {t('feedback.privateBadge')}
                           </span>
                         )}
                       </div>
@@ -474,7 +479,7 @@ const Feedback = () => {
                         ) : (
                           <div className="flex items-center gap-2 p-3 bg-slate-900/80 border border-slate-800/80 text-slate-500 rounded-xl text-xs font-semibold">
                             <ShieldAlert size={14} className="text-amber-500/75" />
-                            🔒 비공개 의견입니다. (작성자와 관리자만 볼 수 있습니다.)
+                            {t('feedback.privateMasked')}
                           </div>
                         )}
                       </div>
