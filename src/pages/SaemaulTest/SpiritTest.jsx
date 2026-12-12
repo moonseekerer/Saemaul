@@ -681,7 +681,7 @@ const SpiritTest = () => {
   const handleShareResult = () => {
     if (resultData) {
       const { archetype } = resultData;
-      const shareText = `[글로벌 새마을정신 진단 결과]\n모험가: ${playerName} (${playerClass === 'Pioneer' ? '마을 개척 전사' : playerClass === 'Healer' ? '상생 온정 힐러' : '스마트 아키텍트'})\n나의 대표 유형: [${archetype.title} : ${archetype.sub}]\n총합 스탯 점수: ${resultData.totalScore}점\n학술 분석 정밀 테스트에 도전해 보세요! \nhttps://saemaul-sdgs.web.app/saemaul-test`;
+      const shareText = `[글로벌 새마을정신 진단 결과]\n모험가: ${playerName} (${playerClass === 'Pioneer' ? '마을 개척 전사' : playerClass === 'Healer' ? '상생 온정 힐러' : '스마트 아키텍트'})\n나의 대표 유형: [${archetype.title} : ${archetype.sub}]\n총합 스탯 점수: ${resultData.totalScore}점\n학술 분석 정밀 테스트에 도전해 보세요! \nhttps://globalsaemaul.com/saemaul-test`;
       
       if (navigator.clipboard) {
         navigator.clipboard.writeText(shareText).then(() => {

@@ -149,9 +149,45 @@ service cloud.firestore {
       // 토론 제안은 로그인 필수, 본인 uid로만 생성 가능.
       allow create: if request.auth != null &&
         request.auth.uid == request.resource.data.get('uid', '');
-      // 수정 기능은 코드에 없어 기본 거부, 삭제는 작성자/관리자만.
+      // 투표 카운트만 +-1 바꾸는 경우는 로그인 사용자 누구나 허용한다.
+      allow update: if request.auth != null &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['agreeCount', 'disagreeCount', 'participants']) &&
+        request.resource.data.get('agreeCount', 0) - resource.data.get('agreeCount', 0) >= -1 &&
+        request.resource.data.get('agreeCount', 0) - resource.data.get('agreeCount', 0) <= 1 &&
+        request.resource.data.get('disagreeCount', 0) - resource.data.get('disagreeCount', 0) >= -1 &&
+        request.resource.data.get('disagreeCount', 0) - resource.data.get('disagreeCount', 0) <= 1 &&
+        request.resource.data.get('participants', 0) - resource.data.get('participants', 0) >= -1 &&
+        request.resource.data.get('participants', 0) - resource.data.get('participants', 0) <= 1;
+      // 그 외 수정/삭제는 작성자/관리자만.
+      allow update, delete: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+    }
+
+    // 13-1. 토론 투표 규칙 (Discussion Votes)
+    match /discussion_votes/{voteId} {
+      // 본인 투표 목록(where uid==본인)만 조회하므로 본인/관리자만 읽기 허용.
+      allow read: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+      allow create, update: if request.auth != null &&
+        request.auth.uid == request.resource.data.get('uid', '');
       allow delete: if request.auth != null &&
         (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+    }
+
+    // 13-2. 챗봇 대화 기록 규칙 (Users/{uid}/Messages)
+    match /users/{userId}/messages/{messageId} {
+      // 로그인 사용자의 챗봇 기록은 본인/관리자만 읽고 쓸 수 있다.
+      allow read, create, update, delete: if request.auth != null &&
+        (request.auth.uid == userId || request.auth.token.email == 'anstlr6665@gmail.com');
+    }
+
+    // 13-3. 챗봇 답변 피드백 규칙 (Feedback)
+    match /feedback/{feedbackId} {
+      allow read, update, delete: if request.auth != null &&
+        request.auth.token.email == 'anstlr6665@gmail.com';
+      allow create: if (request.auth == null && request.resource.data.get('uid', '') == 'guest') ||
+        (request.auth != null && request.resource.data.get('uid', '') == request.auth.uid);
     }
 
     // 14. 수집된 챗봇 질문 규칙 (Collected Questions)
