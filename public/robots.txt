@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://saemaul-sdgs.web.app/sitemap.xml
+Sitemap: https://globalsaemaul.com/sitemap.xml

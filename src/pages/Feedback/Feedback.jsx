@@ -24,6 +24,7 @@ import {
   RotateCw
 } from 'lucide-react';
 import './Feedback.css';
+import TurnstileWidget, { turnstileEnabled, verifyTurnstileToken } from '../../components/TurnstileWidget';
 
 const hashPassword = async (rawPassword) => {
   const encoder = new TextEncoder();
@@ -57,6 +58,7 @@ const Feedback = () => {
   const [captchaNum1, setCaptchaNum1] = useState(0);
   const [captchaNum2, setCaptchaNum2] = useState(0);
   const [captchaAnswer, setCaptchaAnswer] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState(null);
 
   // 일회성 캡챠 생성 함수
   const generateCaptcha = () => {
@@ -133,7 +135,19 @@ const Feedback = () => {
     }
 
     // 🤖 캡챠 및 암호 검증
-    if (parseInt(captchaAnswer) !== (captchaNum1 + captchaNum2)) {
+    // Turnstile이 켜져 있으면(사이트 키 설정 시) 서버 검증, 아니면 기존 수식 캡챠
+    if (turnstileEnabled) {
+      if (!turnstileToken) {
+        alert("스팸 방지 확인을 완료해 주세요!");
+        return;
+      }
+      const verified = await verifyTurnstileToken(turnstileToken);
+      if (!verified) {
+        alert("스팸 방지 확인에 실패했습니다. 다시 시도해 주세요!");
+        setTurnstileToken(null);
+        return;
+      }
+    } else if (parseInt(captchaAnswer) !== (captchaNum1 + captchaNum2)) {
       alert("보안 수식의 계산 결과가 올바르지 않습니다. 다시 계산해 주세요!");
       generateCaptcha();
       return;
@@ -163,6 +177,7 @@ const Feedback = () => {
       setIsPrivate(false);
       setPassword('');
       generateCaptcha(); // 캡챠 재생성
+      setTurnstileToken(null);
       if (!currentUser) setWriterName('');
       setSubmitSuccess(true);
       setTimeout(() => setSubmitSuccess(false), 3000);
@@ -263,7 +278,16 @@ const Feedback = () => {
                   />
                 </div>
 
-                {/* 스팸 방지 수식 캡챠 (모바일 최적화 & 새로고침 기능 탑재) */}
+                {/* 스팸 방지: Turnstile 설정 시 위젯, 아니면 기존 수식 캡챠 */}
+                {turnstileEnabled ? (
+                  <div className="flex flex-col gap-1.5 bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/60">
+                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                      스팸 방지 확인
+                    </label>
+                    <TurnstileWidget onToken={setTurnstileToken} />
+                  </div>
+                ) : (
                 <div className="flex flex-col gap-1.5 bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/60">
                   <label className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
@@ -293,6 +317,7 @@ const Feedback = () => {
                     />
                   </div>
                 </div>
+                )}
 
                 {/* 비공개 설정 체크박스 */}
                 <div className="flex items-center justify-between bg-slate-900/50 p-3.5 rounded-xl border border-slate-800/60">

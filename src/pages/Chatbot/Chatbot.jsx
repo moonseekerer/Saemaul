@@ -20,6 +20,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BADGES_LIST } from '../../utils/points';
 import './Chatbot.css';
+import TurnstileWidget, { turnstileEnabled, verifyTurnstileToken } from '../../components/TurnstileWidget';
 import { Bot, Trash2, Copy, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
 import UserListModal from '../../components/UserListModal';
 import UserProfileModal from '../../components/UserProfileModal';
@@ -382,6 +383,7 @@ const Chatbot = () => {
   const [showNameModal, setShowNameModal] = useState(false);
   const [tempNickname, setTempNickname] = useState('');
   const [consent, setConsent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState(null);
   const [isDbLoading, setIsDbLoading] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
   const [feedbackState, setFeedbackState] = useState({});
@@ -675,7 +677,7 @@ const Chatbot = () => {
     }
   }, [nickname]);
 
-  const handleSaveNickname = () => {
+  const handleSaveNickname = async () => {
     if (!tempNickname.trim()) {
       alert(currentLang === 'ko' ? '닉네임을 입력해 주세요!' : 'Please enter your nickname!');
       return;
@@ -683,6 +685,19 @@ const Chatbot = () => {
     if (!consent) {
       alert(currentLang === 'ko' ? '데이터 수집 및 이용에 동의해주세요.' : 'Please consent to data collection.');
       return;
+    }
+    // Turnstile이 켜져 있으면 첫 진입 시 서버 검증 (키 없으면 기존 흐름 그대로)
+    if (turnstileEnabled) {
+      if (!turnstileToken) {
+        alert(currentLang === 'ko' ? '스팸 방지 확인을 완료해 주세요!' : 'Please complete the spam check!');
+        return;
+      }
+      const verified = await verifyTurnstileToken(turnstileToken);
+      if (!verified) {
+        alert(currentLang === 'ko' ? '스팸 방지 확인에 실패했습니다. 다시 시도해 주세요!' : 'Spam check failed. Please try again!');
+        setTurnstileToken(null);
+        return;
+      }
     }
     setNickname(tempNickname.trim());
     localStorage.setItem('saemaul_nickname', tempNickname.trim());
@@ -1552,6 +1567,11 @@ const Chatbot = () => {
                 {currentLang === 'ko' ? '서비스 개선을 위한 대화 내용 수집에 동의합니다. (필수)' : 'Consent to data collection for service improvement. (Required)'}
               </label>
             </div>
+            {turnstileEnabled && (
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '15px' }}>
+                <TurnstileWidget onToken={setTurnstileToken} />
+              </div>
+            )}
             <button className="chatbot-name-modal-btn" onClick={handleSaveNickname}>
               {t.modal?.start || (currentLang === 'ko' ? '시작하기' : 'Get Started')}
             </button>

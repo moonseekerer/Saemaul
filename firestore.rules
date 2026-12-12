@@ -4,10 +4,19 @@ service cloud.firestore {
     // 1. 게시물 규칙 (Posts)
     match /posts/{postId} {
       allow read: if true;
-      allow create: if true;
+      // 글쓰기는 로그인 필수다 (Community의 handleSubmitPost가 비로그인 시 중단하고 uid=user.uid로 저장).
+      // 따라서 본인 uid로만 생성 허용해도 기존 흐름이 깨지지 않는다.
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.get('uid', '');
       // 작성자 본인이거나 총관리자인 경우에만 수정/삭제 가능
-      allow update, delete: if request.auth != null && 
-        (request.auth.uid == resource.data.uid || request.auth.token.email == 'anstlr6665@gmail.com');
+      allow update, delete: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+      // 좋아요 카운트(likes)만 +-1 바꾸는 경우는 작성자가 아니어도 허용한다.
+      // 게스트 좋아요(비로그인 increment) 흐름이 있어 로그인 조건은 걸지 않는다.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) &&
+        request.resource.data.likes is number &&
+        (request.resource.data.likes - resource.data.get('likes', 0) == 1 ||
+         request.resource.data.likes - resource.data.get('likes', 0) == -1);
     }
 
     // 2. 출석부 규칙 (Attendance)
@@ -99,9 +108,74 @@ service cloud.firestore {
 
     // 10. 주민 의견 피드백 규칙 (Feedbacks)
     match /feedbacks/{feedbackId} {
+      // 주의: Feedback 페이지는 where 조건 없이 전체 컬렉션을 구독한다.
+      // Firestore 규칙은 필터가 아니므로, 여기서 비공개 글 읽기를 막으면
+      // 관리자 외 모든 사용자의 목록 쿼리 자체가 permission-denied로 깨진다.
+      // 그래서 읽기는 일단 유지한다. 즉 isPrivate는 현재 UI 마스킹일 뿐이며,
+      // 본문과 password 해시가 API로는 그대로 노출된다.
+      // 제대로 막으려면 먼저 Feedback.jsx 쿼리를 공개 글(where isPrivate==false)과
+      // 본인/관리자 글로 나눈 뒤, 이 규칙을 아래처럼 조여야 한다:
+      //   allow read: if resource.data.get('isPrivate', false) == false ||
+      //     (request.auth != null && (request.auth.uid == resource.data.get('writerUid', '') ||
+      //       request.auth.token.email == 'anstlr6665@gmail.com'));
       allow read: if true;
-      allow create: if true;
+      // 비로그인 작성은 허용하되 writerUid 위조는 막는다 (게스트는 null, 로그인은 본인 uid만).
+      allow create: if (request.auth == null && request.resource.data.get('writerUid', null) == null) ||
+        (request.auth != null && request.resource.data.get('writerUid', null) == request.auth.uid);
       allow update, delete: if request.auth != null &&
+        request.auth.token.email == 'anstlr6665@gmail.com';
+    }
+
+    // 11. 댓글 규칙 (Comments)
+    match /comments/{commentId} {
+      // Community가 전체 댓글을 실시간 구독한다.
+      allow read: if true;
+      // 댓글 작성은 로그인 필수, 본인 uid로만 생성 가능.
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.get('uid', '');
+      // 삭제는 작성자 본인 또는 총관리자만 (수정 기능은 코드에 없어 기본 거부).
+      allow delete: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+    }
+
+    // 12. 게시물 좋아요 규칙 (Post Likes)
+    match /post_likes/{likeId} {
+      // 본인 좋아요 목록(where uid==본인)만 조회하므로 본인/관리자만 읽기 허용.
+      allow read: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.get('uid', '');
+      allow delete: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+    }
+
+    // 13. 토론 주제 규칙 (Discussions)
+    match /discussions/{discussionId} {
+      allow read: if true;
+      // 토론 제안은 로그인 필수, 본인 uid로만 생성 가능.
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.get('uid', '');
+      // 수정 기능은 코드에 없어 기본 거부, 삭제는 작성자/관리자만.
+      allow delete: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+    }
+
+    // 14. 수집된 챗봇 질문 규칙 (Collected Questions)
+    match /collected_questions/{questionId} {
+      // 수집 목적상 일반 사용자는 읽을 수 없고 총관리자만 열람 가능.
+      allow read, update, delete: if request.auth != null &&
+        request.auth.token.email == 'anstlr6665@gmail.com';
+      // 게스트는 uid='guest', 로그인 사용자는 본인 uid로만 생성 가능 (동의 시에만 수집됨).
+      allow create: if (request.auth == null && request.resource.data.get('uid', '') == 'guest') ||
+        (request.auth != null && request.resource.data.get('uid', '') == request.auth.uid);
+    }
+
+    // 15. 지식 허브 영상 규칙 (Videos)
+    match /videos/{videoId} {
+      allow read: if true;
+      // 추가/삭제 UI는 관리자 전용이므로 쓰기는 총관리자만 허용한다.
+      // 주의: 컬렉션이 비어 있을 때의 자동 시딩도 관리자 방문 시에만 성공한다.
+      allow create, update, delete: if request.auth != null &&
         request.auth.token.email == 'anstlr6665@gmail.com';
     }
   }

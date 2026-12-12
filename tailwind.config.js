@@ -5,6 +5,8 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    // 페이지 컨테이너 너비 통일 (기존 1504/1024/848 혼재 해소)
+    container: { center: true, padding: '1.5rem', screens: { sm: '640px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1280px' } },
     extend: {
       colors: {
         saemaul: {
