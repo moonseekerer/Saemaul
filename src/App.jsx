@@ -43,7 +43,7 @@ const Community = lazy(() => import('./pages/Community/Community'));
 const Chatbot = lazy(() => import('./pages/Chatbot/Chatbot'));
 const BookReader = lazy(() => import('./pages/BookReader/BookReader'));
 
-const Home = lazy(() => import('./pages/Home/Home'));
+const HomePage = lazy(() => import('./pages/Home/Home'));
 
 const NavItem = ({ label, to }) => (
   <NavLink
@@ -853,7 +853,7 @@ function App() {
       <main>
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-saemaul-green animate-spin" aria-label="Loading" /></div>}>
         <Routes>
-          <Route path="/" element={<Home onWatchVideo={() => setIsVideoOpen(true)} />} />
+          <Route path="/" element={<HomePage onWatchVideo={() => setIsVideoOpen(true)} />} />
 
           <Route path="/saemaul-test" element={<SaemaulTest />} />
           <Route path="/test" element={<LeadershipTest />} />
