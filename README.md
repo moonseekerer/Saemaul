@@ -33,3 +33,5 @@ If you are developing a production application, we recommend using TypeScript wi
 자동 배포는 호스팅과 Firestore 규칙을 함께 배포합니다(`--only hosting,firestore:rules`). 이때 쓰는 `firebase-adminsdk` 서비스 계정에 Google Cloud IAM 역할 **Service Usage Consumer**와 **Firebase Rules Admin**이 없으면 배포 단계가 403으로 실패합니다. (2026-12-12 실제 발생)
 
 권한 반영 후 재배포 확인용 메모 (2026-12-12).
+
+권한 재부여 후 재배포 확인용 메모 (2026-12-12 22:50 KST).
