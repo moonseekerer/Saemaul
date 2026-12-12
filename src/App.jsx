@@ -340,18 +340,24 @@ const ProfilePage = () => {
       </div>
 
       {/* Contact Bar */}
+      {(member.tel || member.email) && (
       <div className="bg-[#f8f9fa] border-b border-slate-200 py-5 sticky top-20 z-30 shadow-sm">
         <div className="container mx-auto px-6 md:px-12 flex flex-wrap items-center gap-x-12 gap-y-3">
+          {member.tel && (
           <div className="flex items-center gap-2 text-sm">
             <span className="text-slate-400 font-black tracking-wider w-10">TEL</span>
             <a href={`tel:${member.tel}`} className="font-medium text-slate-800 hover:text-saemaul-green hover:underline transition-all">{member.tel}</a>
           </div>
+          )}
+          {member.email && (
           <div className="flex items-center gap-2 text-sm">
             <span className="text-slate-400 font-black tracking-wider w-10">MAIL</span>
             <a href={`mailto:${member.email}`} className="font-medium text-slate-800 hover:text-saemaul-green hover:underline transition-all">{member.email}</a>
           </div>
+          )}
         </div>
       </div>
+      )}
 
       {/* Content Layout: 2-Column */}
       <div className="container mx-auto px-6 md:px-12 py-16">
@@ -565,16 +571,20 @@ const ContactPage = () => {
               <div className="space-y-3 text-sm text-slate-600 font-medium mb-8">
                 <div className="flex items-center gap-3">
                   <span className="text-slate-400 w-12 shrink-0 text-xs uppercase">학년/번</span>
-                  <span>{m.year} / {m.studentId}</span>
+                  <span>{m.studentId ? `${m.year} / ${m.studentId}` : m.year}</span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-slate-400 w-12 shrink-0 text-xs uppercase">전화</span>
-                  <span>{m.tel}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-slate-400 w-12 shrink-0 text-xs uppercase">이메일</span>
-                  <span className="text-xs truncate">{m.email}</span>
-                </div>
+                {m.tel && (
+                  <div className="flex items-center gap-3">
+                    <span className="text-slate-400 w-12 shrink-0 text-xs uppercase">전화</span>
+                    <span>{m.tel}</span>
+                  </div>
+                )}
+                {m.email && (
+                  <div className="flex items-center gap-3">
+                    <span className="text-slate-400 w-12 shrink-0 text-xs uppercase">이메일</span>
+                    <span className="text-xs truncate">{m.email}</span>
+                  </div>
+                )}
               </div>
 
               {m.activities.length > 0 && (
@@ -598,6 +608,17 @@ const ContactPage = () => {
     </div>
   );
 };
+
+const NotFoundPage = () => (
+  <div className="min-h-screen bg-slate-50 pt-32 pb-20 flex items-start justify-center">
+    <div className="container mx-auto px-6 max-w-2xl text-center">
+      <p className="text-7xl font-black text-saemaul-green mb-4">404</p>
+      <h1 className="text-3xl font-black text-slate-900 mb-4">페이지를 찾을 수 없습니다</h1>
+      <p className="text-slate-500 text-lg mb-10">요청하신 페이지가 존재하지 않거나 주소가 변경되었습니다.</p>
+      <Link to="/" className="btn-primary py-3 px-8 text-base inline-block">홈으로 이동</Link>
+    </div>
+  </div>
+);
 
 const PrivacyPage = () => (
   <div className="min-h-screen bg-slate-50 pt-32 pb-20">
@@ -688,7 +709,13 @@ function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false); // 모바일 메뉴 토글 상태
   const [isVideoOpen, setIsVideoOpen] = useState(false); // 영상 플레이어 모달 토글 상태
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authInitialTab, setAuthInitialTab] = useState('login');
   const { t, i18n } = useTranslation();
+
+  // 라우트 전환 시 스크롤 최상단으로 리셋
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -810,7 +837,7 @@ function App() {
                   </button>
                 </div>
               ) : (
-                <button onClick={() => setIsAuthOpen(true)} className="btn-primary py-2.5 px-6 text-sm">
+                <button onClick={() => { setAuthInitialTab('signup'); setIsAuthOpen(true); }} className="btn-primary py-2.5 px-6 text-sm">
                   {t('nav.join')}
                 </button>
               )}
@@ -866,7 +893,7 @@ function App() {
                 </div>
               ) : (
                 <button 
-                  onClick={() => { setIsAuthOpen(true); setIsMenuOpen(false); }} 
+                  onClick={() => { setAuthInitialTab('signup'); setIsAuthOpen(true); setIsMenuOpen(false); }} 
                   className="btn-primary w-full py-3.5 text-base font-bold shadow-lg shadow-saemaul-green/20"
                 >
                   {t('nav.join')}
@@ -1006,6 +1033,7 @@ function App() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/feedback" element={<Feedback />} />
           <Route path="/profile/:id" element={<ProfilePage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
 
@@ -1081,20 +1109,20 @@ function App() {
               </button>
             </div>
 
-            {/* HTML5 Video Player playing local video_SDGs.mp4 */}
+            {/* YouTube Embed Player (unlisted demo video) */}
             <div className="relative w-full bg-black flex items-center justify-center" style={{ aspectRatio: '16/9' }}>
-              <video
-                src={`${import.meta.env.BASE_URL}video_SDGs.mp4`}
-                className="w-full h-full object-contain"
-                controls
-                autoPlay
-                playsInline
+              <iframe
+                src="https://www.youtube.com/embed/GgRK1xzyQPc?autoplay=1&rel=0"
+                title="Saemaul-SDGs Platform Demo Video"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
               />
             </div>
           </div>
         </div>
       )}
-      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} initialTab={authInitialTab} />
     </div>
   );
 }

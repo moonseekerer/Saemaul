@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>새마을AI 챗봇</title>
+<title>새마을 AI 챗봇</title>
 <style>
   @font-face {
       font-family: 'Presentation';
@@ -360,7 +360,7 @@
     <img src="mascot.png" style="width: 80px; height: 80px; border-radius: 50%; margin-bottom: 15px;">
     <h2>반가워요! 🌱</h2>
     <p>새마을AI가 당신을 어떻게 부를까요?</p>
-    <input type="text" id="nicknameInput" placeholder="닉네임을 입력해주세요...">
+    <input type="text" id="nicknameInput" placeholder="닉네임을 입력해 주세요...">
     <button class="name-modal-btn" onclick="saveNickname()">시작하기</button>
   </div>
 </div>
@@ -370,7 +370,7 @@
   <div class="header">
     <div class="header-title">
       <div class="logo-icon">🌱</div>
-      <span id="ui-header-title">새마을AI 챗봇</span>
+      <span id="ui-header-title">새마을 AI 챗봇</span>
     </div>
     <div style="display: flex; gap: 15px; align-items: center;">
       <button id="langToggle" onclick="toggleLanguage()" style="background: var(--primary-color); color: white; border: none; padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; cursor: pointer;">EN</button>
@@ -524,7 +524,7 @@ let currentLang = 'ko';
 
 const translations = {
     ko: {
-        headerTitle: "새마을AI 챗봇",
+        headerTitle: "새마을 AI 챗봇",
         welcomeText: "새마을운동에 대해 궁금한 것을 물어보세요!",
         initBubble: "안녕하세요! 새마을운동에 대해 무엇이든 친절하게 답변해드리는 새마을AI입니다. 😊",
         inputPlaceholder: "메시지를 입력하세요...",
@@ -555,11 +555,11 @@ const translations = {
         modal: {
             welcome: "반가워요! 🌱",
             desc: "새마을AI가 당신을 어떻게 부를까요?",
-            placeholder: "닉네임을 입력해주세요...",
+            placeholder: "닉네임을 입력해 주세요...",
             start: "시작하기"
         },
         home: {
-            welcome: (nick) => `안녕하세요, ${nick}님!`,
+            welcome: (nick) => nick ? `안녕하세요, ${nick}님!` : '안녕하세요!',
             quote: [
                 "\"근면, 자조, 협동으로 만드는 더 나은 내일\"",
                 "\"작은 실천이 모여 큰 변화를 만듭니다.\"",
@@ -623,7 +623,7 @@ You are informed by the 'Knowledge Hub' available on this platform. When answeri
             start: "Get Started"
         },
         home: {
-            welcome: (nick) => `Hello, ${nick}!`,
+            welcome: (nick) => nick ? `Hello, ${nick}!` : 'Hello!',
             quote: [
                 "\"Better tomorrow with Diligence, Self-help, Cooperation\"",
                 "\"Small actions make big changes.\"",
@@ -738,7 +738,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function saveNickname() {
     const input = document.getElementById('nicknameInput').value.trim();
-    if (!input) return alert(currentLang === 'ko' ? '닉네임을 입력해주세요!' : 'Please enter your nickname!');
+    if (!input) return alert(currentLang === 'ko' ? '닉네임을 입력해 주세요!' : 'Please enter your nickname!');
     nickname = input;
     localStorage.setItem('saemaul_nickname', nickname);
     document.getElementById('nameModal').style.display = 'none';

@@ -1347,7 +1347,7 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                         </div>
                         <div className="flex-1">
                           <p className="text-[13px] font-bold text-[#65676b] group-hover:text-[#1c1e21] transition-colors">
-                            오늘의 글로벌 이슈나 사업 현황을 공유해주세요.
+                            오늘의 글로벌 이슈나 사업 현황을 공유해 주세요.
                           </p>
                           <p className="text-[11px] text-[#00843D] font-bold mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                             🔒 Google 로그인 후 글쓰기 가능 — 클릭하여 로그인
@@ -1366,7 +1366,7 @@ Keep the original tone and context. Do NOT output any explanations, prefaces, or
                           onClick={() => setIsWriting(true)}
                           className="flex-1 bg-[#f0f2f5] hover:bg-[#e4e6eb] rounded-full px-5 text-left text-[13.5px] text-[#65676b] font-bold transition-colors h-10 border border-black/5 shadow-inner"
                         >
-                          오늘의 글로벌 이슈나 사업 현황을 공유해주세요.
+                          오늘의 글로벌 이슈나 사업 현황을 공유해 주세요.
                         </button>
                       ) : (
                         <form onSubmit={handleSubmitPost} className="flex-1 flex flex-col gap-3 animate-fadeIn">

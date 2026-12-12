@@ -192,7 +192,7 @@ const SaemaulTest = () => {
             <span className="text-saemaul-green">새마을 테스트</span>
           </h1>
           <p className="text-slate-500 text-lg leading-relaxed max-w-2xl mx-auto">
-            새마을운동의 역사적 사례와 현대적 가치를 바탕으로 설계된 테스트로<br className="hidden md:block" />
+            새마을운동의 역사적 사례와 현대적 가치를 바탕으로 설계된 테스트로 <br className="hidden md:block" />
             나의 리더십 유형과 글로벌 새마을정신 스탯을 객관적으로 탐색해보세요.
           </p>
         </div>
