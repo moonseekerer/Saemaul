@@ -198,14 +198,15 @@ const sdgGoals = [
   { num: 17, emoji: '🤝', nameKo: '목표 달성을 위한 파트너십', nameEn: 'Partnerships for the Goals', color: '#19486A', desc: '이행수단 강화 및 지속가능발전을 위한 글로벌 파트너십 재활성화', targets: ['국내 재원 조달 능력 강화', 'ODA 원조 증대', '친환경 기술 이전 및 보급', '다자적 무역 시스템 증진'] }
 ];
 
-const travelDestinations = [
+// Firestore destinations 컬렉션이 비어 있을 때 관리자 방문 시 자동 시딩되는 기본 여행지
+const defaultDestinations = [
   {
     id: 1,
     title: '청도 새마을운동 발상지 기념공원',
     region: '경북 청도',
     tag: '발상지 기념관',
     desc: '1969년 박정희 대통령이 수해 복구 현장을 보며 새마을운동의 영감을 얻은 태동지 신도마을. 조국 근대화의 발상지로서의 유산과 테마공원이 마련되어 있습니다.',
-    likes: 892,
+    likes: 0,
     image: 'https://cheongdo.grandculture.net/Image?localCode=cheongdo&imageNum=GC055P02422&size=w600',
     officialUrl: 'https://xn--hz2bq6b65fza514fdzd.kr/main.html'
   },
@@ -215,7 +216,7 @@ const travelDestinations = [
     region: '경북 구미',
     tag: '새마을전시관',
     desc: '과거, 현재, 미래를 한눈에 볼 수 있는 대규모 복합 문화공간. 글로벌관을 통한 해외 전파 성공 사례가 상세히 전시되어 있어 학술 연구 가치도 지닙니다.',
-    likes: 1204,
+    likes: 0,
     image: 'https://gumi.grandculture.net/Image?localCode=gumi&imageNum=GC082P01799&size=w600',
     officialUrl: 'https://www.gb.go.kr/Main/saemaul/index.html'
   },
@@ -225,7 +226,7 @@ const travelDestinations = [
     region: '경북 포항',
     tag: '기념전시관',
     desc: '문충리 새마을운동 기록물과 전시 사용되던 농기구들이 전시되어 있으며, 사방 기념공원과 인접해 풍성한 볼거리를 제공합니다.',
-    likes: 543,
+    likes: 0,
     image: 'https://pohang.grandculture.net/Image?localCode=pohang&imageNum=GC057P02553&size=w600',
     officialUrl: 'https://www.pohang.go.kr/saemaul/main.do'
   }
@@ -272,13 +273,146 @@ const Community = ({ onSelectUser }) => {
     localStorage.setItem('saemaul_bookmarks', JSON.stringify([...next]));
   };
 
-  const filteredDestinations = travelDestinations.filter(dest => {
+  // 여행지 (Firestore destinations 실시간 구독)
+  const [destinations, setDestinations] = useState([]);
+  const [destinationsLoaded, setDestinationsLoaded] = useState(false);
+  const [userLikedDestinations, setUserLikedDestinations] = useState(new Set());
+  const [showDestinationForm, setShowDestinationForm] = useState(false);
+  const [editingDestinationId, setEditingDestinationId] = useState(null);
+  const [destinationForm, setDestinationForm] = useState({ title: '', region: '', tag: '', desc: '', image: '', officialUrl: '' });
+  const [isSavingDestination, setIsSavingDestination] = useState(false);
+  const seedingDestinationsRef = useRef(false);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'destinations'), async (snapshot) => {
+      const list = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
+      setDestinations(list);
+      setDestinationsLoaded(true);
+
+      // 컬렉션이 비어 있으면 관리자 방문 시 기본 3건을 자동 시딩한다 (지식 허브 영상 탭과 같은 방식)
+      const currentUser = auth.currentUser;
+      if (list.length === 0 && !snapshot.metadata.fromCache && !seedingDestinationsRef.current &&
+          currentUser && currentUser.email === ADMIN_EMAIL) {
+        seedingDestinationsRef.current = true;
+        try {
+          for (const [idx, dest] of defaultDestinations.entries()) {
+            const { id, ...data } = dest;
+            await addDoc(collection(db, 'destinations'), { ...data, sortOrder: idx + 1, createdAt: serverTimestamp() });
+          }
+        } catch (err) {
+          console.error('여행지 자동 시딩 오류:', err);
+          seedingDestinationsRef.current = false;
+        }
+      }
+    }, (error) => {
+      console.error('여행지 구독 오류:', error);
+      setDestinationsLoaded(true);
+    });
+    return unsubscribe;
+  }, [user]);
+
+  // 내 여행지 좋아요 상태 추적
+  useEffect(() => {
+    if (!user) { setUserLikedDestinations(new Set()); return; }
+    const q = query(collection(db, 'destination_likes'), where('uid', '==', user.uid));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      setUserLikedDestinations(new Set(snapshot.docs.map(d => d.data().destinationId)));
+    }, (error) => console.error('여행지 좋아요 조회 오류:', error));
+    return unsubscribe;
+  }, [user]);
+
+  const handleLikeDestination = async (dest) => {
+    if (dest.isFallback) {
+      alert('아직 여행지 데이터가 등록되지 않았습니다. 관리자 접속 후 이용해 주세요.');
+      return;
+    }
+    if (!user) {
+      alert('좋아요는 로그인 후 누를 수 있습니다.');
+      setIsAuthOpen(true);
+      return;
+    }
+    try {
+      const destRef = doc(db, 'destinations', dest.id);
+      const likeQuery = query(collection(db, 'destination_likes'), where('destinationId', '==', dest.id), where('uid', '==', user.uid));
+      const likeSnap = await getDocs(likeQuery);
+      if (!likeSnap.empty) {
+        await deleteDoc(doc(db, 'destination_likes', likeSnap.docs[0].id));
+        await updateDoc(destRef, { likes: increment(-1) });
+      } else {
+        await addDoc(collection(db, 'destination_likes'), { destinationId: dest.id, uid: user.uid, timestamp: serverTimestamp() });
+        await updateDoc(destRef, { likes: increment(1) });
+      }
+    } catch (e) {
+      console.error('여행지 좋아요 오류:', e);
+      alert('좋아요 처리 중 오류가 발생했습니다.');
+    }
+  };
+
+  const resetDestinationForm = () => {
+    setDestinationForm({ title: '', region: '', tag: '', desc: '', image: '', officialUrl: '' });
+    setEditingDestinationId(null);
+    setShowDestinationForm(false);
+  };
+
+  const handleSaveDestination = async (e) => {
+    e.preventDefault();
+    if (!destinationForm.title.trim()) { alert('여행지 이름을 입력해 주세요.'); return; }
+    setIsSavingDestination(true);
+    try {
+      const data = {
+        title: destinationForm.title.trim(),
+        region: destinationForm.region.trim(),
+        tag: destinationForm.tag.trim(),
+        desc: destinationForm.desc.trim(),
+        image: destinationForm.image.trim(),
+        officialUrl: destinationForm.officialUrl.trim(),
+      };
+      if (editingDestinationId) {
+        await updateDoc(doc(db, 'destinations', editingDestinationId), data);
+      } else {
+        await addDoc(collection(db, 'destinations'), { ...data, likes: 0, sortOrder: destinations.length + 1, createdAt: serverTimestamp() });
+      }
+      resetDestinationForm();
+    } catch (err) {
+      console.error('여행지 저장 오류:', err);
+      alert('여행지 저장 중 오류가 발생했습니다.');
+    } finally {
+      setIsSavingDestination(false);
+    }
+  };
+
+  const handleEditDestination = (dest) => {
+    setDestinationForm({
+      title: dest.title || '', region: dest.region || '', tag: dest.tag || '',
+      desc: dest.desc || '', image: dest.image || '', officialUrl: dest.officialUrl || ''
+    });
+    setEditingDestinationId(dest.id);
+    setShowDestinationForm(true);
+  };
+
+  const handleDeleteDestination = async (dest) => {
+    if (!window.confirm(`'${dest.title}' 여행지를 삭제하시겠습니까?`)) return;
+    try {
+      await deleteDoc(doc(db, 'destinations', dest.id));
+    } catch (err) {
+      console.error('여행지 삭제 오류:', err);
+      alert('여행지 삭제 중 오류가 발생했습니다.');
+    }
+  };
+
+  // 컬렉션이 비어 있는 동안(관리자 시딩 전)에는 기본 목록을 보여준다
+  const displayDestinations = destinations.length > 0
+    ? destinations
+    : defaultDestinations.map(d => ({ ...d, id: `default-${d.id}`, isFallback: true }));
+
+  const filteredDestinations = displayDestinations.filter(dest => {
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
     return (
       dest.title.toLowerCase().includes(query) ||
-      dest.region.toLowerCase().includes(query) ||
-      dest.desc.toLowerCase().includes(query) ||
+      (dest.region || '').toLowerCase().includes(query) ||
+      (dest.desc || '').toLowerCase().includes(query) ||
       (dest.tag && dest.tag.toLowerCase().includes(query))
     );
   });
@@ -1779,6 +1913,31 @@ const Community = ({ onSelectUser }) => {
                   )}
                 </div>
 
+                {isAdmin && (
+                  <div className="bg-white border border-[#e4e6eb] rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+                    <button
+                      onClick={() => { if (showDestinationForm) resetDestinationForm(); else setShowDestinationForm(true); }}
+                      className="self-start flex items-center gap-1.5 text-xs font-black px-3 py-2 rounded-lg bg-[#00843D] text-white hover:opacity-90 transition-opacity"
+                    >
+                      <PlusCircle size={13} /> {showDestinationForm ? '등록 취소' : '여행지 등록'}
+                    </button>
+                    {showDestinationForm && (
+                      <form onSubmit={handleSaveDestination} className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <input value={destinationForm.title} onChange={e => setDestinationForm({ ...destinationForm, title: e.target.value })} placeholder="여행지 이름 *" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
+                        <input value={destinationForm.region} onChange={e => setDestinationForm({ ...destinationForm, region: e.target.value })} placeholder="지역 (예: 경북 청도)" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
+                        <input value={destinationForm.tag} onChange={e => setDestinationForm({ ...destinationForm, tag: e.target.value })} placeholder="태그 (예: 발상지 기념관)" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
+                        <input value={destinationForm.image} onChange={e => setDestinationForm({ ...destinationForm, image: e.target.value })} placeholder="이미지 주소(URL)" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
+                        <input value={destinationForm.officialUrl} onChange={e => setDestinationForm({ ...destinationForm, officialUrl: e.target.value })} placeholder="공식 홈페이지 주소(URL)" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D] md:col-span-2" />
+                        <textarea value={destinationForm.desc} onChange={e => setDestinationForm({ ...destinationForm, desc: e.target.value })} placeholder="설명" rows={3} className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D] md:col-span-2" />
+                        <button type="submit" disabled={isSavingDestination} className="md:col-span-2 flex items-center justify-center gap-1.5 text-xs font-black px-3 py-2.5 rounded-lg bg-[#00843D] text-white hover:opacity-90 transition-opacity disabled:opacity-50">
+                          {isSavingDestination ? <Loader2 size={13} className="animate-spin" /> : null}
+                          {editingDestinationId ? '여행지 수정 저장' : '여행지 등록하기'}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
+
                 {searchQuery && (
                   <div className="text-[12.5px] font-bold text-[#1c1e21] bg-white border border-[#e4e6eb] p-3 rounded-xl shadow-sm">
                     🔍 &quot;<span className="text-[#00843D]">{searchQuery}</span>&quot; 검색 결과입니다. (총 {filteredDestinations.length}건)
@@ -1807,22 +1966,38 @@ const Community = ({ onSelectUser }) => {
                             <p className="text-[12px] text-[#65676b] leading-relaxed font-semibold mt-1 line-clamp-3">{dest.desc}</p>
                           </div>
                           <div className="flex items-center justify-between pt-3 mt-4 border-t border-[#f0f2f5]">
-                            <div className="flex items-center gap-1 text-[11px] font-bold text-[#65676b]">
-                              <Heart size={12} className="text-red-400 fill-red-400" />
-                              <span>{dest.likes}명</span>
-                            </div>
-                            <button 
-                              onClick={() => {
-                                if (dest.officialUrl) {
-                                  window.open(dest.officialUrl, '_blank');
-                                } else {
-                                  alert("공식 홈페이지가 제공되지 않는 명소입니다.");
-                                }
-                              }}
-                              className="flex items-center gap-1 text-xs font-black text-[#00843D] hover:underline"
+                            <button
+                              onClick={() => handleLikeDestination(dest)}
+                              className="flex items-center gap-1 text-[11px] font-bold text-[#65676b] hover:text-red-500 transition-colors"
+                              title={userLikedDestinations.has(dest.id) ? '좋아요 취소' : '좋아요'}
                             >
-                              <span>공식 홈페이지</span> <ArrowRight size={13} />
+                              <Heart size={12} className={userLikedDestinations.has(dest.id) ? 'text-red-500 fill-red-500' : 'text-red-400'} />
+                              <span>{dest.likes || 0}명</span>
                             </button>
+                            <div className="flex items-center gap-2.5">
+                              {isAdmin && !dest.isFallback && (
+                                <>
+                                  <button onClick={() => handleEditDestination(dest)} className="flex items-center gap-0.5 text-[11px] font-black text-slate-400 hover:text-[#00843D] transition-colors" title="여행지 수정">
+                                    <Pencil size={11} /> 수정
+                                  </button>
+                                  <button onClick={() => handleDeleteDestination(dest)} className="flex items-center gap-0.5 text-[11px] font-black text-slate-400 hover:text-red-500 transition-colors" title="여행지 삭제">
+                                    <Trash2 size={11} /> 삭제
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                onClick={() => {
+                                  if (dest.officialUrl) {
+                                    window.open(dest.officialUrl, '_blank');
+                                  } else {
+                                    alert("공식 홈페이지가 제공되지 않는 명소입니다.");
+                                  }
+                                }}
+                                className="flex items-center gap-1 text-xs font-black text-[#00843D] hover:underline"
+                              >
+                                <span>공식 홈페이지</span> <ArrowRight size={13} />
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
