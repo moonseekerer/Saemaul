@@ -8,7 +8,63 @@
     ],
     "rewrites": [
       {
-        "source": "**",
+        "source": "/",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/saemaul-test",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/test",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/spirit-test",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/spirit-map",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/archive/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/reader/**",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/chatbot",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/community",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/hub",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/privacy",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/terms",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/contact",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/feedback",
+        "destination": "/index.html"
+      },
+      {
+        "source": "/profile/**",
         "destination": "/index.html"
       }
     ],
