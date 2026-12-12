@@ -27,3 +27,7 @@ If you are developing a production application, we recommend using TypeScript wi
 그래서 `base`는 명시 변수 `VITE_BASE_PATH`로 분리합니다. 기본값은 `/`(Firebase용)이고, GitHub Pages 배포에서만 빌드 시 `VITE_BASE_PATH=/Saemaul/`를 설정해야 합니다.
 
 배포 후에는 반드시 globalsaemaul.com을 열어 화면이 실제로 렌더링되는지 확인하세요. 배포 성공 메시지만으로는 빈 화면 사고를 잡을 수 없습니다.
+
+## 배포 주의 (Firestore 규칙 권한)
+
+자동 배포는 호스팅과 Firestore 규칙을 함께 배포합니다(`--only hosting,firestore:rules`). 이때 쓰는 `firebase-adminsdk` 서비스 계정에 Google Cloud IAM 역할 **Service Usage Consumer**와 **Firebase Rules Admin**이 없으면 배포 단계가 403으로 실패합니다. (2026-12-12 실제 발생)
