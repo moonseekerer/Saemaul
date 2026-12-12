@@ -29,6 +29,8 @@ jobs:
         run: npm ci
 
       - name: Build
+        env:
+          VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
         run: npm run build
 
       - name: Authenticate to Google Cloud
