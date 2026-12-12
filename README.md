@@ -38,3 +38,5 @@ If you are developing a production application, we recommend using TypeScript wi
 <!-- redeploy check 2026-12-12: Firebase service account secret re-entered -->
 
 <!-- 배포 재시도 확인: 2026-12-12 리뷰 후속 반영 -->
+
+<!-- redeploy: turnstile site key re-entered 2026-12-12 -->
