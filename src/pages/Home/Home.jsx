@@ -5,7 +5,7 @@ import { ArrowRight, ArrowUpRight, Play } from 'lucide-react';
 
 // 메인페이지: 미술관·잡지 편집 스타일.
 // 스크롤하면 장면(섹션) 단위로 샥샥 넘어가는 스냅 + 등장 전환을 쓴다.
-// 큰 세리프 타이포, 얇은 괘선, 번호 목차, 도판 캡션으로 구성한다.
+// 큰 세리프 타이포, 얇은 괘선, 번호 목차로 구성한다.
 const Home = ({ onWatchVideo }) => {
   const { t, i18n } = useTranslation();
   const isKo = i18n.language === 'ko';
@@ -113,7 +113,7 @@ const Home = ({ onWatchVideo }) => {
           </div>
 
           <div className="grid gap-14 pt-12 lg:grid-cols-12 lg:gap-10 lg:pt-14">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-10">
               <p data-reveal className="font-display-latin mb-6 text-[1.65rem] italic leading-none text-saemaul-green sm:text-3xl">
                 Towards a Safer and Happier World
               </p>
@@ -146,19 +146,6 @@ const Home = ({ onWatchVideo }) => {
               </div>
             </div>
 
-            <figure data-reveal="image" style={{ '--reveal-delay': '220ms' }} className="lg:col-span-5 lg:pt-3">
-              <div className="border border-stone-300 bg-white p-3">
-                <img
-                  src="/assets/national-sm-map.png"
-                  alt={isKo ? '한국에서 세계로 이어지는 새마을운동 협력 지도' : 'Map of Saemaul cooperation spreading from Korea to the world'}
-                  className="aspect-[4/3] w-full object-cover grayscale-[35%] sepia-[18%]"
-                />
-              </div>
-              <figcaption className="mt-3 flex justify-between text-xs tracking-wide text-stone-500">
-                <span>{isKo ? '도판 1. 새마을운동의 세계 확산' : 'Plate 1. The global spread of Saemaul Undong'}</span>
-                <span className="font-display-latin">1970 —</span>
-              </figcaption>
-            </figure>
           </div>
         </div>
       </section>
