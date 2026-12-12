@@ -59,9 +59,9 @@ const RELEASE_NOTES = [
     version: "v1.4.5",
     date: "2026-07-14",
     patches: [
-      "검색엔진 최적화(SEO) 탑재: 구글 및 네이버 검색 노출을 위한 **[Client-side Dynamic SEO 훅(useSEO)]** 연동 완료",
-      "검색 봇 전용 인프라 이식: 수집 규약 파일 **[robots.txt]** 및 7대 핵심 메뉴 사이트 지도 **[sitemap.xml]** 구축 완료",
-      "소셜 메타 태그 최적화: 카카오톡, 페이스북 링크 공유 시 썸네일 카드가 깨지지 않는 **[한글화 Open Graph(OG) 메타태그]** 교정 완수"
+      "검색 노출 개선: 구글 및 네이버 검색 최적화 적용",
+      "검색 노출 개선: 사이트 지도 구축 완료",
+      "링크 공유 개선: 카카오톡, 페이스북 공유 시 썸네일 카드 표시 교정"
     ]
   },
   {
@@ -71,8 +71,8 @@ const RELEASE_NOTES = [
       "eBook 리더 독립 스크롤 최적화: **[듀얼 패널 높이 고정 독립 스크롤]** 뷰포트 레이아웃 탑재 (원본 PDF 위치 고정 대조 기능 극대화)",
       "eBook 조작 패널 정리: 다국어 설정, 검색, 제안, 대시보드 버튼들을 감추는 **[헤더 햄버거 드롭다운 메뉴]** 통합",
       "eBook 이동 동선 개선: 오류 대시보드 및 햄버거 메뉴 내 **[목차로 돌아가기]** 에메랄드 핫링크 버튼 구현",
-      "보안 위협 제거: Groq API 키 및 Firebase 환경변수화로 소스코드 노출 방지, 피드백 비밀번호 **SHA-256 해시 단방향 암호화** 적용",
-      "성능 최적화: eBook 포인트 가산 쿼리 **getDoc 단건 참조** 변경 (Users 컬렉션 전체 로드 비용 100% 절감)"
+      "보안 강화: 계정 및 피드백 비밀번호 보호 조치 적용",
+      "성능 최적화: eBook 포인트 처리 속도 개선"
     ]
   },
   {
@@ -81,7 +81,7 @@ const RELEASE_NOTES = [
     patches: [
       "피드백 캡챠 레이아웃 깨짐 수정 및 **모바일 뷰포트 최적화**",
       "보안 캡챠 수식을 새로 생성해 볼 수 있는 **새로고침(🔄) 동작** 연동",
-      "다국어 eBook 파일(vi, es, fr, zh 등) 내 미번역 한글 단락 일괄 번역 및 보정을 위한 **Mistral AI 번역 유틸리티(translate_with_mistral.py)** 탑재"
+      "다국어 eBook 번역 품질 개선"
     ]
   },
   {
@@ -897,7 +897,7 @@ const Chatbot = () => {
 
     if (!success) {
       const botTime = new Date().toLocaleTimeString(currentLang === 'ko' ? 'ko-KR' : 'en-US', {hour: '2-digit', minute:'2-digit'});
-      const errorMsg = { id: (Date.now()+1).toString(), text: `🚫 **응답 실패:**\n모든 무료 API 키의 한도가 초과되었거나 오류가 발생했습니다.\n마지막 오류: ${lastError || "알 수 없음"}`, type: 'bot', time: botTime };
+      const errorMsg = { id: (Date.now()+1).toString(), text: `🚫 **응답 실패:**\n일시적으로 답변을 생성할 수 없습니다. 잠시 후 다시 시도해 주세요.`, type: 'bot', time: botTime };
       const finalHistory = [...newHistory, errorMsg];
       setChatHistory(finalHistory);
       localStorage.setItem('saemaul_chat_history', JSON.stringify(finalHistory));

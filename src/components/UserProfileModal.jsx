@@ -334,7 +334,7 @@ export default function UserProfileModal({ isOpen, onClose, targetUid, currentUs
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 font-medium truncate mt-0.5">{profileData.email}</p>
+                {(isMe || isAdmin) && profileData.email && (<p className="text-xs text-slate-500 font-medium truncate mt-0.5">{profileData.email}</p>)}
                 <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-50 text-saemaul-green border border-emerald-100 text-[10px] font-black">
                   👑 {profileData.equippedTitle || "새마을 새싹"}
                 </div>

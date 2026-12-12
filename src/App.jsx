@@ -80,7 +80,7 @@ const FeatureCard = ({ icon: Icon, title, description, color, learnMoreText, to 
         {Icon && <Icon size={32} className="transition-all duration-500 group-hover:scale-110" />}
       </div>
       <h3 className="text-2xl font-black mb-4 text-slate-800 tracking-tight">{title}</h3>
-      <p className="text-slate-500 text-base leading-relaxed mb-8 flex-grow font-medium">
+      <p className="text-slate-500 text-base leading-relaxed mb-8 flex-grow font-medium line-clamp-4">
         {description}
       </p>
       <div className="flex items-center text-saemaul-green font-black text-sm gap-2 transform translate-x-[-10px] group-hover:translate-x-0 transition-all duration-300">
@@ -546,6 +546,15 @@ const ContactPage = () => {
           <p className="text-sm text-slate-400 mt-2 font-medium">카드를 클릭하여 상세 프로필과 전문 이력을 확인하실 수 있습니다.</p>
         </div>
 
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 mb-10 text-left">
+          <h2 className="text-xl font-black text-slate-900 mb-4">영남대학교 국제개발새마을학과</h2>
+          <ul className="space-y-2 text-sm text-slate-600 font-medium">
+            <li>주소: 경상북도 경산시 대학로 280 (영남대학교)</li>
+            <li>전화: <a href="tel:053-810-2680" className="hover:text-saemaul-green hover:underline">053-810-2680</a></li>
+            <li>학과 홈페이지: <a href="https://intdev.yu.ac.kr/intdev/index.do" target="_blank" rel="noopener noreferrer" className="hover:text-saemaul-green hover:underline">intdev.yu.ac.kr</a></li>
+          </ul>
+        </div>
+
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {members.map((m) => (
             <Link 
@@ -625,35 +634,75 @@ const PrivacyPage = () => (
     <div className="container mx-auto px-6 max-w-3xl bg-white p-10 rounded-3xl shadow-sm border text-slate-800 text-sm leading-relaxed">
       <h1 className="text-3xl font-black mb-8 text-slate-900 border-b pb-4">개인정보 처리방침</h1>
       <div className="space-y-6">
-        <p>Global Saemaul-SDGs 플랫폼은 이용자의 개인정보 보호를 소중히 다루며, 관련 법령을 준수합니다. 본 방침은 당사가 이용자로부터 수집하는 정보와 그 사용법을 규정합니다.</p>
-        
+        <p>Global Saemaul-SDGs 플랫폼(이하 "플랫폼")은 영남대학교 국제개발새마을학과와 관련된 교육·연구 목적의 플랫폼으로, 「개인정보 보호법」 등 관련 법령을 준수하며 이용자의 개인정보를 보호하기 위해 다음과 같이 개인정보 처리방침을 수립·공개합니다.</p>
+
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 mb-2">1. 수집하는 개인정보 항목 및 목적</h3>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">1. 수집하는 개인정보 항목 및 수집 목적</h3>
           <ul className="list-disc pl-5 space-y-1">
-            <li><strong>이메일 로그인:</strong> 이메일 주소, 비밀번호, 닉네임 (본인 인증 및 계정 관리)</li>
-            <li><strong>구글 로그인:</strong> 이메일 주소, 프로필 사진, 닉네임 (간편 회원가입 및 프로필 연동)</li>
-            <li><strong>서비스 이용 과정:</strong> 포인트 획득/사용 이력, 출석 기록, 작성 글/댓글, 팔로우 관계 데이터</li>
+            <li><strong>회원 가입·로그인:</strong> 이메일 주소, 비밀번호(암호화 저장), 닉네임 — 본인 확인, 계정 관리, 서비스 제공</li>
+            <li><strong>소셜 로그인(구글·페이스북):</strong> 이메일 주소, 닉네임, 프로필 사진 — 간편 가입 및 프로필 연동</li>
+            <li><strong>서비스 이용 과정:</strong> 작성 글·댓글, 출석 기록, 포인트 획득·사용 이력, 팔로우 관계, 챗봇 대화 내용 — 커뮤니티 운영, 기여 시스템 운영, 서비스 개선</li>
+            <li><strong>자동 수집:</strong> 접속 로그, 쿠키, 기기·브라우저 정보 — 서비스 안정성 확보, 이용 통계</li>
+          </ul>
+          <p className="mt-2">플랫폼은 목적 달성에 필요한 최소한의 개인정보만 수집하며, 민감정보는 수집하지 않습니다.</p>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">2. 개인정보의 보유 및 이용 기간</h3>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>회원 정보: 회원 탈퇴 시까지. 탈퇴 시 지체 없이 파기합니다.</li>
+            <li>게시물·댓글: 이용자가 삭제하거나 탈퇴할 때까지. 다만 다른 이용자의 정상적인 서비스 이용을 위해 필요한 경우 닉네임을 익명 처리한 형태로 남을 수 있습니다.</li>
+            <li>관계 법령에 따라 보존이 필요한 경우 해당 법령에서 정한 기간 동안 보관합니다.</li>
           </ul>
         </div>
 
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 mb-2">2. 개인정보의 안전성 확보 조치 (암호화)</h3>
-          <p>플랫폼은 안전한 데이터 관리를 위해 다음과 같은 보안 조치를 시행합니다:</p>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">3. 개인정보의 제3자 제공</h3>
+          <p>플랫폼은 이용자의 동의 없이 개인정보를 제3자에게 제공하지 않습니다. 다만 법령에 근거가 있거나 수사기관의 적법한 요청이 있는 경우는 예외로 합니다.</p>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">4. 개인정보 처리의 위탁</h3>
+          <p>플랫폼은 서비스 운영을 위해 아래 업체에 개인정보 처리를 위탁할 수 있으며, 위탁 시 관련 법령에 따라 안전하게 관리되도록 합니다.</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li><strong>비밀번호 암호화:</strong> 사용자 비밀번호는 안전한 일방향 해시 알고리즘(scrypt 등)으로 암호화되어 관리자도 복호화할 수 없도록 보존됩니다.</li>
-            <li><strong>데이터 전송 암호화:</strong> 웹 브라우저와 서버 간 모든 데이터 전송은 SSL/TLS 보안 프로토콜을 통과합니다.</li>
-            <li><strong>저장 장치 암호화:</strong> 데이터베이스(Firestore)에 저장된 모든 데이터는 Google 관리형 암호화 표준(AES-256)에 따라 안전하게 보관됩니다.</li>
+            <li>Google (Firebase): 회원 인증, 데이터베이스, 호스팅</li>
+            <li>AI 서비스 제공업체: 챗봇 답변 생성, 게시물 번역 기능 제공 (입력 내용이 해당 업체로 전송될 수 있습니다)</li>
           </ul>
         </div>
 
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 mb-2">3. 개인정보의 보유 및 파기 절차</h3>
-          <p>수집된 개인정보는 회원 탈퇴 시 혹은 목적 달성 후 지체 없이 파기됩니다. 탈퇴 즉시 계정 정보는 식별 불가능한 형태로 즉각 삭제 처리됩니다.</p>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">5. 이용자의 권리와 행사 방법</h3>
+          <p>이용자는 언제든지 자신의 개인정보에 대한 열람·정정·삭제·처리정지를 요구할 수 있으며, 회원 탈퇴를 통해 개인정보 삭제를 요청할 수 있습니다. 권리 행사는 플랫폼 내 마이페이지 기능 또는 아래 연락처를 통해 하실 수 있으며, 플랫폼은 지체 없이 조치합니다. 만 14세 미만 아동은 법정대리인의 동의가 있어야 가입할 수 있습니다.</p>
         </div>
 
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 mb-2">4. 이용자의 권리</h3>
-          <p>이용자는 언제든지 자신의 개인정보를 조회, 수정, 혹은 삭제(회원 탈퇴)를 요구할 수 있습니다. 관련 처리는 마이페이지 또는 시스템을 통해 직접 수행할 수 있습니다.</p>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">6. 쿠키의 사용</h3>
+          <p>플랫폼은 로그인 상태 유지, 언어 설정 저장, 이용 통계 등을 위해 쿠키와 브라우저 저장소(localStorage)를 사용할 수 있습니다. 이용자는 브라우저 설정을 통해 쿠키 저장을 거부할 수 있으나, 이 경우 일부 기능 이용이 제한될 수 있습니다.</p>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">7. 개인정보의 안전성 확보 조치</h3>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>비밀번호는 복호화가 불가능한 방식으로 암호화하여 저장합니다.</li>
+            <li>데이터 전송 구간은 SSL/TLS로 암호화합니다.</li>
+            <li>개인정보에 대한 접근 권한을 운영에 필요한 최소 인원으로 제한합니다.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">8. 개인정보 보호책임자 및 문의</h3>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>담당: 영남대학교 국제개발새마을학과 (플랫폼 운영팀)</li>
+            <li>전화: 053-810-2680</li>
+            <li>주소: 경상북도 경산시 대학로 280 영남대학교</li>
+          </ul>
+          <p className="mt-2">개인정보 침해에 대한 신고·상담은 개인정보침해신고센터(privacy.kisa.or.kr, 국번 없이 118) 등을 이용하실 수 있습니다.</p>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">9. 처리방침의 변경</h3>
+          <p>본 방침이 변경되는 경우 플랫폼 내 공지를 통해 변경 내용과 시행일을 안내합니다.</p>
+          <p className="mt-2 font-bold">시행일: 2026년 12월 12일</p>
         </div>
       </div>
     </div>
@@ -665,33 +714,67 @@ const TermsPage = () => (
     <div className="container mx-auto px-6 max-w-3xl bg-white p-10 rounded-3xl shadow-sm border text-slate-800 text-sm leading-relaxed">
       <h1 className="text-3xl font-black mb-8 text-slate-900 border-b pb-4">이용약관</h1>
       <div className="space-y-6">
-        <p>본 약관은 Global Saemaul-SDGs 플랫폼(이하 "플랫폼")이 제공하는 각종 디지털 아카이브 및 기여 시스템의 이용 조건과 절차를 규정합니다.</p>
+        <p>본 약관은 영남대학교 국제개발새마을학과와 관련된 교육·연구 목적의 Global Saemaul-SDGs 플랫폼(이하 "플랫폼")이 제공하는 서비스의 이용 조건과 절차, 플랫폼과 이용자의 권리·의무를 규정합니다.</p>
 
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 mb-2">1. 서비스 정의 및 제공</h3>
-          <p>플랫폼은 새마을 역사 e북 리더, 번역 기여 시스템, 커뮤니티, 챗봇, RPG 등의 학술적 및 교육용 서비스를 제공합니다. 플랫폼의 모든 기여 활동은 자발적 참여를 기반으로 합니다.</p>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">1. 서비스의 내용</h3>
+          <p>플랫폼은 새마을운동·SDGs 관련 디지털 아카이브(e북, 영상), 지식 허브, 커뮤니티, AI 챗봇, 번역 기능, 리더십 테스트 등 교육·연구 목적의 서비스를 제공합니다. 서비스 내용은 운영 사정에 따라 변경·중단될 수 있으며, 중요한 변경은 사전에 공지합니다.</p>
         </div>
 
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 mb-2">2. 기여 포인트 및 상점 시스템</h3>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">2. 회원 가입과 계정 관리</h3>
           <ul className="list-disc pl-5 space-y-1">
-            <li>플랫폼 활동(출석, 커뮤니티 작성, e북 오류 제안 등)을 통해 기여 포인트를 적립할 수 있습니다.</li>
-            <li>포인트는 플랫폼 내부 서비스(뱃지 획득, 칭호 장착, 아이템 구매 등)에서만 사용 가능하며 현금이나 현실 재화로 환급되지 않습니다.</li>
-            <li>비정상적인 방법으로 포인트를 취득하거나 시스템 악용 시 회수 처리 및 계정 정지가 발생할 수 있습니다.</li>
+            <li>이용자는 이메일 또는 소셜 로그인으로 가입할 수 있으며, 정확한 정보를 제공해야 합니다.</li>
+            <li>계정과 비밀번호의 관리 책임은 이용자에게 있으며, 타인에게 양도·대여할 수 없습니다.</li>
+            <li>만 14세 미만 아동은 법정대리인의 동의를 받아야 가입할 수 있습니다.</li>
+            <li>이용자는 언제든지 탈퇴할 수 있으며, 탈퇴 시 개인정보는 개인정보 처리방침에 따라 처리됩니다.</li>
           </ul>
         </div>
 
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 mb-2">3. 커뮤니티 및 게시물 이용 수칙</h3>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">3. 이용자의 의무와 금지 행위</h3>
           <ul className="list-disc pl-5 space-y-1">
-            <li>타인을 모독하거나 스팸, 불법 광고, 저작권 침해 게시물을 작성해서는 안 됩니다.</li>
-            <li>관리자는 불량 글 및 도배성 광고 게시물 발견 시 예고 없이 즉각 삭제하거나 이용자의 서비스 권한을 박탈할 수 있습니다.</li>
+            <li>타인의 개인정보·계정을 도용하거나 허위 정보를 등록하는 행위</li>
+            <li>타인을 모독·비방하거나 명예를 훼손하는 게시물 작성</li>
+            <li>스팸, 불법 광고, 저작권 등 타인의 권리를 침해하는 게시물 작성</li>
+            <li>서비스의 정상적인 운영을 방해하는 행위(자동화 프로그램 악용, 시스템 부정 접근 등)</li>
+            <li>관련 법령과 공공질서·미풍양속에 반하는 행위</li>
+          </ul>
+          <p className="mt-2">플랫폼은 위 행위가 확인된 게시물을 삭제하거나, 사전 통지 후 이용을 제한할 수 있습니다. 긴급한 경우 먼저 조치한 뒤 사후에 안내할 수 있습니다.</p>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">4. 게시물의 권리와 관리</h3>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>이용자가 작성한 게시물의 저작권은 작성자에게 있습니다.</li>
+            <li>이용자는 플랫폼이 서비스 운영·홍보·연구 목적 범위에서 게시물을 이용할 수 있도록 허락한 것으로 봅니다.</li>
+            <li>플랫폼이 제공하는 아카이브 콘텐츠와 디자인 등의 권리는 플랫폼 또는 원 권리자에게 있으며, 상업적 목적으로 무단 전재·배포할 수 없습니다.</li>
           </ul>
         </div>
 
         <div>
-          <h3 className="font-extrabold text-base text-slate-900 mb-2">4. 지적재산권</h3>
-          <p>플랫폼이 제공하는 e북 콘텐츠, 디자인 에셋, 기여 시스템 등은 플랫폼의 소유이므로 상업적 목적으로 무단 전재, 배포 및 수정할 수 없습니다.</p>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">5. 기여 포인트</h3>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>출석, 게시물 작성 등 플랫폼 활동을 통해 기여 포인트를 적립할 수 있습니다.</li>
+            <li>포인트는 플랫폼 내부 기능(뱃지, 칭호 등)에서만 사용 가능하며 현금이나 재화로 환급·교환되지 않습니다.</li>
+            <li>부정한 방법으로 취득한 포인트는 회수될 수 있으며, 서비스 종료 시 포인트는 소멸합니다.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">6. AI 기능에 대한 안내</h3>
+          <p>챗봇 답변과 자동 번역은 AI가 생성한 결과로, 정확성과 완전성을 보장하지 않습니다. 중요한 의사결정에는 원문과 공식 자료를 함께 확인하시기 바랍니다. 입력한 내용이 답변·번역 생성을 위해 외부 AI 서비스로 전송될 수 있으며, 민감한 개인정보는 입력하지 마시기 바랍니다.</p>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">7. 책임의 제한</h3>
+          <p>플랫폼은 교육·연구 목적의 비영리 서비스로, 천재지변 등 불가항력이나 이용자의 귀책 사유로 발생한 손해에 대해 책임을 지지 않습니다. 다만 플랫폼의 고의 또는 중대한 과실로 인한 손해는 관련 법령에 따릅니다.</p>
+        </div>
+
+        <div>
+          <h3 className="font-extrabold text-base text-slate-900 mb-2">8. 약관의 변경과 준거법</h3>
+          <p>본 약관이 변경되는 경우 플랫폼 내 공지를 통해 변경 내용과 시행일을 안내합니다. 본 약관은 대한민국 법령에 따라 해석되며, 분쟁이 발생한 경우 관련 법령이 정한 절차에 따릅니다.</p>
+          <p className="mt-2 font-bold">시행일: 2026년 12월 12일</p>
         </div>
       </div>
     </div>
@@ -1069,8 +1152,11 @@ function App() {
                     <MessageCircle size={18} className="text-slate-900" />
                     카카오 공유
                   </button>
-                  {[1,2,3].map(i => (
-                    <a href="#!" target="_blank" rel="noopener noreferrer" key={i} aria-label="Social media link" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-saemaul-green transition-colors cursor-pointer text-white">
+                  <a href="https://www.youtube.com/@globalsaemaul" target="_blank" rel="noopener noreferrer" aria-label="YouTube 채널" className="w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 transition-colors cursor-pointer text-white">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12z"/></svg>
+                  </a>
+                  {[1,2].map(i => (
+                    <a href="#!" target="_blank" rel="noopener noreferrer" key={i} aria-label="Social media link" className="w-11 h-11 rounded-full bg-slate-800 flex items-center justify-center hover:bg-saemaul-green transition-colors cursor-pointer text-white">
                       <ExternalLink size={18} />
                     </a>
                   ))}
