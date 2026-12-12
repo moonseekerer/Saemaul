@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { translateText, chatCompletion } from '../../utils/aiProxy';
 import { 
   Home, 
   BarChart3, 
@@ -70,13 +71,7 @@ function getKstTodayString() {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-// Groq API setup matching chatbot
-const apiKeys = [
-  import.meta.env.VITE_GROQ_API_KEY_1 || '',
-  import.meta.env.VITE_GROQ_API_KEY_2 || '',
-  import.meta.env.VITE_GROQ_API_KEY_3 || ''
-].filter(Boolean);
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+// AI 호출은 Cloudflare Worker 프록시를 경유한다 (API 키는 서버 secret에 보관)
 
 // UN 6 official languages map (+ Korean)
 const SUPPORTED_LANGUAGES = [
@@ -302,7 +297,7 @@ const Community = ({ onSelectUser }) => {
   const [isCompressing, setIsCompressing] = useState(false);
   const fileInputRef = useRef(null);
   
-  // Groq Smart AI Translation States
+  // AI 번역 상태
   const [translatedTexts, setTranslatedTexts] = useState({}); // { [postId]: "translated content" }
   const [isTranslatingMap, setIsTranslatingMap] = useState({}); // { [postId]: boolean }
   const [postTargetLang, setPostTargetLang] = useState({}); // { [postId]: "lang_code" }
@@ -423,39 +418,19 @@ const Community = ({ onSelectUser }) => {
           photoURL: m.photoURL || null,
           time: m.createdAt.toDate().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })
         }));
-        // Call Groq for summary
+        // AI 프록시로 요약 생성
         let summary = '요약을 생성하는 중...';
-        let success = false;
         const chatText = archiveMsgs.map(m => `${m.displayName}: ${m.text}`).join('\n');
-        
-        for (let i = 0; i < apiKeys.length; i++) {
-          const key = apiKeys[i];
-          if (!key) continue;
-          try {
-            const res = await fetch(GROQ_API_URL, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-              body: JSON.stringify({
-                model: 'llama-3.1-8b-instant',
-                messages: [
-                  { role: 'system', content: '당신은 새마을운동 커뮤니티 채팅 요약 AI입니다. 아래 하루치 채팅 내용을 읽고, 주요 화제와 논의 흐름을 한국어 3~5문장으로 간결하게 요약해주세요. 이모지를 2~3개 사용하여 생동감 있게 작성하세요.' },
-                  { role: 'user', content: chatText }
-                ],
-                max_tokens: 300,
-                temperature: 0.7
-              })
-            });
-            if (res.ok) {
-              const data = await res.json();
-              summary = data.choices?.[0]?.message?.content?.trim() || '요약을 생성할 수 없었습니다.';
-              success = true;
-              break;
-            }
-          } catch (e) {
-            console.error(`Groq archive summary API Key ${i} error:`, e);
-          }
-        }
-        if (!success) {
+        try {
+          summary = await chatCompletion(
+            [
+              { role: 'system', content: '당신은 새마을운동 커뮤니티 채팅 요약 AI입니다. 아래 하루치 채팅 내용을 읽고, 주요 화제와 논의 흐름을 한국어 3~5문장으로 간결하게 요약해주세요. 이모지를 2~3개 사용하여 생동감 있게 작성하세요.' },
+              { role: 'user', content: chatText }
+            ],
+            { temperature: 0.7, maxTokens: 300 }
+          );
+        } catch (e) {
+          console.error('Archive summary error:', e);
           summary = '요약 생성 중 오류가 발생했습니다.';
         }
         // Save archive
@@ -800,7 +775,7 @@ const Community = ({ onSelectUser }) => {
     }
   };
 
-  // Groq AI-powered Smart Translation Action
+  // AI 프록시 번역 액션
   const handleTranslatePost = async (postId, content, userSelectedCode) => {
     if (isTranslatingMap[postId]) return;
 
@@ -834,65 +809,11 @@ const Community = ({ onSelectUser }) => {
 
     setIsTranslatingMap(prev => ({ ...prev, [postId]: true }));
 
-    let success = false;
-    let lastError = null;
-
-    const modelsToTry = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
-
-    for (const model of modelsToTry) {
-      if (success) break;
-
-      // Iterate through API Keys to avoid rate limits
-      for (let i = 0; i < apiKeys.length; i++) {
-        const key = apiKeys[i];
-        if (!key) continue;
-
-        try {
-          const response = await fetch(GROQ_API_URL, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${key}`
-            },
-            body: JSON.stringify({
-              model: model,
-              messages: [
-                {
-                  role: 'system',
-                  content: `You are a professional translator for the Saemaul-SDGs Global Platform.
-Your task is to accurately translate the user's community post into ${targetLanguageName}.
-Keep the original tone and context. Do NOT output any explanations, prefaces, or notes. ONLY output the direct translation.
-
-[Terminology Guidelines]
-1. Traditional 3 Spirits of Saemaul: Always use 'Diligence, Self-help, Cooperation'.
-2. Saemaul Spirit 2.0 (Modern): Use 'Sharing, Service, Creativity'. Always translate '창조' as 'Creativity'.
-3. '새마을운동': Translate as 'Saemaul Undong'.`
-                },
-                {
-                  role: 'user',
-                  content: content
-                }
-              ],
-              temperature: 0.2
-            })
-          });
-
-          const data = await response.json();
-          if (response.ok) {
-            const resultText = data.choices?.[0]?.message?.content || "번역 파싱에 실패했습니다.";
-            setTranslatedTexts(prev => ({ ...prev, [postId]: resultText }));
-            success = true;
-            break;
-          } else {
-            lastError = data.error?.message || "API Error";
-          }
-        } catch (err) {
-          lastError = err.message;
-        }
-      }
-    }
-
-    if (!success) {
+    try {
+      const resultText = await translateText(content, targetLanguageName);
+      setTranslatedTexts(prev => ({ ...prev, [postId]: resultText }));
+    } catch (err) {
+      console.error('Translation error:', err);
       setTranslatedTexts(prev => ({ ...prev, [postId]: `🚫 무료 번역 AI의 토큰 한도가 소진되었습니다.\n(잠시 후 다시 시도하시거나, 할당량이 초기화될 때까지 기다려주세요.)` }));
     }
     setIsTranslatingMap(prev => ({ ...prev, [postId]: false }));
