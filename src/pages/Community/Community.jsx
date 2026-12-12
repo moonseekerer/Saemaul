@@ -59,6 +59,7 @@ import UserListModal from '../../components/UserListModal';
 import UserProfileModal from '../../components/UserProfileModal';
 import GupanjangModal from '../../components/GupanjangModal';
 import AuthModal from '../../components/AuthModal';
+import { useTranslation } from 'react-i18next';
 
 const ADMIN_EMAIL = 'anstlr6665@gmail.com';
 
@@ -77,52 +78,52 @@ function getKstTodayString() {
 
 // UN 6 official languages map (+ Korean)
 const SUPPORTED_LANGUAGES = [
-  { code: 'device', name: '💻 기기 기본 언어' },
-  { code: 'ko', name: '🇰🇷 한국어 (Korean)' },
-  { code: 'en', name: '🇺🇸 영어 (English)' },
-  { code: 'zh', name: '🇨🇳 중국어 (Chinese)' },
-  { code: 'es', name: '🇪🇸 스페인어 (Spanish)' },
-  { code: 'fr', name: '🇫🇷 프랑스어 (French)' },
-  { code: 'ar', name: '🇸🇦 아랍어 (Arabic)' },
-  { code: 'ru', name: '🇷🇺 러시아어 (Russian)' }
+  { code: 'device' },
+  { code: 'ko' },
+  { code: 'en' },
+  { code: 'zh' },
+  { code: 'es' },
+  { code: 'fr' },
+  { code: 'ar' },
+  { code: 'ru' }
 ];
 
-const getAvatarMarkup = (displayName, photoURL) => {
+const getAvatarMarkup = (displayName, photoURL, t) => {
   if (displayName === '해외지역 청년지도자') {
-    return <div className="w-10 h-10 rounded-full bg-[#2196f3] text-white flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0">해외</div>;
+    return <div className="w-10 h-10 rounded-full bg-[#2196f3] text-white flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0">{t('community.names.avatarOverseas')}</div>;
   }
   if (displayName === '구미지역 청년지도자') {
-    return <div className="w-10 h-10 rounded-full bg-[#ff9800] text-white flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0">구미</div>;
+    return <div className="w-10 h-10 rounded-full bg-[#ff9800] text-white flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0">{t('community.names.avatarGumi')}</div>;
   }
   if (displayName === '희망지역 부녀회원') {
-    return <div className="w-10 h-10 rounded-full bg-[#4caf50] text-white flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0">희망</div>;
+    return <div className="w-10 h-10 rounded-full bg-[#4caf50] text-white flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0">{t('community.names.avatarHope')}</div>;
   }
   if (photoURL) {
     return <img src={photoURL} alt="Avatar" className="w-10 h-10 rounded-full object-cover border border-slate-100 p-0.5 shadow-sm shrink-0" />;
   }
-  const initial = displayName ? displayName.substring(0, 2) : '주민';
+  const initial = displayName ? displayName.substring(0, 2) : t('community.names.avatarResident');
   return <div className="w-10 h-10 rounded-full bg-[#00843D]/10 text-[#00843D] flex items-center justify-center font-extrabold text-xs border-2 border-[#00843D]/20 shadow-sm shrink-0">{initial}</div>;
 };
 
 
 const sdgGoals = [
-  { num: 1, emoji: '🚫', nameKo: '빈곤퇴치', nameEn: 'No Poverty', color: '#E5243B', desc: '모든 국가에서 모든 형태의 빈곤 퇴치', targets: ['2030년까지 절대빈곤 퇴치 ($1.25/일 미만)', '빈곤 인구 비율 50% 감소', '사회보호 시스템 구축', '경제적 자원에 대한 동등한 접근 보장'] },
-  { num: 2, emoji: '🌾', nameKo: '기아종식', nameEn: 'Zero Hunger', color: '#DDA63A', desc: '기아 종식, 식량안보 확보, 영양개선, 지속가능농업 증진', targets: ['안전하고 영양가 있는 식량 접근 보장', '모든 형태의 영양실조 종식', '소규모 식량생산자 농업 생산성 2배 향상', '지속 가능한 식량 생산 시스템 구축'] },
-  { num: 3, emoji: '💊', nameKo: '건강과 웰빙', nameEn: 'Good Health & Well-being', color: '#4C9F38', desc: '건강한 삶 보장과 모든 연령대의 웰빙 증진', targets: ['모성사망비 10만 당 70 미만으로 감소', '신생아·5세 이하 예방 가능한 사망 종식', 'AIDS·결핵·말라리아 등 전염병 퇴치', '보편적 건강보험 달성'] },
-  { num: 4, emoji: '📚', nameKo: '양질의 교육', nameEn: 'Quality Education', color: '#C5192D', desc: '포용적이고 공평한 양질의 교육 보장 및 평생학습 기회 증진', targets: ['무상 초·중등 교육 보장', '양질의 영유아 교육 접근성 확보', '기술·직업 교육 동등한 접근', '지속가능발전 교육 학습'] },
-  { num: 5, emoji: '⚧️', nameKo: '양성평등', nameEn: 'Gender Equality', color: '#FF3A21', desc: '양성평등 달성 및 여성·여아의 역량 강화', targets: ['여성 차별 종식', '여성 폭력 근절', '유해한 관행 철폐', '여성의 경제적 자원 동등 접근'] },
-  { num: 6, emoji: '💧', nameKo: '깨끗한 물과 위생', nameEn: 'Clean Water & Sanitation', color: '#26BDE2', desc: '식수와 위생시설 접근성 및 지속 가능한 관리 확립', targets: ['안전한 식수 보편적 접근', '위생시설 접근 및 위생 인식 개선', '수질 개선 및 폐수 처리 강화', '물 사용 효율성 향상'] },
-  { num: 7, emoji: '⚡', nameKo: '저렴하고 깨끗한 에너지', nameEn: 'Affordable & Clean Energy', color: '#FCC30B', desc: '적정 가격의 신뢰할 수 있고 지속 가능한 현대식 에너지에 대한 접근 보장', targets: ['에너지 서비스 보편적 접근', '신재생에너지 비율 대폭 확대', '에너지 효율 개선율 2배 달성', '청정에너지 기술 연구 협력'] },
-  { num: 8, emoji: '📈', nameKo: '양질의 일자리와 경제성장', nameEn: 'Decent Work & Growth', color: '#A21942', desc: '지속가능하고 포용적인 경제성장, 생산적인 완전고용과 양질의 일자리 증진', targets: ['1인당 경제성장률 유지', '기술혁신 및 고부가가치 산업 육성', '청년 일자리 및 양질의 고용 증진', '강제노동 종식 및 근로 권리 보장'] },
-  { num: 9, emoji: '🏗️', nameKo: '산업, 혁신 및 인프라', nameEn: 'Industry, Innovation & Infra', color: '#FD6925', desc: '회복력 있는 인프라 구축, 포용적이고 지속가능한 산업화 증진 및 혁신 촉진', targets: ['지속가능한 고품질 인프라 구축', '포용적 산업화 및 제조업 비중 확대', '금융 서비스 접근성 제고', '친환경 산업 기술 도입'] },
-  { num: 10, emoji: '⚖️', nameKo: '불평등 완화', nameEn: 'Reduced Inequalities', color: '#DD1367', desc: '국가 내 및 국가 간 불평등 완화', targets: ['하위 40% 소득 성장률 향상', '사회·경제·정치적 포용성 증진', '차별적 법률 및 정책 개혁', '이주민 정책의 체계화'] },
-  { num: 11, emoji: '🏙️', nameKo: '지속 가능한 도시와 공동체', nameEn: 'Sustainable Cities', color: '#FD9D24', desc: '포용적이고 안전하며 회복력 있고 지속가능한 도시와 주거지 조성', targets: ['적절하고 저렴한 주거 확보', '대중교통 시스템 확대', '지속가능한 도시 계획 수립', '세계 문화 및 자연유산 보호'] },
-  { num: 12, emoji: '♻️', nameKo: '지속 가능한 소비와 생산', nameEn: 'Responsible Consumption', color: '#C9992D', desc: '지속가능한 소비 및 생산 패턴 보장', targets: ['지속가능한 10개년 계획 이행', '천연자원의 효율적 관리', '음식물 쓰레기 50% 감축', '폐기물 발생 대폭 감소 및 재활용'] },
-  { num: 13, emoji: '🌍', nameKo: '기후행동', nameEn: 'Climate Action', color: '#3F7E44', desc: '기후변화와 그 영향을 방지하기 위한 긴급한 행동 실시', targets: ['기후 재난에 대한 회복력 강화', '국가 정책에 기후대책 통합', '기후변화 교육 및 의식 향상', '녹색기후기금 재원 확보'] },
-  { num: 14, emoji: '🐟', nameKo: '해양생태계 보전', nameEn: 'Life Below Water', color: '#0A97D9', desc: '지속가능발전을 위한 해양·바다·해양자원의 보전 및 지속가능한 이용', targets: ['해양 오염의 획기적 저감', '해양 생태계 보호 및 회복', '해양 산성화 영향 최소화', '어획량 규제 및 과잉어획 방지'] },
-  { num: 15, emoji: '🌳', nameKo: '육상생태계 보전', nameEn: 'Life on Land', color: '#56C02B', desc: '육상생태계 보호·복원 및 지속가능한 관리, 삼림 관리, 황폐화 방지, 생물다양성 손실 중단', targets: ['육상 생태계 보전 및 복원', '지속 가능한 산림 경영 실천', '사막화 방지 및 훼손지 복원', '멸종위기종 보호 및 생물다양성 보전'] },
-  { num: 16, emoji: '🕊️', nameKo: '평화, 정의 및 제도 구축', nameEn: 'Peace, Justice & Institutions', color: '#00689D', desc: '지속가능발전을 위한 평화롭고 포용적인 사회 증진, 사법 접근성 제공, 책임 있고 포용적인 제도 구축', targets: ['모든 형태의 폭력 및 사망률 감소', '아동 학대 및 폭력 근절', '법치주의 증진 및 사법 접근 보장', '부패와 뇌물 수수 감축'] },
-  { num: 17, emoji: '🤝', nameKo: '목표 달성을 위한 파트너십', nameEn: 'Partnerships for the Goals', color: '#19486A', desc: '이행수단 강화 및 지속가능발전을 위한 글로벌 파트너십 재활성화', targets: ['국내 재원 조달 능력 강화', 'ODA 원조 증대', '친환경 기술 이전 및 보급', '다자적 무역 시스템 증진'] }
+  { num: 1, emoji: '🚫', nameKo: '빈곤퇴치', nameEn: 'No Poverty', color: '#E5243B' },
+  { num: 2, emoji: '🌾', nameKo: '기아종식', nameEn: 'Zero Hunger', color: '#DDA63A' },
+  { num: 3, emoji: '💊', nameKo: '건강과 웰빙', nameEn: 'Good Health & Well-being', color: '#4C9F38' },
+  { num: 4, emoji: '📚', nameKo: '양질의 교육', nameEn: 'Quality Education', color: '#C5192D' },
+  { num: 5, emoji: '⚧️', nameKo: '양성평등', nameEn: 'Gender Equality', color: '#FF3A21' },
+  { num: 6, emoji: '💧', nameKo: '깨끗한 물과 위생', nameEn: 'Clean Water & Sanitation', color: '#26BDE2' },
+  { num: 7, emoji: '⚡', nameKo: '저렴하고 깨끗한 에너지', nameEn: 'Affordable & Clean Energy', color: '#FCC30B' },
+  { num: 8, emoji: '📈', nameKo: '양질의 일자리와 경제성장', nameEn: 'Decent Work & Growth', color: '#A21942' },
+  { num: 9, emoji: '🏗️', nameKo: '산업, 혁신 및 인프라', nameEn: 'Industry, Innovation & Infra', color: '#FD6925' },
+  { num: 10, emoji: '⚖️', nameKo: '불평등 완화', nameEn: 'Reduced Inequalities', color: '#DD1367' },
+  { num: 11, emoji: '🏙️', nameKo: '지속 가능한 도시와 공동체', nameEn: 'Sustainable Cities', color: '#FD9D24' },
+  { num: 12, emoji: '♻️', nameKo: '지속 가능한 소비와 생산', nameEn: 'Responsible Consumption', color: '#C9992D' },
+  { num: 13, emoji: '🌍', nameKo: '기후행동', nameEn: 'Climate Action', color: '#3F7E44' },
+  { num: 14, emoji: '🐟', nameKo: '해양생태계 보전', nameEn: 'Life Below Water', color: '#0A97D9' },
+  { num: 15, emoji: '🌳', nameKo: '육상생태계 보전', nameEn: 'Life on Land', color: '#56C02B' },
+  { num: 16, emoji: '🕊️', nameKo: '평화, 정의 및 제도 구축', nameEn: 'Peace, Justice & Institutions', color: '#00689D' },
+  { num: 17, emoji: '🤝', nameKo: '목표 달성을 위한 파트너십', nameEn: 'Partnerships for the Goals', color: '#19486A' }
 ];
 
 // Firestore destinations 컬렉션이 비어 있을 때 관리자 방문 시 자동 시딩되는 기본 여행지
@@ -160,6 +161,24 @@ const defaultDestinations = [
 ];
 
 const Community = ({ onSelectUser }) => {
+  const { t, i18n } = useTranslation();
+  const isEn = (i18n.language || 'ko').startsWith('en');
+  const locale = isEn ? 'en-US' : 'ko-KR';
+  // Firestore 저장값(카테고리·상태·칭호·기본 이름)은 그대로 두고 표시만 번역한다
+  const categoryLabel = (cat) => ({ '일반': t('community.category.general'), '관광': t('community.category.tourism') }[cat] || cat);
+  const talkCategoryLabel = (cat) => ({ '기술혁신': t('community.talkCategory.tech'), '환경보호': t('community.talkCategory.env'), '세대통합': t('community.talkCategory.gen'), '교육복지': t('community.talkCategory.edu'), '기타': t('community.talkCategory.other') }[cat] || cat);
+  const statusLabel = (status) => (status === '진행중' ? t('community.talk.statusOngoing') : status);
+  const nameLabel = (name) => ({ '익명 주민': t('community.names.anonymousResident'), '익명의 주민': t('community.names.anonymousResidents'), '익명': t('community.names.anonymous'), '마을 주민': t('community.names.villageResident'), '새마을 주민': t('community.names.saemaulResident'), '해외지역 청년지도자': t('community.names.overseasLeader'), '구미지역 청년지도자': t('community.names.gumiLeader'), '희망지역 부녀회원': t('community.names.hopeWomens') }[name] || name);
+  const titleLabel = (title) => ({ '새마을 새싹': t('community.titles.sprout'), '아침을 깨우는 자': t('community.titles.dawnOpener'), '백만 송이 새벽별': t('community.titles.dawnStar'), '마을 대변인': t('community.titles.spokesperson'), '따뜻한 이웃': t('community.titles.warmNeighbor'), '마을의 자랑': t('community.titles.villagePride'), '기록 복원가': t('community.titles.recordRestorer'), '역사 편찬위원': t('community.titles.historyEditor'), '새마을의 눈': t('community.titles.saemaulEye'), '[기초] 새마을지도자': t('community.titles.badgeBasic'), '[자조] 새마을지도자': t('community.titles.badgeSelfHelp'), '[자립] 새마을지도자': t('community.titles.badgeSelfReliance'), '[자영] 새마을지도자': t('community.titles.badgeSelfManagement'), '[복지] 새마을지도자': t('community.titles.badgeWelfare') }[title] || title);
+  const titlesLabel = (titles) => titles.map(titleLabel).join(', ');
+  const sdgName = (goal) => (isEn ? goal.nameEn : goal.nameKo);
+  const sdgDesc = (goal) => t(`community.sdg.${goal.num}.desc`);
+  const sdgTargets = (goal) => t(`community.sdg.${goal.num}.targets`, { returnObjects: true });
+  // 기본 여행지(시딩 데이터)는 제목으로 매칭해 표시만 번역, 관리자가 등록한 여행지는 원문 유지
+  const destField = (dest, field) => {
+    const idx = defaultDestinations.findIndex(d => d.title === dest.title);
+    return idx >= 0 ? t(`community.destinations.d${idx + 1}.${field}`) : dest[field];
+  };
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState('feed');
   const [posts, setPosts] = useState([]);
@@ -265,11 +284,11 @@ const Community = ({ onSelectUser }) => {
 
   const handleLikeDestination = async (dest) => {
     if (dest.isFallback) {
-      alert('아직 여행지 데이터가 등록되지 않았습니다. 관리자 접속 후 이용해 주세요.');
+      alert(t('community.alerts.destNotReady'));
       return;
     }
     if (!user) {
-      alert('좋아요는 로그인 후 누를 수 있습니다.');
+      alert(t('community.alerts.likeLogin'));
       setIsAuthOpen(true);
       return;
     }
@@ -286,7 +305,7 @@ const Community = ({ onSelectUser }) => {
       }
     } catch (e) {
       console.error('여행지 좋아요 오류:', e);
-      alert('좋아요 처리 중 오류가 발생했습니다.');
+      alert(t('community.alerts.likeError'));
     }
   };
 
@@ -298,7 +317,7 @@ const Community = ({ onSelectUser }) => {
 
   const handleSaveDestination = async (e) => {
     e.preventDefault();
-    if (!destinationForm.title.trim()) { alert('여행지 이름을 입력해 주세요.'); return; }
+    if (!destinationForm.title.trim()) { alert(t('community.alerts.destNameRequired')); return; }
     setIsSavingDestination(true);
     try {
       const data = {
@@ -317,7 +336,7 @@ const Community = ({ onSelectUser }) => {
       resetDestinationForm();
     } catch (err) {
       console.error('여행지 저장 오류:', err);
-      alert('여행지 저장 중 오류가 발생했습니다.');
+      alert(t('community.alerts.destSaveError'));
     } finally {
       setIsSavingDestination(false);
     }
@@ -333,12 +352,12 @@ const Community = ({ onSelectUser }) => {
   };
 
   const handleDeleteDestination = async (dest) => {
-    if (!window.confirm(`'${dest.title}' 여행지를 삭제하시겠습니까?`)) return;
+    if (!window.confirm(t('community.alerts.destDeleteConfirm', { title: destField(dest, 'title') }))) return;
     try {
       await deleteDoc(doc(db, 'destinations', dest.id));
     } catch (err) {
       console.error('여행지 삭제 오류:', err);
-      alert('여행지 삭제 중 오류가 발생했습니다.');
+      alert(t('community.alerts.destDeleteError'));
     }
   };
 
@@ -354,7 +373,11 @@ const Community = ({ onSelectUser }) => {
       dest.title.toLowerCase().includes(query) ||
       (dest.region || '').toLowerCase().includes(query) ||
       (dest.desc || '').toLowerCase().includes(query) ||
-      (dest.tag && dest.tag.toLowerCase().includes(query))
+      (dest.tag && dest.tag.toLowerCase().includes(query)) ||
+      destField(dest, 'title').toLowerCase().includes(query) ||
+      destField(dest, 'region').toLowerCase().includes(query) ||
+      destField(dest, 'desc').toLowerCase().includes(query) ||
+      destField(dest, 'tag').toLowerCase().includes(query)
     );
   });
 
@@ -429,14 +452,14 @@ const Community = ({ onSelectUser }) => {
 
 
   const defaultTrends = [
-    '1. 탄소중립 실천',
-    '2. 스마트 팜 교육',
-    '3. ODA 사업 공모',
-    '4. 플라스틱 제로',
-    '5. 에너지 자립마을'
+    t('community.trends.t1'),
+    t('community.trends.t2'),
+    t('community.trends.t3'),
+    t('community.trends.t4'),
+    t('community.trends.t5')
   ];
 
-  const boardCategories = sdgGoals.slice(0, 6).map(g => `${g.emoji} ${g.nameKo} (SDG ${g.num})`);
+  const boardCategories = sdgGoals.slice(0, 6).map(g => `${g.emoji} ${sdgName(g)} (SDG ${g.num})`);
 
   // LiveChat Firestore subscription (today only)
   useEffect(() => {
@@ -563,7 +586,7 @@ const Community = ({ onSelectUser }) => {
   }, []);
 
   const handleDeleteArchivedMessage = useCallback(async (archiveId, msgIdx) => {
-    if (!window.confirm("이 아카이브 메시지를 삭제하시겠습니까?")) return;
+    if (!window.confirm(t('community.alerts.archiveMsgDeleteConfirm'))) return;
     try {
       const archiveRef = doc(db, 'livechat_archives', archiveId);
       const archiveDoc = chatArchives.find(a => a.id === archiveId);
@@ -575,17 +598,17 @@ const Community = ({ onSelectUser }) => {
       });
     } catch (e) {
       console.error("Failed to delete archived message:", e);
-      alert("아카이브 메시지 삭제 중 오류가 발생했습니다.");
+      alert(t('community.alerts.archiveMsgDeleteError'));
     }
   }, [chatArchives]);
 
   const handleDeleteArchive = useCallback(async (archiveId) => {
-    if (!window.confirm("이 날짜의 모든 아카이브 데이터를 완전히 삭제하시겠습니까? (이 작업은 되돌릴 수 없습니다)")) return;
+    if (!window.confirm(t('community.alerts.archiveDeleteConfirm'))) return;
     try {
       await deleteDoc(doc(db, 'livechat_archives', archiveId));
     } catch (e) {
       console.error("Failed to delete archive:", e);
-      alert("아카이브 삭제 중 오류가 발생했습니다.");
+      alert(t('community.alerts.archiveDeleteError'));
     }
   }, []);
 
@@ -715,7 +738,7 @@ const Community = ({ onSelectUser }) => {
 
   const handleDiscussionVote = async (discussion, choice) => {
     if (!user) {
-      alert('투표하려면 로그인이 필요합니다.');
+      alert(t('community.alerts.voteLogin'));
       handleGoogleLogin();
       return;
     }
@@ -745,16 +768,16 @@ const Community = ({ onSelectUser }) => {
       }
     } catch (e) {
       console.error('토론 투표 실패:', e);
-      alert('투표 처리 중 오류가 발생했습니다.');
+      alert(t('community.alerts.voteError'));
     }
   };
 
   const handleDeleteDiscussion = async (discussion) => {
-    if (!window.confirm('이 토론 주제를 삭제하시겠습니까?')) return;
+    if (!window.confirm(t('community.alerts.talkDeleteConfirm'))) return;
     try {
       await deleteDoc(doc(db, 'discussions', discussion.id));
     } catch (e) {
-      alert('토론 삭제에 실패했습니다.');
+      alert(t('community.alerts.talkDeleteFail'));
     }
   };
 
@@ -857,7 +880,7 @@ const Community = ({ onSelectUser }) => {
 
   const handleMarkAttendance = async () => {
     if (!user) {
-      alert("출석체크를 하려면 로그인이 필요합니다.");
+      alert(t('community.alerts.attendanceLogin'));
       handleGoogleLogin();
       return;
     }
@@ -900,18 +923,18 @@ const Community = ({ onSelectUser }) => {
       setAdminManualName('');
       setIsAdminAdding(false);
     } catch (err) {
-      alert("추가 실패");
+      alert(t('community.alerts.addFail'));
       setIsAdminAdding(false);
     }
   };
 
   // ADMIN: Attendance delete
   const handleDeleteAttendance = async (attendanceId) => {
-    if (!window.confirm("이 출석 기록을 강제 삭제하시겠습니까?")) return;
+    if (!window.confirm(t('community.alerts.attendanceDeleteConfirm'))) return;
     try {
       await deleteDoc(doc(db, 'attendance', attendanceId));
     } catch (err) {
-      alert("삭제 에러");
+      alert(t('community.alerts.deleteError'));
     }
   };
 
@@ -922,7 +945,7 @@ const Community = ({ onSelectUser }) => {
     // 단시간 내 반복 요청 제한 (로그인하지 않은 게스트만 10초 쿨타임 적용)
     const now = Date.now();
     if (!user && (now - lastTranslateTime < 10000)) {
-      alert("게스트는 AI 번역을 10초에 한 번만 요청할 수 있습니다. 로그인을 하시면 제한 없이 이용 가능합니다! 😊");
+      alert(t('community.alerts.guestTranslateLimit'));
       return;
     }
     setLastTranslateTime(now);
@@ -954,7 +977,7 @@ const Community = ({ onSelectUser }) => {
       setTranslatedTexts(prev => ({ ...prev, [postId]: resultText }));
     } catch (err) {
       console.error('Translation error:', err);
-      setTranslatedTexts(prev => ({ ...prev, [postId]: `🚫 무료 번역 AI의 토큰 한도가 소진되었습니다.\n(잠시 후 다시 시도하시거나, 할당량이 초기화될 때까지 기다려주세요.)` }));
+      setTranslatedTexts(prev => ({ ...prev, [postId]: t('community.alerts.translateQuota') }));
     }
     setIsTranslatingMap(prev => ({ ...prev, [postId]: false }));
   };
@@ -970,7 +993,7 @@ const Community = ({ onSelectUser }) => {
     e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      alert(`이미지 파일만 첨부할 수 있습니다. 선택한 파일(${file.name})은 이미지가 아닙니다.`);
+      alert(t('community.alerts.imageOnly', { name: file.name }));
       return;
     }
     setIsCompressing(true);
@@ -979,10 +1002,10 @@ const Community = ({ onSelectUser }) => {
       alert(message);
     };
     const reader = new FileReader();
-    reader.onerror = () => failImage('이미지 파일을 읽는 중 오류가 발생했습니다. 다른 이미지로 다시 시도해 주세요.');
+    reader.onerror = () => failImage(t('community.alerts.imageReadError'));
     reader.onload = (evt) => {
       const img = new Image();
-      img.onerror = () => failImage('이미지를 불러올 수 없습니다. 손상되었거나 지원하지 않는 형식일 수 있습니다. 다른 이미지로 다시 시도해 주세요.');
+      img.onerror = () => failImage(t('community.alerts.imageLoadError'));
       img.onload = () => {
         try {
           const canvas = document.createElement('canvas');
@@ -996,7 +1019,7 @@ const Community = ({ onSelectUser }) => {
           canvas.width = width; canvas.height = height;
           const ctx = canvas.getContext('2d');
           if (!ctx) {
-            failImage('이미지를 처리할 수 없습니다. 다른 이미지로 다시 시도해 주세요.');
+            failImage(t('community.alerts.imageProcessError'));
             return;
           }
           ctx.drawImage(img, 0, 0, width, height);
@@ -1004,14 +1027,14 @@ const Community = ({ onSelectUser }) => {
           // Firestore 문서 1MiB 제한: base64 문자열 길이가 곧 바이트 수
           const MAX_IMAGE_BYTES = 1024 * 1024;
           if (dataUrl.length > MAX_IMAGE_BYTES) {
-            failImage(`압축 후에도 이미지 크기가 ${(dataUrl.length / (1024 * 1024)).toFixed(2)}MiB로, 게시글 저장 한도인 1MiB를 초과합니다. 더 작은 해상도의 이미지를 첨부해 주세요.`);
+            failImage(t('community.alerts.imageTooBig', { size: (dataUrl.length / (1024 * 1024)).toFixed(2) }));
             return;
           }
           setAttachedImage(dataUrl);
           setIsCompressing(false);
         } catch (err) {
           console.error('Image compression error:', err);
-          failImage('이미지 압축 중 오류가 발생했습니다. 다른 이미지로 다시 시도해 주세요.');
+          failImage(t('community.alerts.imageCompressError'));
         }
       };
       img.src = evt.target.result;
@@ -1059,10 +1082,10 @@ const Community = ({ onSelectUser }) => {
       try {
         const res = await addPointWithLimit(user.uid, 'post');
         if (res.pointsEarned > 0) {
-          alert(`📝 새마을 글 작성 포인트 +${res.pointsEarned} P가 지급되었습니다!`);
+          alert(t('community.alerts.postPoints', { points: res.pointsEarned }));
         }
         if (res.unlockedTitles && res.unlockedTitles.length > 0) {
-          alert(`🎉 축하합니다! 신규 칭호가 해금되었습니다: ${res.unlockedTitles.join(', ')}`);
+          alert(t('community.alerts.titleUnlocked', { titles: titlesLabel(res.unlockedTitles) }));
         }
       } catch (pointErr) {
         console.error("Failed to add post point:", pointErr);
@@ -1070,9 +1093,9 @@ const Community = ({ onSelectUser }) => {
     } catch (e) {
       console.error("Post submit error:", e);
       if (e?.message && (e.message.includes('1,048,576') || e.message.includes('1048576') || /larger than|maximum size/i.test(e.message))) {
-        alert('게시글 크기가 저장 한도인 1MiB를 초과했습니다. 첨부 이미지를 더 작은 것으로 바꾸거나 본문을 줄여 주세요.');
+        alert(t('community.alerts.postTooBig'));
       } else {
-        alert(`글 작성 중 오류가 발생했습니다: ${e?.message || '알 수 없는 오류'}`);
+        alert(t('community.alerts.postError', { message: e?.message || t('community.alerts.unknownError') }));
       }
     } finally {
       submittingPostRef.current = false;
@@ -1081,12 +1104,12 @@ const Community = ({ onSelectUser }) => {
   };
 
   const handleDeletePost = async (postId) => {
-    if (!window.confirm("이 게시물을 정말 삭제하시겠습니까?")) return;
+    if (!window.confirm(t('community.alerts.postDeleteConfirm'))) return;
     try {
       await deleteDoc(doc(db, 'posts', postId));
     } catch (e) {
       console.error("Post delete error:", e);
-      alert(`게시물 삭제에 실패했습니다: ${e?.message || '알 수 없는 오류'}`);
+      alert(t('community.alerts.postDeleteFail', { message: e?.message || t('community.alerts.unknownError') }));
     }
   };
 
@@ -1112,7 +1135,7 @@ const Community = ({ onSelectUser }) => {
       handleCancelEditPost();
     } catch (e) {
       console.error("Post edit error:", e);
-      alert(`게시물 수정에 실패했습니다: ${e?.message || '알 수 없는 오류'}`);
+      alert(t('community.alerts.postEditFail', { message: e?.message || t('community.alerts.unknownError') }));
     } finally {
       setIsSavingEdit(false);
     }
@@ -1200,46 +1223,46 @@ const Community = ({ onSelectUser }) => {
       try {
         const res = await addPointWithLimit(user.uid, 'comment');
         if (res.pointsEarned > 0) {
-          console.log(`💬 댓글 작성 포인트 +${res.pointsEarned} P가 지급되었습니다.`);
+          console.log(t('community.alerts.commentPoints', { points: res.pointsEarned }));
         }
         if (res.unlockedTitles && res.unlockedTitles.length > 0) {
-          alert(`🎉 축하합니다! 신규 칭호가 해금되었습니다: ${res.unlockedTitles.join(', ')}`);
+          alert(t('community.alerts.titleUnlocked', { titles: titlesLabel(res.unlockedTitles) }));
         }
       } catch (pointErr) {
         console.error("Failed to add comment point:", pointErr);
       }
     } catch (e) {
       console.error("Comment submit error:", e);
-      alert(`댓글 작성 중 오류가 발생했습니다: ${e.message}`);
+      alert(t('community.alerts.commentError', { message: e.message }));
     } finally {
       setIsSubmittingComment(false);
     }
   };
 
   const handleDeleteComment = async (commentId) => {
-    if (!window.confirm("댓글을 삭제하시겠습니까?")) return;
+    if (!window.confirm(t('community.alerts.commentDeleteConfirm'))) return;
     try {
       await deleteDoc(doc(db, 'comments', commentId));
     } catch (e) {
-      alert("댓글 삭제 실패");
+      alert(t('community.alerts.commentDeleteFail'));
     }
   };
 
   const formatTime = (timestamp) => {
-    if (!timestamp) return '방금 전';
+    if (!timestamp) return t('community.time.justNow');
     let date = (timestamp instanceof Timestamp) ? timestamp.toDate() : new Date(timestamp.seconds ? timestamp.seconds * 1000 : timestamp);
-    if (isNaN(date.getTime())) return '일정 확인 중'; // 날짜 형식이 잘못된 경우 대비
+    if (isNaN(date.getTime())) return t('community.time.checking'); // 날짜 형식이 잘못된 경우 대비
     const diff = (Date.now() - date.getTime()) / 1000;
-    if (diff < 60) return '방금 전';
-    if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
-    return `${date.getMonth() + 1}월 ${date.getDate()}일`;
+    if (diff < 60) return t('community.time.justNow');
+    if (diff < 3600) return t('community.time.minutesAgo', { count: Math.floor(diff / 60) });
+    if (diff < 86400) return t('community.time.hoursAgo', { count: Math.floor(diff / 3600) });
+    return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
   };
 
   const handleSubmitTalk = async (e) => {
     e.preventDefault();
     if (!user) {
-      alert("토론 제안을 위해 로그인이 필요합니다.");
+      alert(t('community.alerts.talkLogin'));
       handleGoogleLogin();
       return;
     }
@@ -1261,9 +1284,9 @@ const Community = ({ onSelectUser }) => {
       });
       setNewTalkTitle('');
       setShowTalkModal(false);
-      alert("새로운 토론 주제가 제안되었습니다! 마을 사람들의 참여를 기다려보세요.");
+      alert(t('community.alerts.talkProposed'));
     } catch (e) {
-      alert("토론 제안 중 오류가 발생했습니다.");
+      alert(t('community.alerts.talkError'));
     } finally {
       setIsSubmittingTalk(false);
     }
@@ -1296,13 +1319,13 @@ const Community = ({ onSelectUser }) => {
         <div className="mb-6 flex items-center justify-between bg-white/80 backdrop-blur-md rounded-2xl p-3 border border-black/5 shadow-sm">
           <div className="flex items-center gap-2 text-[#00843D] font-black text-lg tracking-tight cursor-pointer">
              <div className="w-8 h-8 rounded-full bg-[#00843D] text-[#FFCD00] flex items-center justify-center shadow font-bold">🌱</div>
-             <span>새마을 마을회관</span>
+             <span>{t('community.header')}</span>
           </div>
           <div className="hidden md:flex items-center bg-[#e4e6eb] px-3.5 py-1.5 rounded-full gap-2 w-72">
              <Search size={15} className="text-[#65676b]" />
              <input 
                type="text" 
-               placeholder="SDGs 및 글로벌 이슈 검색" 
+               placeholder={t('community.searchPlaceholder')} 
                value={searchQuery}
                onChange={(e) => {
                  setSearchQuery(e.target.value);
@@ -1322,11 +1345,11 @@ const Community = ({ onSelectUser }) => {
           <aside className="flex flex-col gap-5">
             <nav className="grid grid-cols-5 lg:flex lg:flex-col py-2 lg:py-0 gap-1.5 sticky top-24 z-10 bg-[#f0f2f5] lg:bg-transparent">
               {[
-                { id: 'feed', label: '홈', icon: '🏠' },
-                { id: 'board', label: '프로젝트 게시판', icon: '📋' },
-                { id: 'travel', label: '새마을 여행지', icon: '🗺️' },
-                { id: 'talk', label: '협동 토론방', icon: '💬' },
-                { id: 'mypage', label: '나의 활동', icon: '👤' }
+                { id: 'feed', label: t('community.tabs.feed'), icon: '🏠' },
+                { id: 'board', label: t('community.tabs.board'), icon: '📋' },
+                { id: 'travel', label: t('community.tabs.travel'), icon: '🗺️' },
+                { id: 'talk', label: t('community.tabs.talk'), icon: '💬' },
+                { id: 'mypage', label: t('community.tabs.mypage'), icon: '👤' }
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -1351,7 +1374,7 @@ const Community = ({ onSelectUser }) => {
               >
                 <div className="flex items-center gap-2">
                   <span>📋</span>
-                  <span>새마을 주민 명부</span>
+                  <span>{t('community.residentRegistry')}</span>
                 </div>
                 <ArrowRight size={12} />
               </button>
@@ -1361,7 +1384,7 @@ const Community = ({ onSelectUser }) => {
               >
                 <div className="flex items-center gap-2">
                   <span>🏪</span>
-                  <span>새마을 구판장</span>
+                  <span>{t('community.gupanjang')}</span>
                 </div>
                 <ArrowRight size={12} />
               </button>
@@ -1379,16 +1402,16 @@ const Community = ({ onSelectUser }) => {
                 {feedFilter && (
                   <div className="bg-white border border-[#00843d]/10 rounded-2xl p-4 flex items-center justify-between shadow-sm animate-fadeIn">
                     <div className="flex items-center gap-2 text-sm font-bold text-[#1c1e21]">
-                      <span className="text-[#00843D]">🔍 SDG 필터 적용중:</span>
+                      <span className="text-[#00843D]">{t('community.sdgFilter')}</span>
                       <span className="bg-[#00843d]/10 text-[#00843D] px-3 py-1 rounded-full text-xs font-black">
-                        {feedFilter} {sdgGoals.find(g => `SDG ${g.num}` === feedFilter)?.nameKo}
+                        {feedFilter} {(() => { const g = sdgGoals.find(g => `SDG ${g.num}` === feedFilter); return g ? sdgName(g) : ''; })()}
                       </span>
                     </div>
                     <button 
                       onClick={() => setFeedFilter(null)} 
                       className="text-xs font-black text-slate-400 hover:text-red-500 border border-slate-200 hover:border-red-200 rounded-lg px-2.5 py-1 transition-colors"
                     >
-                      필터 해제 ✖
+                      {t('community.clearFilter')}
                     </button>
                   </div>
                 )}
@@ -1396,9 +1419,9 @@ const Community = ({ onSelectUser }) => {
                 {/* TOP Attendance Card with Admin Options */}
                 <div className="bg-white border border-[#00843d]/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.05)] p-5 flex flex-col gap-4">
                   <h3 className="font-bold text-[15px] text-[#00843D] flex items-center justify-between pb-2 border-b border-[#00843d]/5">
-                    <span className="flex items-center gap-2">📝 오늘의 마을 출석부</span>
+                    <span className="flex items-center gap-2">{t('community.attendance.title')}</span>
                     {isAdmin && (
-                      <span className="text-[10px] bg-red-50 text-red-600 px-2 py-0.5 rounded-full font-black border border-red-100">관리자 모드</span>
+                      <span className="text-[10px] bg-red-50 text-red-600 px-2 py-0.5 rounded-full font-black border border-red-100">{t('community.attendance.adminMode')}</span>
                     )}
                   </h3>
 
@@ -1409,7 +1432,7 @@ const Community = ({ onSelectUser }) => {
                       : 'bg-[#f8f9fa] text-[#65676b] border border-[#e4e6eb]'
                   }`}>
                     <CheckCircle2 size={16} className={hasCheckedIn ? 'text-[#00843D]' : 'text-slate-300'} />
-                    {hasCheckedIn ? '오늘 출석 완료! 오늘도 활기찬 마을 생활 하세요 🌱' : (user ? '오늘 출석이 자동으로 기록됩니다.' : '로그인하면 자동으로 출석이 기록됩니다.')}
+                    {hasCheckedIn ? t('community.attendance.done') : (user ? t('community.attendance.autoRecord') : t('community.attendance.loginRecord'))}
                   </div>
 
                   {/* 관리자 전용: 주민 출석 대리 추가 폼 */}
@@ -1417,11 +1440,11 @@ const Community = ({ onSelectUser }) => {
                     <form onSubmit={handleAdminAddAttendance} className="bg-red-50/50 border border-red-100 rounded-xl p-3 flex items-center gap-2">
                       <div className="flex items-center gap-1 text-red-700 shrink-0">
                          <UserPlus size={14} />
-                         <span className="text-[11px] font-black">대리추가:</span>
+                         <span className="text-[11px] font-black">{t('community.attendance.proxyAdd')}</span>
                       </div>
                       <input 
                         type="text"
-                        placeholder="이름 입력 (예: 홍길동)"
+                        placeholder={t('community.attendance.namePlaceholder')}
                         value={adminManualName}
                         onChange={(e) => setAdminManualName(e.target.value)}
                         className="flex-1 border border-red-200 bg-white rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-700 focus:outline-none focus:border-red-400"
@@ -1432,7 +1455,7 @@ const Community = ({ onSelectUser }) => {
                         className="bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white rounded-lg px-3 py-1.5 text-[10px] font-black flex items-center gap-1 transition-all shadow-sm"
                       >
                         {isAdminAdding ? <Loader2 size={10} className="animate-spin" /> : <PlusCircle size={10} />}
-                        등록
+                        {t('community.attendance.add')}
                       </button>
                     </form>
                   )}
@@ -1447,7 +1470,7 @@ const Community = ({ onSelectUser }) => {
                           />
                           <div className="flex-1 min-w-0 flex items-center justify-between pr-1">
                              <span className="font-bold text-[#1c1e21] truncate flex items-center gap-1">
-                                {att.displayName}님이 출석했습니다.
+                                {t('community.attendance.checkedIn', { name: nameLabel(att.displayName) })}
                                 {att.addedByAdmin && <span className="text-[8px] text-red-500 font-black border border-red-200 bg-white rounded px-1">Admin</span>}
                              </span>
                              <span className="text-[10px] font-bold text-[#65676b] whitespace-nowrap">{formatTime(att.timestamp)}</span>
@@ -1456,7 +1479,7 @@ const Community = ({ onSelectUser }) => {
                             <button 
                               onClick={() => handleDeleteAttendance(att.id)} 
                               className="text-slate-300 hover:text-red-500 p-1 rounded-full transition-colors ml-1"
-                              title="출석 기록 삭제"
+                              title={t('community.attendance.deleteTitle')}
                             >
                               <Trash2 size={13} />
                             </button>
@@ -1465,7 +1488,7 @@ const Community = ({ onSelectUser }) => {
                       ))
                     ) : (
                       <div className="flex items-center gap-2.5 bg-[#f8f9fa] rounded-lg p-3 text-center">
-                        <span className="text-[12px] font-bold text-[#65676b] w-full">오늘 출석한 주민이 없습니다.</span>
+                        <span className="text-[12px] font-bold text-[#65676b] w-full">{t('community.attendance.none')}</span>
                       </div>
                     )}
                   </div>
@@ -1485,14 +1508,14 @@ const Community = ({ onSelectUser }) => {
                         </div>
                         <div className="flex-1">
                           <p className="text-[13px] font-bold text-[#65676b] group-hover:text-[#1c1e21] transition-colors">
-                            오늘의 글로벌 이슈나 사업 현황을 공유해 주세요.
+                            {t('community.write.sharePrompt')}
                           </p>
                           <p className="text-[11px] text-[#00843D] font-bold mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                            🔒 Google 로그인 후 글쓰기 가능 — 클릭하여 로그인
+                            {t('community.write.loginToWrite')}
                           </p>
                         </div>
                         <span className="text-[11px] font-black text-white bg-[#00843D] px-3 py-1.5 rounded-full shadow-sm shrink-0 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
-                          로그인
+                          {t('community.write.login')}
                         </span>
                       </div>
                     </div>
@@ -1504,7 +1527,7 @@ const Community = ({ onSelectUser }) => {
                           onClick={() => setIsWriting(true)}
                           className="flex-1 bg-[#f0f2f5] hover:bg-[#e4e6eb] rounded-full px-5 text-left text-[13.5px] text-[#65676b] font-bold transition-colors h-10 border border-black/5 shadow-inner"
                         >
-                          오늘의 글로벌 이슈나 사업 현황을 공유해 주세요.
+                          {t('community.write.sharePrompt')}
                         </button>
                       ) : (
                         <form onSubmit={handleSubmitPost} className="flex-1 flex flex-col gap-3 animate-fadeIn">
@@ -1512,12 +1535,12 @@ const Community = ({ onSelectUser }) => {
                             autoFocus
                             value={postText}
                             onChange={(e) => setPostText(e.target.value)}
-                            placeholder="지금 일어나는 마을의 혁신적인 변화나 SDGs 소식을 적어주세요..."
+                            placeholder={t('community.write.placeholder')}
                             className="w-full bg-[#f0f2f5] border border-[#e4e6eb] focus:border-[#00843D] outline-none rounded-xl p-4 text-[13.5px] font-bold resize-none h-28 transition-all text-[#1c1e21]"
                           />
                           {isCompressing && (
                             <div className="flex items-center justify-center py-3 bg-[#f8f9fa] border border-[#e4e6eb] rounded-xl text-[#00843D] gap-2 font-extrabold text-[11px] animate-pulse">
-                              <Loader2 className="animate-spin" size={14} /><span>사진 압축 중...</span>
+                              <Loader2 className="animate-spin" size={14} /><span>{t('community.write.compressing')}</span>
                             </div>
                           )}
                           {attachedImage && !isCompressing && (
@@ -1529,25 +1552,25 @@ const Community = ({ onSelectUser }) => {
                           <div className="flex flex-wrap items-center justify-between gap-3 bg-[#f8f9fa] p-2.5 rounded-xl border border-[#e4e6eb]">
                             <div className="flex flex-wrap items-center gap-2">
                               <input type="file" accept="image/*" ref={fileInputRef} className="hidden" onChange={handleImageSelection} />
-                              <button type="button" onClick={() => fileInputRef.current?.click()} title="사진 첨부" className="bg-white border border-[#e4e6eb] rounded-lg p-2 text-[#65676b] hover:text-[#00843D] hover:border-[#00843D]/30 transition-all shadow-sm"><Camera size={15} /></button>
+                              <button type="button" onClick={() => fileInputRef.current?.click()} title={t('community.write.attachPhoto')} className="bg-white border border-[#e4e6eb] rounded-lg p-2 text-[#65676b] hover:text-[#00843D] hover:border-[#00843D]/30 transition-all shadow-sm"><Camera size={15} /></button>
                               <select
                                 value={selectedCategory}
                                 onChange={(e) => setSelectedCategory(e.target.value)}
                                 className="bg-white border border-[#e4e6eb] text-[11px] font-black rounded-lg py-1.5 px-2 outline-none text-[#65676b] cursor-pointer h-[33px] max-w-[120px]"
                               >
-                                <option value="일반">일반</option>
+                                <option value="일반">{t('community.category.general')}</option>
                                 {sdgGoals.map(g => (
-                                  <option key={g.num} value={`SDG ${g.num}`}>{`SDG ${g.num} (${g.nameKo})`}</option>
+                                  <option key={g.num} value={`SDG ${g.num}`}>{`SDG ${g.num} (${sdgName(g)})`}</option>
                                 ))}
-                                <option value="관광">관광</option>
+                                <option value="관광">{t('community.category.tourism')}</option>
                               </select>
                               <div className="flex items-center bg-white border border-[#e4e6eb] rounded-lg px-2 text-[#65676b] h-[33px]">
-                                <MapPin size={12} /><input type="text" value={locationInput} onChange={(e) => setLocationInput(e.target.value)} placeholder="위치" className="outline-none border-none text-[10px] font-bold w-16 pl-1 bg-transparent" />
+                                <MapPin size={12} /><input type="text" value={locationInput} onChange={(e) => setLocationInput(e.target.value)} placeholder={t('community.write.location')} className="outline-none border-none text-[10px] font-bold w-16 pl-1 bg-transparent" />
                               </div>
                             </div>
                             <div className="flex items-center gap-2 ml-auto">
-                              <button type="button" disabled={isSubmittingPost} onClick={() => { setIsWriting(false); setPostText(''); setAttachedImage(null); }} className="text-[#65676b] hover:text-[#1c1e21] disabled:opacity-50 font-extrabold text-[11px] px-3 py-1.5">취소</button>
-                              <button type="submit" disabled={!postText.trim() || isCompressing || isSubmittingPost} className="bg-[#00843D] disabled:bg-[#e4e6eb] disabled:text-[#65676b] text-white text-[11px] font-black px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 transition-all h-[31px]">{isSubmittingPost ? <><Loader2 size={10} className="animate-spin" />발행 중...</> : <><Send size={10} />발행하기</>}</button>
+                              <button type="button" disabled={isSubmittingPost} onClick={() => { setIsWriting(false); setPostText(''); setAttachedImage(null); }} className="text-[#65676b] hover:text-[#1c1e21] disabled:opacity-50 font-extrabold text-[11px] px-3 py-1.5">{t('community.write.cancel')}</button>
+                              <button type="submit" disabled={!postText.trim() || isCompressing || isSubmittingPost} className="bg-[#00843D] disabled:bg-[#e4e6eb] disabled:text-[#65676b] text-white text-[11px] font-black px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 transition-all h-[31px]">{isSubmittingPost ? <><Loader2 size={10} className="animate-spin" />{t('community.write.publishing')}</> : <><Send size={10} />{t('community.write.publish')}</>}</button>
                             </div>
                           </div>
                         </form>
@@ -1561,8 +1584,8 @@ const Community = ({ onSelectUser }) => {
                   {displayedPosts.length === 0 && (
                     <div className="py-16 bg-white border border-dashed border-[#e4e6eb] rounded-2xl text-center flex flex-col items-center gap-2">
                       <span className="text-3xl">🌱</span>
-                      <p className="font-black text-[#1c1e21] text-sm">아직 게시글이 없습니다</p>
-                      <p className="text-[12px] text-[#65676b] font-bold">첫 번째 마을 소식을 남겨보세요.</p>
+                      <p className="font-black text-[#1c1e21] text-sm">{t('community.emptyPosts')}</p>
+                      <p className="text-[12px] text-[#65676b] font-bold">{t('community.emptyPostsSub')}</p>
                     </div>
                   )}
                   {displayedPosts.map((post) => {
@@ -1584,23 +1607,23 @@ const Community = ({ onSelectUser }) => {
                               }
                             }}
                           >
-                            {getAvatarMarkup(post.displayName, post.photoURL)}
+                            {getAvatarMarkup(post.displayName, post.photoURL, t)}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
                                 <h4 className="font-bold text-[13.5px] text-[#1c1e21] leading-tight flex items-center gap-1 truncate">
-                                  {post.displayName}
-                                  {post.email === ADMIN_EMAIL && <span className="text-[8px] bg-red-50 text-red-600 px-1 rounded border border-red-100 font-black">관리자</span>}
+                                  {nameLabel(post.displayName)}
+                                  {post.email === ADMIN_EMAIL && <span className="text-[8px] bg-red-50 text-red-600 px-1 rounded border border-red-100 font-black">{t('community.admin')}</span>}
                                 </h4>
                               </div>
                               <div className="text-[11px] text-[#65676b] font-bold mt-0.5 flex items-center gap-1.5 truncate">
-                                <span>{formatTime(post.timestamp)}</span><span>·</span><span>{post.location || '공동체 지구'}</span>{post.category && post.category !== '일반' && (<><span>·</span><span className="text-[#00843D]">{post.category}</span></>)}
+                                <span>{formatTime(post.timestamp)}</span><span>·</span><span>{post.location === '새마을 스마트빌리지' ? t('community.smartVillage') : (post.location || t('community.defaultLocation'))}</span>{post.category && post.category !== '일반' && (<><span>·</span><span className="text-[#00843D]">{categoryLabel(post.category)}</span></>)}
                               </div>
                             </div>
                           </div>
                           {canDelete && (
                             <div className="flex items-center gap-0.5 shrink-0">
-                              <button onClick={() => handleStartEditPost(post)} title="게시물 수정" className="text-[#65676b]/50 hover:text-[#00843D] hover:bg-emerald-50 rounded-full p-1.5 transition-colors"><Pencil size={14} /></button>
-                              <button onClick={() => handleDeletePost(post.id)} title="게시물 삭제" className="text-[#65676b]/50 hover:text-red-500 hover:bg-red-50 rounded-full p-1.5 transition-colors"><Trash2 size={14} /></button>
+                              <button onClick={() => handleStartEditPost(post)} title={t('community.editPost')} className="text-[#65676b]/50 hover:text-[#00843D] hover:bg-emerald-50 rounded-full p-1.5 transition-colors"><Pencil size={14} /></button>
+                              <button onClick={() => handleDeletePost(post.id)} title={t('community.deletePost')} className="text-[#65676b]/50 hover:text-red-500 hover:bg-red-50 rounded-full p-1.5 transition-colors"><Trash2 size={14} /></button>
                             </div>
                           )}
                         </div>
@@ -1613,12 +1636,12 @@ const Community = ({ onSelectUser }) => {
                                 autoFocus
                                 value={editText}
                                 onChange={(e) => setEditText(e.target.value)}
-                                placeholder="게시물 내용을 수정해 주세요..."
+                                placeholder={t('community.editPlaceholder')}
                                 className="w-full bg-[#f0f2f5] border border-[#e4e6eb] focus:border-[#00843D] outline-none rounded-xl p-3 text-[13.5px] font-bold resize-none h-28 transition-all text-[#1c1e21]"
                               />
                               <div className="flex items-center justify-end gap-2">
-                                <button type="button" disabled={isSavingEdit} onClick={handleCancelEditPost} className="text-[#65676b] hover:text-[#1c1e21] disabled:opacity-50 font-extrabold text-[11px] px-3 py-1.5">취소</button>
-                                <button type="button" disabled={!editText.trim() || isSavingEdit} onClick={() => handleSaveEditPost(post.id)} className="bg-[#00843D] disabled:bg-[#e4e6eb] disabled:text-[#65676b] text-white text-[11px] font-black px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 transition-all h-[31px]">{isSavingEdit ? <><Loader2 size={10} className="animate-spin" />저장 중...</> : '수정 저장'}</button>
+                                <button type="button" disabled={isSavingEdit} onClick={handleCancelEditPost} className="text-[#65676b] hover:text-[#1c1e21] disabled:opacity-50 font-extrabold text-[11px] px-3 py-1.5">{t('community.write.cancel')}</button>
+                                <button type="button" disabled={!editText.trim() || isSavingEdit} onClick={() => handleSaveEditPost(post.id)} className="bg-[#00843D] disabled:bg-[#e4e6eb] disabled:text-[#65676b] text-white text-[11px] font-black px-4 py-1.5 rounded-lg shadow-sm flex items-center gap-1 active:scale-95 transition-all h-[31px]">{isSavingEdit ? <><Loader2 size={10} className="animate-spin" />{t('community.saving')}</> : t('community.saveEdit')}</button>
                               </div>
                             </div>
                           ) : post.content}
@@ -1628,7 +1651,7 @@ const Community = ({ onSelectUser }) => {
                             <div className="mt-3 p-3.5 bg-emerald-50/40 border-l-4 border-[#00843D] rounded-r-xl text-[12.5px] font-semibold text-slate-800 shadow-sm border border-black/5 animate-fadeIn">
                                <div className="text-[10px] text-[#00843D] font-black tracking-tight mb-1.5 flex items-center gap-1">
                                   <Sparkles size={11} className="animate-pulse" />
-                                  AI 스마트 번역 결과:
+                                  {t('community.aiTranslation')}
                                </div>
                                <div className="whitespace-pre-wrap leading-relaxed">{translatedTexts[post.id]}</div>
                             </div>
@@ -1654,7 +1677,7 @@ const Community = ({ onSelectUser }) => {
                               <MessageCircle size={14} className={expandedComments[post.id] ? "fill-[#00843D]/10" : ""} />
                               <span>{commentsMap[post.id]?.length || 0}</span>
                             </button>
-                            <button onClick={() => handleShare(post.id)} className="flex items-center gap-1 min-h-[44px] min-w-[44px] justify-center px-2 -my-2 hover:text-[#00843D] transition-colors"><Share2 size={13} /><span className="text-[11px]">{copiedId === post.id ? '복사됨!' : '공유'}</span></button>
+                            <button onClick={() => handleShare(post.id)} className="flex items-center gap-1 min-h-[44px] min-w-[44px] justify-center px-2 -my-2 hover:text-[#00843D] transition-colors"><Share2 size={13} /><span className="text-[11px]">{copiedId === post.id ? t('community.copied') : t('community.share')}</span></button>
                           </div>
 
                           {/* 🔥 SMART TRANSLATION UI (Bottom Right Alignment) */}
@@ -1667,7 +1690,7 @@ const Community = ({ onSelectUser }) => {
                                className="bg-transparent border-none outline-none text-[11px] font-extrabold text-[#65676b] cursor-pointer max-w-[110px] min-h-[44px] text-ellipsis overflow-hidden focus:text-[#00843D]"
                              >
                                {SUPPORTED_LANGUAGES.map((l) => (
-                                 <option key={l.code} value={l.code}>{l.name}</option>
+                                 <option key={l.code} value={l.code}>{t(`community.lang.${l.code}`)}</option>
                                ))}
                              </select>
 
@@ -1678,10 +1701,10 @@ const Community = ({ onSelectUser }) => {
                              >
                                {isCurrentlyTranslating ? (
                                   <>
-                                    <Loader2 size={10} className="animate-spin" /> 번역중..
+                                    <Loader2 size={10} className="animate-spin" /> {t('community.translating')}
                                   </>
                                ) : (
-                                  <>번역하기</>
+                                  <>{t('community.translate')}</>
                                )}
                              </button>
                           </div>
@@ -1720,7 +1743,7 @@ const Community = ({ onSelectUser }) => {
                                               }
                                             }}
                                           >
-                                            {comment.displayName}
+                                            {nameLabel(comment.displayName)}
                                           </span>
                                           <span className="text-[9px] font-bold text-[#65676b]">{formatTime(comment.timestamp)}</span>
                                         </div>
@@ -1739,7 +1762,7 @@ const Community = ({ onSelectUser }) => {
                                   </div>
                                 ))}
                                 {(!commentsMap[post.id] || commentsMap[post.id].length === 0) && (
-                                  <p className="text-center py-4 text-[11.5px] font-bold text-[#65676b]">첫 번째 댓글을 남겨보세요!</p>
+                                  <p className="text-center py-4 text-[11.5px] font-bold text-[#65676b]">{t('community.comments.first')}</p>
                                 )}
                               </div>
 
@@ -1752,7 +1775,7 @@ const Community = ({ onSelectUser }) => {
                                       type="text"
                                       value={commentTexts[post.id] || ''}
                                       onChange={(e) => setCommentTexts(prev => ({ ...prev, [post.id]: e.target.value }))}
-                                      placeholder="댓글을 입력하세요..."
+                                      placeholder={t('community.comments.placeholder')}
                                       className="w-full bg-white border border-[#e4e6eb] focus:border-[#00843D] outline-none rounded-full px-4 py-1.5 text-[12px] font-bold pr-10 transition-all"
                                     />
                                     <button 
@@ -1766,7 +1789,7 @@ const Community = ({ onSelectUser }) => {
                                 </form>
                               ) : (
                                 <div className="text-center py-2 bg-white border border-dashed border-[#e4e6eb] rounded-xl">
-                                  <button onClick={handleGoogleLogin} className="text-[11px] font-black text-[#00843D] hover:underline">로그인하고 댓글을 남겨보세요!</button>
+                                  <button onClick={handleGoogleLogin} className="text-[11px] font-black text-[#00843D] hover:underline">{t('community.comments.loginPrompt')}</button>
                                 </div>
                               )}
                             </div>
@@ -1783,14 +1806,14 @@ const Community = ({ onSelectUser }) => {
             {activeTab === 'mypage' && (
               <div className="flex flex-col gap-5 animate-fadeIn">
                 <div className="flex flex-col gap-1 pb-1 border-b border-[#e4e6eb]">
-                  <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">👤 나의 활동 기록 (My Page)</h2>
-                  <p className="text-[#65676b] text-[12px] font-bold">내가 마을 공동체에서 쌓아온 출석 현황과 발행한 글 목록을 모아봅니다.</p>
+                  <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">{t('community.mypage.title')}</h2>
+                  <p className="text-[#65676b] text-[12px] font-bold">{t('community.mypage.sub')}</p>
                 </div>
                 {!user ? (
                   <div className="bg-white border border-black/5 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.05)] p-10 text-center flex flex-col items-center justify-center gap-4">
                      <div className="w-14 h-14 rounded-full bg-slate-50 border border-dashed flex items-center justify-center text-slate-400 shadow-inner"><Lock size={24} /></div>
-                     <h3 className="font-bold text-slate-800 text-base">로그인이 필요합니다.</h3>
-                     <button onClick={handleGoogleLogin} className="bg-[#00843D] text-white font-black text-xs py-2.5 px-6 rounded-full hover:bg-[#006b31] transition-all">로그인 / 회원가입</button>
+                     <h3 className="font-bold text-slate-800 text-base">{t('community.mypage.loginRequired')}</h3>
+                     <button onClick={handleGoogleLogin} className="bg-[#00843D] text-white font-black text-xs py-2.5 px-6 rounded-full hover:bg-[#006b31] transition-all">{t('community.mypage.loginSignup')}</button>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-6">
@@ -1799,48 +1822,48 @@ const Community = ({ onSelectUser }) => {
                        <img src={user.photoURL || 'https://ui-avatars.com/api/?name=User'} alt="Avatar" className="w-20 h-20 rounded-full border-4 border-white/10 object-cover shrink-0 z-10 shadow-md" />
                        <div className="flex-1 text-center md:text-left z-10">
                           <div className="flex flex-col md:flex-row items-center gap-2">
-                             <h3 className="text-xl font-black tracking-tight">{user.displayName}님</h3>
-                             {isAdmin && <span className="text-[9px] font-black uppercase bg-red-500 px-2 py-0.5 rounded border border-red-400">총관리자</span>}
+                             <h3 className="text-xl font-black tracking-tight">{t('community.mypage.honorific', { name: user.displayName })}</h3>
+                             {isAdmin && <span className="text-[9px] font-black uppercase bg-red-500 px-2 py-0.5 rounded border border-red-400">{t('community.adminChief')}</span>}
                           </div>
                           <p className="text-[12px] text-slate-400 font-bold mt-1 truncate">{user.email}</p>
                            <button 
                              onClick={() => setIsGupanjangOpen(true)} 
                              className="mt-3 px-4 py-2 bg-emerald-650 hover:bg-emerald-700 text-white rounded-xl text-xs font-black transition-all flex items-center gap-1 cursor-pointer shadow-md inline-flex border border-emerald-500/20"
                            >
-                             🏪 새마을 구판장 가기
+                             {t('community.gupanjangGo')}
                            </button>
                        </div>
                        <div className="flex items-center gap-4 z-10 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-6 shrink-0">
-                          <div className="text-center"><div className="text-2xl font-black text-[#FFCD00]">{myAttendances.length}회</div><div className="text-[10px] font-black text-slate-400 uppercase">총 출석</div></div>
+                          <div className="text-center"><div className="text-2xl font-black text-[#FFCD00]">{t('community.mypage.attendanceUnit', { count: myAttendances.length })}</div><div className="text-[10px] font-black text-slate-400 uppercase">{t('community.mypage.totalAttendance')}</div></div>
                           <div className="w-px h-8 bg-white/10 mx-2" />
-                          <div className="text-center"><div className="text-2xl font-black text-[#FFCD00]">{myPosts.length}건</div><div className="text-[10px] font-black text-slate-400 uppercase">작성 글</div></div>
+                          <div className="text-center"><div className="text-2xl font-black text-[#FFCD00]">{t('community.mypage.postUnit', { count: myPosts.length })}</div><div className="text-[10px] font-black text-slate-400 uppercase">{t('community.mypage.postsWritten')}</div></div>
                        </div>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                        <div className="bg-white rounded-2xl border border-black/5 shadow-md p-5 flex flex-col gap-4">
-                          <h4 className="font-bold text-[14px] text-[#1c1e21] pb-2 border-b border-[#f0f2f5] flex items-center gap-2"><Calendar size={16} className="text-[#00843D]" />나의 출석 타임라인</h4>
+                          <h4 className="font-bold text-[14px] text-[#1c1e21] pb-2 border-b border-[#f0f2f5] flex items-center gap-2"><Calendar size={16} className="text-[#00843D]" />{t('community.mypage.attendanceTimeline')}</h4>
                           <div className="flex flex-col gap-2 overflow-y-auto max-h-[360px] pr-1">
                              {myAttendances.length > 0 ? (myAttendances.map((att) => (
                                    <div key={att.id} className="flex items-center justify-between bg-[#f8f9fa] border border-black/5 rounded-xl p-3.5 text-[12.5px] hover:bg-[#f0f2f5]/50 transition-colors">
                                       <div className="flex items-center gap-2.5">
                                          <div className="w-7 h-7 rounded-full bg-[#00843D]/10 flex items-center justify-center text-[#00843D] shadow-inner"><CheckCircle2 size={14} /></div>
-                                         <div><span className="font-bold text-[#1c1e21] block leading-none mb-1">마을 출석체크</span><span className="text-[10px] text-[#65676b] font-bold">{att.dateString}</span></div>
+                                         <div><span className="font-bold text-[#1c1e21] block leading-none mb-1">{t('community.mypage.checkin')}</span><span className="text-[10px] text-[#65676b] font-bold">{att.dateString}</span></div>
                                       </div>
                                       <span className="text-[11px] font-extrabold text-[#00843D] bg-[#00843D]/5 px-2 py-1 rounded-lg">{formatTime(att.timestamp)}</span>
                                    </div>
-                                ))) : (<div className="py-8 text-center text-slate-400 font-bold text-[12px] border border-dashed rounded-xl">기록 없음</div>)}
+                                ))) : (<div className="py-8 text-center text-slate-400 font-bold text-[12px] border border-dashed rounded-xl">{t('community.mypage.noRecords')}</div>)}
                           </div>
                        </div>
                        <div className="bg-white rounded-2xl border border-black/5 shadow-md p-5 flex flex-col gap-4">
-                          <h4 className="font-bold text-[14px] text-[#1c1e21] pb-2 border-b border-[#f0f2f5] flex items-center gap-2"><Briefcase size={16} className="text-[#00843D]" />내가 작성한 소식</h4>
+                          <h4 className="font-bold text-[14px] text-[#1c1e21] pb-2 border-b border-[#f0f2f5] flex items-center gap-2"><Briefcase size={16} className="text-[#00843D]" />{t('community.mypage.myPosts')}</h4>
                           <div className="flex flex-col gap-2.5 overflow-y-auto max-h-[360px] pr-1">
                              {myPosts.length > 0 ? (myPosts.map((post) => (
                                    <div key={post.id} className="bg-[#f8f9fa] border border-black/5 rounded-xl p-3.5 hover:bg-[#f0f2f5]/50 transition-all flex flex-col gap-2 relative group">
-                                      <div className="flex items-center justify-between"><span className="text-[10px] bg-[#00843D]/10 text-[#00843D] px-2 py-0.5 rounded-full font-extrabold">{post.category || '일반'}</span><span className="text-[10px] font-bold text-[#65676b]">{formatTime(post.timestamp)}</span></div>
+                                      <div className="flex items-center justify-between"><span className="text-[10px] bg-[#00843D]/10 text-[#00843D] px-2 py-0.5 rounded-full font-extrabold">{categoryLabel(post.category || '일반')}</span><span className="text-[10px] font-bold text-[#65676b]">{formatTime(post.timestamp)}</span></div>
                                       <p className="text-[12.5px] font-medium text-[#1c1e21] leading-relaxed line-clamp-2 whitespace-pre-wrap">{post.content}</p>
-                                      <div className="flex items-center justify-between border-t border-[#e4e6eb]/50 pt-2 mt-1"><span className="text-[10px] font-bold text-[#65676b] flex items-center gap-1"><Heart size={10} /> {post.likes || 0}개</span><span className="flex items-center gap-2"><button onClick={() => { setFeedFilter(null); setActiveTab('feed'); handleStartEditPost(post); }} title="게시물 수정" className="text-slate-400 hover:text-[#00843D] transition-colors"><Pencil size={12} /></button><button onClick={() => handleDeletePost(post.id)} title="게시물 삭제" className="text-slate-400 hover:text-red-500 transition-colors"><Trash2 size={12} /></button></span></div>
+                                      <div className="flex items-center justify-between border-t border-[#e4e6eb]/50 pt-2 mt-1"><span className="text-[10px] font-bold text-[#65676b] flex items-center gap-1"><Heart size={10} /> {t('community.mypage.likesUnit', { count: post.likes || 0 })}</span><span className="flex items-center gap-2"><button onClick={() => { setFeedFilter(null); setActiveTab('feed'); handleStartEditPost(post); }} title={t('community.editPost')} className="text-slate-400 hover:text-[#00843D] transition-colors"><Pencil size={12} /></button><button onClick={() => handleDeletePost(post.id)} title={t('community.deletePost')} className="text-slate-400 hover:text-red-500 transition-colors"><Trash2 size={12} /></button></span></div>
                                    </div>
-                                ))) : (<div className="py-8 text-center text-slate-400 font-bold text-[12px] border border-dashed rounded-xl">소식 없음</div>)}
+                                ))) : (<div className="py-8 text-center text-slate-400 font-bold text-[12px] border border-dashed rounded-xl">{t('community.mypage.noPosts')}</div>)}
                           </div>
                        </div>
                     </div>
@@ -1853,8 +1876,8 @@ const Community = ({ onSelectUser }) => {
             {activeTab === 'board' && (
               <div className="flex flex-col gap-5 animate-fadeIn">
                 <div className="flex flex-col gap-1 pb-1 border-b border-[#e4e6eb]">
-                  <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">📋 프로젝트 게시판</h2>
-                  <p className="text-[#65676b] text-[12px] font-bold">SDG 1~17 목표별 새마을 연계 프로젝트와 활동을 확인하세요.</p>
+                  <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">{t('community.board.title')}</h2>
+                  <p className="text-[#65676b] text-[12px] font-bold">{t('community.board.sub')}</p>
                 </div>
                 <div className="flex flex-col gap-2">
                   {sdgGoals.map((goal) => (
@@ -1871,16 +1894,16 @@ const Community = ({ onSelectUser }) => {
                         </span>
                         <span className="text-base">{goal.emoji}</span>
                         <div className="flex-1 min-w-0">
-                          <span className="font-black text-[14px] text-[#1c1e21] block leading-tight">{goal.nameKo}</span>
-                          <span className="text-[10px] text-[#65676b] font-bold truncate block">{goal.nameEn}</span>
+                          <span className="font-black text-[14px] text-[#1c1e21] block leading-tight">{sdgName(goal)}</span>
+                          <span className="text-[10px] text-[#65676b] font-bold truncate block">{isEn ? goal.nameKo : goal.nameEn}</span>
                         </div>
                         <span className={`text-[10px] font-black transition-transform duration-200 ${selectedSDGGoal?.num === goal.num ? 'rotate-90' : ''}`} style={{ color: goal.color }}>▶</span>
                       </button>
                       {selectedSDGGoal?.num === goal.num && (
                         <div className="px-5 pb-5 flex flex-col gap-3 border-t border-[#f0f2f5]" style={{ borderLeftColor: goal.color, borderLeftWidth: '4px' }}>
-                          <p className="text-[12.5px] text-[#65676b] font-semibold leading-relaxed pt-3">{goal.desc}</p>
+                          <p className="text-[12.5px] text-[#65676b] font-semibold leading-relaxed pt-3">{sdgDesc(goal)}</p>
                           <div className="flex flex-col gap-1.5">
-                            {goal.targets.map((target, ti) => (
+                            {sdgTargets(goal).map((target, ti) => (
                               <div key={ti} className="flex items-start gap-2 text-[12px] font-bold text-[#1c1e21]">
                                 <span className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-white text-[9px] font-black shrink-0" style={{ backgroundColor: goal.color }}>{ti + 1}</span>
                                 <span className="leading-snug">{target}</span>
@@ -1892,7 +1915,7 @@ const Community = ({ onSelectUser }) => {
                             className="mt-1 self-start flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-lg text-white transition-all hover:opacity-90"
                             style={{ backgroundColor: goal.color }}
                           >
-                            <MessageSquare size={11} /> 관련 게시물 보기
+                            <MessageSquare size={11} /> {t('community.board.relatedPosts')}
                           </button>
                         </div>
                       )}
@@ -1907,15 +1930,15 @@ const Community = ({ onSelectUser }) => {
               <div className="flex flex-col gap-5 animate-fadeIn">
                 <div className="flex flex-col gap-1 pb-1 border-b border-[#e4e6eb] relative">
                   <div>
-                    <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">🗺️ 새마을 여행지</h2>
-                    <p className="text-[#65676b] text-[12px] font-bold">역사적인 의미가 가득한 명소 및 레트로 성지 리스트.</p>
+                    <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">{t('community.travel.title')}</h2>
+                    <p className="text-[#65676b] text-[12px] font-bold">{t('community.travel.sub')}</p>
                   </div>
                   {searchQuery && (
                     <button 
                       onClick={() => setSearchQuery('')}
                       className="absolute right-0 bottom-1 text-xs font-black text-slate-400 hover:text-red-500 border border-slate-200 hover:border-red-200 rounded-lg px-2.5 py-1.5 transition-colors"
                     >
-                      검색 초기화 ✖
+                      {t('community.travel.resetSearch')}
                     </button>
                   )}
                 </div>
@@ -1926,19 +1949,19 @@ const Community = ({ onSelectUser }) => {
                       onClick={() => { if (showDestinationForm) resetDestinationForm(); else setShowDestinationForm(true); }}
                       className="self-start flex items-center gap-1.5 text-xs font-black px-3 py-2 rounded-lg bg-[#00843D] text-white hover:opacity-90 transition-opacity"
                     >
-                      <PlusCircle size={13} /> {showDestinationForm ? '등록 취소' : '여행지 등록'}
+                      <PlusCircle size={13} /> {showDestinationForm ? t('community.travel.addCancel') : t('community.travel.add')}
                     </button>
                     {showDestinationForm && (
                       <form onSubmit={handleSaveDestination} className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                        <input value={destinationForm.title} onChange={e => setDestinationForm({ ...destinationForm, title: e.target.value })} placeholder="여행지 이름 *" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
-                        <input value={destinationForm.region} onChange={e => setDestinationForm({ ...destinationForm, region: e.target.value })} placeholder="지역 (예: 경북 청도)" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
-                        <input value={destinationForm.tag} onChange={e => setDestinationForm({ ...destinationForm, tag: e.target.value })} placeholder="태그 (예: 발상지 기념관)" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
-                        <input value={destinationForm.image} onChange={e => setDestinationForm({ ...destinationForm, image: e.target.value })} placeholder="이미지 주소(URL)" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
-                        <input value={destinationForm.officialUrl} onChange={e => setDestinationForm({ ...destinationForm, officialUrl: e.target.value })} placeholder="공식 홈페이지 주소(URL)" className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D] md:col-span-2" />
-                        <textarea value={destinationForm.desc} onChange={e => setDestinationForm({ ...destinationForm, desc: e.target.value })} placeholder="설명" rows={3} className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D] md:col-span-2" />
+                        <input value={destinationForm.title} onChange={e => setDestinationForm({ ...destinationForm, title: e.target.value })} placeholder={t('community.travel.namePlaceholder')} className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
+                        <input value={destinationForm.region} onChange={e => setDestinationForm({ ...destinationForm, region: e.target.value })} placeholder={t('community.travel.regionPlaceholder')} className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
+                        <input value={destinationForm.tag} onChange={e => setDestinationForm({ ...destinationForm, tag: e.target.value })} placeholder={t('community.travel.tagPlaceholder')} className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
+                        <input value={destinationForm.image} onChange={e => setDestinationForm({ ...destinationForm, image: e.target.value })} placeholder={t('community.travel.imagePlaceholder')} className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D]" />
+                        <input value={destinationForm.officialUrl} onChange={e => setDestinationForm({ ...destinationForm, officialUrl: e.target.value })} placeholder={t('community.travel.sitePlaceholder')} className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D] md:col-span-2" />
+                        <textarea value={destinationForm.desc} onChange={e => setDestinationForm({ ...destinationForm, desc: e.target.value })} placeholder={t('community.travel.descPlaceholder')} rows={3} className="border border-[#e4e6eb] rounded-lg px-3 py-2 text-sm font-semibold outline-none focus:border-[#00843D] md:col-span-2" />
                         <button type="submit" disabled={isSavingDestination} className="md:col-span-2 flex items-center justify-center gap-1.5 text-xs font-black px-3 py-2.5 rounded-lg bg-[#00843D] text-white hover:opacity-90 transition-opacity disabled:opacity-50">
                           {isSavingDestination ? <Loader2 size={13} className="animate-spin" /> : null}
-                          {editingDestinationId ? '여행지 수정 저장' : '여행지 등록하기'}
+                          {editingDestinationId ? t('community.travel.saveEdit') : t('community.travel.submit')}
                         </button>
                       </form>
                     )}
@@ -1947,7 +1970,7 @@ const Community = ({ onSelectUser }) => {
 
                 {searchQuery && (
                   <div className="text-[12.5px] font-bold text-[#1c1e21] bg-white border border-[#e4e6eb] p-3 rounded-xl shadow-sm">
-                    🔍 &quot;<span className="text-[#00843D]">{searchQuery}</span>&quot; 검색 결과입니다. (총 {filteredDestinations.length}건)
+                    🔍 &quot;<span className="text-[#00843D]">{searchQuery}</span>&quot; {t('community.travel.searchResults', { count: filteredDestinations.length })}
                   </div>
                 )}
 
@@ -1958,37 +1981,37 @@ const Community = ({ onSelectUser }) => {
                       <div key={dest.id} className="bg-white rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.05)] border border-black/5 hover:translate-y-[-4px] transition-all flex flex-col group h-full">
                         <div className="h-44 overflow-hidden relative bg-[#eee] shrink-0">
                           <img src={dest.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[2s]" />
-                          <span className="absolute top-3 left-3 bg-black/70 text-white text-[10px] font-black px-3 py-1 rounded-full">{dest.region} · {dest.tag}</span>
+                          <span className="absolute top-3 left-3 bg-black/70 text-white text-[10px] font-black px-3 py-1 rounded-full">{destField(dest, 'region')} · {destField(dest, 'tag')}</span>
                           <button 
                             onClick={() => toggleBookmark(dest.id)}
                             className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm border border-black/5 p-2 rounded-full shadow hover:bg-white text-[#65676b] hover:text-[#00843D] transition-colors"
-                            title={isBookmarked ? "저장 취소" : "여행지 저장"}
+                            title={isBookmarked ? t('community.travel.unsave') : t('community.travel.save')}
                           >
                             <Bookmark size={14} className={isBookmarked ? "fill-[#00843D] text-[#00843D]" : ""} />
                           </button>
                         </div>
                         <div className="p-5 flex flex-col gap-2 flex-1 justify-between">
                           <div>
-                            <h3 className="text-base font-bold text-[#1c1e21] group-hover:text-[#00843D] transition-colors">{dest.title}</h3>
-                            <p className="text-[12px] text-[#65676b] leading-relaxed font-semibold mt-1 line-clamp-3">{dest.desc}</p>
+                            <h3 className="text-base font-bold text-[#1c1e21] group-hover:text-[#00843D] transition-colors">{destField(dest, 'title')}</h3>
+                            <p className="text-[12px] text-[#65676b] leading-relaxed font-semibold mt-1 line-clamp-3">{destField(dest, 'desc')}</p>
                           </div>
                           <div className="flex items-center justify-between pt-3 mt-4 border-t border-[#f0f2f5]">
                             <button
                               onClick={() => handleLikeDestination(dest)}
                               className="flex items-center gap-1 text-[11px] font-bold text-[#65676b] hover:text-red-500 transition-colors"
-                              title={userLikedDestinations.has(dest.id) ? '좋아요 취소' : '좋아요'}
+                              title={userLikedDestinations.has(dest.id) ? t('community.travel.unlike') : t('community.travel.like')}
                             >
                               <Heart size={12} className={userLikedDestinations.has(dest.id) ? 'text-red-500 fill-red-500' : 'text-red-400'} />
-                              <span>{dest.likes || 0}명</span>
+                              <span>{t('community.travel.likesUnit', { count: dest.likes || 0 })}</span>
                             </button>
                             <div className="flex items-center gap-2.5">
                               {isAdmin && !dest.isFallback && (
                                 <>
-                                  <button onClick={() => handleEditDestination(dest)} className="flex items-center gap-0.5 text-[11px] font-black text-slate-400 hover:text-[#00843D] transition-colors" title="여행지 수정">
-                                    <Pencil size={11} /> 수정
+                                  <button onClick={() => handleEditDestination(dest)} className="flex items-center gap-0.5 text-[11px] font-black text-slate-400 hover:text-[#00843D] transition-colors" title={t('community.travel.editTitle')}>
+                                    <Pencil size={11} /> {t('community.travel.edit')}
                                   </button>
-                                  <button onClick={() => handleDeleteDestination(dest)} className="flex items-center gap-0.5 text-[11px] font-black text-slate-400 hover:text-red-500 transition-colors" title="여행지 삭제">
-                                    <Trash2 size={11} /> 삭제
+                                  <button onClick={() => handleDeleteDestination(dest)} className="flex items-center gap-0.5 text-[11px] font-black text-slate-400 hover:text-red-500 transition-colors" title={t('community.travel.deleteTitle')}>
+                                    <Trash2 size={11} /> {t('community.travel.delete')}
                                   </button>
                                 </>
                               )}
@@ -1997,12 +2020,12 @@ const Community = ({ onSelectUser }) => {
                                   if (dest.officialUrl) {
                                     window.open(dest.officialUrl, '_blank');
                                   } else {
-                                    alert("공식 홈페이지가 제공되지 않는 명소입니다.");
+                                    alert(t('community.travel.noOfficialSite'));
                                   }
                                 }}
                                 className="flex items-center gap-1 text-xs font-black text-[#00843D] hover:underline"
                               >
-                                <span>공식 홈페이지</span> <ArrowRight size={13} />
+                                <span>{t('community.travel.officialSite')}</span> <ArrowRight size={13} />
                               </button>
                             </div>
                           </div>
@@ -2013,8 +2036,8 @@ const Community = ({ onSelectUser }) => {
                   {filteredDestinations.length === 0 && (
                     <div className="col-span-full py-16 bg-white border border-dashed rounded-2xl text-center flex flex-col items-center gap-2">
                       <span className="text-2xl">🔍</span>
-                      <p className="font-bold text-[#1c1e21] text-sm">&quot;{searchQuery}&quot;에 매칭되는 여행지가 없습니다.</p>
-                      <button onClick={() => setSearchQuery('')} className="text-xs font-black text-[#00843D] hover:underline mt-2">전체 명소 보기</button>
+                      <p className="font-bold text-[#1c1e21] text-sm">{t('community.travel.noResults', { query: searchQuery })}</p>
+                      <button onClick={() => setSearchQuery('')} className="text-xs font-black text-[#00843D] hover:underline mt-2">{t('community.travel.viewAll')}</button>
                     </div>
                   )}
                 </div>
@@ -2025,26 +2048,26 @@ const Community = ({ onSelectUser }) => {
             {activeTab === 'talk' && (
               <div className="flex flex-col gap-5 animate-fadeIn">
                 <div className="flex flex-col gap-1 pb-1 border-b border-[#e4e6eb]">
-                  <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">💬 협동 토론방</h2>
-                  <p className="text-[#65676b] text-[12px] font-bold">마을 주민들과 실시간으로 소통하며 공동체 문제를 함께 논의하세요.</p>
+                  <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">{t('community.talk.title')}</h2>
+                  <p className="text-[#65676b] text-[12px] font-bold">{t('community.talk.sub')}</p>
                 </div>
 
                 {/* ── 토론 주제 목록 (Firestore) ── */}
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-base font-black text-[#1c1e21]">🗳️ 토론 주제</h3>
+                    <h3 className="text-base font-black text-[#1c1e21]">{t('community.talk.topics')}</h3>
                     <button
                       onClick={() => user ? setShowTalkModal(true) : handleGoogleLogin()}
                       className="bg-[#00843D] hover:bg-[#006b31] text-white text-[12px] font-black px-4 py-2 rounded-xl transition-all active:scale-95 flex items-center gap-1.5"
                     >
-                      <PlusCircle size={14} /> 새 토론 제안
+                      <PlusCircle size={14} /> {t('community.talk.newTopic')}
                     </button>
                   </div>
                   {discussions.length === 0 && (
                     <div className="py-12 bg-white border border-dashed border-[#e4e6eb] rounded-2xl text-center flex flex-col items-center gap-2">
                       <span className="text-3xl">💬</span>
-                      <p className="font-black text-[#1c1e21] text-sm">아직 제안된 토론 주제가 없습니다</p>
-                      <p className="text-[12px] text-[#65676b] font-bold">마을 공동체 안건을 첫 번째로 제안해보세요.</p>
+                      <p className="font-black text-[#1c1e21] text-sm">{t('community.talk.empty')}</p>
+                      <p className="text-[12px] text-[#65676b] font-bold">{t('community.talk.emptySub')}</p>
                     </div>
                   )}
                   {discussions.map((talk) => {
@@ -2057,14 +2080,14 @@ const Community = ({ onSelectUser }) => {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-[10px] font-black bg-[#00843D]/10 text-[#00843D] px-2 py-0.5 rounded-full">{talk.category || '기타'}</span>
-                              <span className="text-[10px] font-black bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">{talk.status || '진행중'}</span>
+                              <span className="text-[10px] font-black bg-[#00843D]/10 text-[#00843D] px-2 py-0.5 rounded-full">{talkCategoryLabel(talk.category || '기타')}</span>
+                              <span className="text-[10px] font-black bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">{statusLabel(talk.status || '진행중')}</span>
                             </div>
                             <p className="font-black text-[14px] text-[#1c1e21] mt-1.5 leading-snug">{talk.title}</p>
-                            <p className="text-[11px] text-[#65676b] font-bold mt-1">{talk.author || '익명 주민'} · {talk.date || ''} · 참여 {talk.participants || 0}명</p>
+                            <p className="text-[11px] text-[#65676b] font-bold mt-1">{nameLabel(talk.author || '익명 주민')} · {talk.date || ''} · {t('community.talk.participants', { count: talk.participants || 0 })}</p>
                           </div>
                           {(isAdmin || (user && user.uid === talk.uid)) && (
-                            <button onClick={() => handleDeleteDiscussion(talk)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg shrink-0" title="토론 삭제">
+                            <button onClick={() => handleDeleteDiscussion(talk)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg shrink-0" title={t('community.talk.deleteTitle')}>
                               <Trash2 size={14} />
                             </button>
                           )}
@@ -2080,13 +2103,13 @@ const Community = ({ onSelectUser }) => {
                             onClick={() => handleDiscussionVote(talk, 'agree')}
                             className={`flex-1 py-2 rounded-xl text-[12px] font-black transition-all active:scale-95 ${myVote === 'agree' ? 'bg-[#00843D] text-white' : 'bg-[#00843D]/10 text-[#00843D] hover:bg-[#00843D]/20'}`}
                           >
-                            👍 찬성 {agree}
+                            {t('community.talk.agree', { count: agree })}
                           </button>
                           <button
                             onClick={() => handleDiscussionVote(talk, 'disagree')}
                             className={`flex-1 py-2 rounded-xl text-[12px] font-black transition-all active:scale-95 ${myVote === 'disagree' ? 'bg-red-500 text-white' : 'bg-red-50 text-red-500 hover:bg-red-100'}`}
                           >
-                            👎 반대 {disagree}
+                            {t('community.talk.disagree', { count: disagree })}
                           </button>
                         </div>
                       </div>
@@ -2098,13 +2121,13 @@ const Community = ({ onSelectUser }) => {
                 {isArchiving && (
                   <div className="flex items-center gap-2 text-[12px] font-bold text-[#65676b] bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
                     <Loader2 size={14} className="animate-spin text-amber-500" />
-                    어제 대화를 아카이브하고 AI 요약을 생성하는 중...
+                    {t('community.talk.archiving')}
                   </div>
                 )}
 
                 {chatArchives.length > 0 && (
                   <div className="flex flex-col gap-2">
-                    <div className="text-[11px] font-black text-[#65676b] uppercase tracking-wider px-1">📁 지난 토론 기록</div>
+                    <div className="text-[11px] font-black text-[#65676b] uppercase tracking-wider px-1">{t('community.talk.pastRecords')}</div>
                     {chatArchives.map((archive) => {
                       const isOpen = expandedArchives[archive.id];
                       return (
@@ -2116,8 +2139,8 @@ const Community = ({ onSelectUser }) => {
                             >
                               <span className="text-base">📅</span>
                               <span className="flex-1 min-w-0">
-                                <span className="font-black text-[13px] text-[#1c1e21]">{archive.label}</span>
-                                <span className="text-[10px] text-[#65676b] font-bold block">{archive.messageCount}개 메시지</span>
+                                <span className="font-black text-[13px] text-[#1c1e21]">{archive.date ? t('community.talk.archiveDate', { date: new Date(archive.date + 'T00:00:00').toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' }) }) : archive.label}</span>
+                                <span className="text-[10px] text-[#65676b] font-bold block">{t('community.talk.messagesUnit', { count: archive.messageCount })}</span>
                               </span>
                               <span className={`text-[10px] font-black text-[#00843D] transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}>▶</span>
                             </button>
@@ -2125,7 +2148,7 @@ const Community = ({ onSelectUser }) => {
                               <button
                                 onClick={() => handleDeleteArchive(archive.id)}
                                 className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors shrink-0 flex items-center justify-center"
-                                title="아카이브 삭제"
+                                title={t('community.talk.deleteArchive')}
                               >
                                 <Trash2 size={14} />
                               </button>
@@ -2137,7 +2160,7 @@ const Community = ({ onSelectUser }) => {
                               <div className="mx-4 mt-4 mb-3 bg-gradient-to-r from-[#00843D]/5 to-emerald-50 border border-[#00843D]/15 rounded-xl p-4">
                                 <div className="flex items-center gap-2 mb-2">
                                   <span className="text-sm">🤖</span>
-                                  <span className="text-[10px] font-black text-[#00843D] uppercase tracking-wider">AI 토론 요약</span>
+                                  <span className="text-[10px] font-black text-[#00843D] uppercase tracking-wider">{t('community.talk.aiSummary')}</span>
                                 </div>
                                 <p className="text-[12.5px] text-[#1c1e21] font-semibold leading-relaxed">{archive.summary}</p>
                               </div>
@@ -2150,7 +2173,7 @@ const Community = ({ onSelectUser }) => {
                                     </div>
                                     <div className="flex-1 min-w-0 pr-6">
                                       <div className="flex items-baseline gap-1.5">
-                                        <span className="text-[10px] font-black text-[#65676b]">{msg.displayName}</span>
+                                        <span className="text-[10px] font-black text-[#65676b]">{nameLabel(msg.displayName)}</span>
                                         <span className="text-[9px] text-[#bcc0c4]">{msg.time}</span>
                                       </div>
                                       <p className="text-[12px] font-medium text-[#1c1e21] break-words leading-snug">{msg.text}</p>
@@ -2159,7 +2182,7 @@ const Community = ({ onSelectUser }) => {
                                       <button
                                         onClick={() => handleDeleteArchivedMessage(archive.id, idx)}
                                         className="absolute right-1 top-1 hidden group-hover:flex w-4 h-4 bg-red-100 hover:bg-red-500 text-red-600 hover:text-white rounded-full items-center justify-center text-[8px] transition-colors shadow-sm"
-                                        title="메시지 삭제"
+                                        title={t('community.talk.deleteMessage')}
                                       >✕</button>
                                     )}
                                   </div>
@@ -2177,7 +2200,7 @@ const Community = ({ onSelectUser }) => {
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-2 pb-2 border-b border-[#e4e6eb]">
                     <span className="text-base">🟢</span>
-                    <h3 className="text-base font-black text-[#1c1e21]">오늘의 실시간 채팅</h3>
+                    <h3 className="text-base font-black text-[#1c1e21]">{t('community.talk.liveChat')}</h3>
                     <span className="text-[10px] bg-emerald-100 text-[#00843D] px-2 py-0.5 rounded-full font-black ml-auto">LIVE</span>
                   </div>
                   <div
@@ -2187,7 +2210,7 @@ const Community = ({ onSelectUser }) => {
                     {liveChatMessages.length === 0 && (
                       <div className="flex-1 flex flex-col items-center justify-center text-[#65676b] text-[12px] font-bold gap-2 py-10">
                         <span className="text-3xl">💬</span>
-                        <p>첫 번째 메시지를 남겨보세요!</p>
+                        <p>{t('community.talk.firstMessage')}</p>
                       </div>
                     )}
                     {liveChatMessages.map((msg) => {
@@ -2200,7 +2223,7 @@ const Community = ({ onSelectUser }) => {
                             </div>
                           )}
                           <div className={`flex flex-col gap-0.5 max-w-[70%] ${isMe ? 'items-end' : 'items-start'}`}>
-                            {!isMe && <span className="text-[10px] font-black text-[#65676b] px-1">{msg.displayName}</span>}
+                            {!isMe && <span className="text-[10px] font-black text-[#65676b] px-1">{nameLabel(msg.displayName)}</span>}
                             <div className={`relative group px-3 py-2 rounded-2xl text-[13px] font-medium leading-snug break-words shadow-sm ${
                               isMe ? 'bg-[#00843D] text-white rounded-tr-sm' : 'bg-white text-[#1c1e21] border border-[#e4e6eb] rounded-tl-sm'
                             }`}>
@@ -2209,12 +2232,12 @@ const Community = ({ onSelectUser }) => {
                                 <button
                                   onClick={() => handleDeleteLiveChat(msg.id)}
                                   className="absolute -top-1.5 -right-1.5 hidden group-hover:flex w-5 h-5 bg-red-500 text-white rounded-full items-center justify-center text-[9px] shadow"
-                                  title="삭제"
+                                  title={t('community.talk.delete')}
                                 >✕</button>
                               )}
                             </div>
                             <span className="text-[9px] text-[#bcc0c4] px-1">
-                              {msg.createdAt?.toDate ? msg.createdAt.toDate().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''}
+                              {msg.createdAt?.toDate ? msg.createdAt.toDate().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false }) : ''}
                             </span>
                           </div>
                         </div>
@@ -2229,7 +2252,7 @@ const Community = ({ onSelectUser }) => {
                         value={liveChatInput}
                         onChange={(e) => setLiveChatInput(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendLiveChat(); } }}
-                        placeholder="마을 주민들과 실시간으로 이야기하세요..."
+                        placeholder={t('community.talk.inputPlaceholder')}
                         maxLength={300}
                         className="flex-1 border border-[#e4e6eb] rounded-xl px-4 py-2.5 text-[13px] font-medium bg-white focus:outline-none focus:border-[#00843D] transition-colors"
                       />
@@ -2238,7 +2261,7 @@ const Community = ({ onSelectUser }) => {
                         disabled={!liveChatInput.trim() || isSendingChat}
                         className="bg-[#00843D] disabled:bg-slate-300 text-white px-4 py-2.5 rounded-xl font-black text-[12px] transition-all hover:bg-[#006b31] flex items-center gap-1.5 shrink-0"
                       >
-                        <Send size={14} /> 전송
+                        <Send size={14} /> {t('community.talk.send')}
                       </button>
                     </div>
                   ) : (
@@ -2246,7 +2269,7 @@ const Community = ({ onSelectUser }) => {
                       onClick={handleGoogleLogin}
                       className="w-full py-3 rounded-xl bg-[#00843D]/10 text-[#00843D] font-black text-[13px] hover:bg-[#00843D]/20 transition-colors border border-[#00843D]/20"
                     >
-                      🔒 로그인하고 채팅 참여하기
+                      {t('community.talk.loginJoin')}
                     </button>
                   )}
                 </div>
@@ -2260,12 +2283,12 @@ const Community = ({ onSelectUser }) => {
 
             <div className="bg-white rounded-2xl border border-black/5 p-5 shadow-[0_8px_32px_rgba(0,0,0,0.05)]">
               <div className="flex items-center gap-2 text-[#1c1e21] mb-3 pb-2 border-b border-[#f0f2f5]">
-                 <Sparkles size={14} className="text-[#00843D]" /><span className="text-[12px] font-extrabold tracking-tight">마을 수칙</span>
+                 <Sparkles size={14} className="text-[#00843D]" /><span className="text-[12px] font-extrabold tracking-tight">{t('community.rules.title')}</span>
               </div>
               <ul className="space-y-2 text-[11.5px] font-bold text-[#65676b] leading-relaxed">
-                <li className="flex gap-1.5"><span className="text-[#00843D]">•</span> 상호 비방과 혐오 표현 금지</li>
-                <li className="flex gap-1.5"><span className="text-[#00843D]">•</span> 거짓 정보 전파 방지 및 출처 표기</li>
-                <li className="flex gap-1.5"><span className="text-[#00843D]">•</span> 스마트 빌리지와 SDGs 발전을 위한 상호협동</li>
+                <li className="flex gap-1.5"><span className="text-[#00843D]">•</span> {t('community.rules.r1')}</li>
+                <li className="flex gap-1.5"><span className="text-[#00843D]">•</span> {t('community.rules.r2')}</li>
+                <li className="flex gap-1.5"><span className="text-[#00843D]">•</span> {t('community.rules.r3')}</li>
               </ul>
             </div>
           </aside>
@@ -2281,8 +2304,8 @@ const Community = ({ onSelectUser }) => {
               <div className="flex items-center gap-2.5">
                 <span className="text-2xl">{selectedSDGGoal.emoji}</span>
                 <div>
-                  <h3 className="font-black text-[16px] leading-tight">SDG {selectedSDGGoal.num} - {selectedSDGGoal.nameKo}</h3>
-                  <span className="text-[10px] opacity-90 font-extrabold">{selectedSDGGoal.nameEn}</span>
+                  <h3 className="font-black text-[16px] leading-tight">SDG {selectedSDGGoal.num} - {sdgName(selectedSDGGoal)}</h3>
+                  <span className="text-[10px] opacity-90 font-extrabold">{isEn ? selectedSDGGoal.nameKo : selectedSDGGoal.nameEn}</span>
                 </div>
               </div>
               <button 
@@ -2294,14 +2317,14 @@ const Community = ({ onSelectUser }) => {
             </div>
             <div className="p-6 flex flex-col gap-5">
               <div>
-                <h4 className="text-[12px] font-black text-slate-400 uppercase tracking-wider mb-1.5">목표 설명</h4>
-                <p className="text-[13.5px] font-bold text-slate-800 leading-relaxed">{selectedSDGGoal.desc}</p>
+                <h4 className="text-[12px] font-black text-slate-400 uppercase tracking-wider mb-1.5">{t('community.board.goalDesc')}</h4>
+                <p className="text-[13.5px] font-bold text-slate-800 leading-relaxed">{sdgDesc(selectedSDGGoal)}</p>
               </div>
 
               <div>
-                <h4 className="text-[12px] font-black text-slate-400 uppercase tracking-wider mb-2">세부 타겟 (Targets)</h4>
+                <h4 className="text-[12px] font-black text-slate-400 uppercase tracking-wider mb-2">{t('community.board.targets')}</h4>
                 <div className="flex flex-col gap-2.5 bg-slate-50 border border-black/5 rounded-2xl p-4 max-h-[220px] overflow-y-auto pr-1">
-                  {selectedSDGGoal.targets.map((target, idx) => (
+                  {sdgTargets(selectedSDGGoal).map((target, idx) => (
                     <div key={idx} className="flex gap-2.5 items-start text-[12.5px] font-bold text-slate-700 leading-relaxed">
                       <span className="w-5 h-5 rounded-full shrink-0 flex items-center justify-center text-[10px] font-black text-white" style={{ backgroundColor: selectedSDGGoal.color }}>
                         {idx + 1}
@@ -2322,13 +2345,13 @@ const Community = ({ onSelectUser }) => {
                   className="flex-1 text-white font-black text-[12px] py-3 rounded-xl transition-all shadow text-center hover:brightness-95 active:scale-95 flex items-center justify-center gap-1.5"
                   style={{ backgroundColor: selectedSDGGoal.color }}
                 >
-                  💬 관련 게시글 모아보기 ({getPostCountForSDG(selectedSDGGoal.num)}건)
+                  {t('community.board.relatedCount', { count: getPostCountForSDG(selectedSDGGoal.num) })}
                 </button>
                 <button
                   onClick={() => setSelectedSDGGoal(null)}
                   className="bg-[#f0f2f5] hover:bg-[#e4e6eb] text-[#65676b] font-black text-[12px] px-6 py-3 rounded-xl transition-all"
                 >
-                  닫기
+                  {t('community.board.close')}
                 </button>
               </div>
             </div>
@@ -2341,29 +2364,29 @@ const Community = ({ onSelectUser }) => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
           <div className="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl animate-scaleUp">
             <div className="bg-[#00843D] px-6 py-4 flex items-center justify-between text-white">
-              <h3 className="font-black text-lg">새 토론 주제 제안</h3>
+              <h3 className="font-black text-lg">{t('community.talkModal.title')}</h3>
               <button onClick={() => setShowTalkModal(false)} className="hover:bg-white/20 p-1 rounded-full transition-colors"><XCircle size={20} /></button>
             </div>
             <form onSubmit={handleSubmitTalk} className="p-6 flex flex-col gap-5">
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-black text-[#65676b] uppercase">토론 카테고리</label>
+                <label className="text-xs font-black text-[#65676b] uppercase">{t('community.talkModal.category')}</label>
                 <select 
                   value={newTalkCategory}
                   onChange={(e) => setNewTalkCategory(e.target.value)}
                   className="bg-[#f8f9fa] border border-[#e4e6eb] rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-[#00843D] transition-all"
                 >
-                  <option value="기술혁신">기술혁신 (스마트 팜 등)</option>
-                  <option value="환경보호">환경보호 (기후행동)</option>
-                  <option value="세대통합">세대통합 (청년 참여)</option>
-                  <option value="교육복지">교육복지 (마을 인프라)</option>
-                  <option value="기타">기타 공동체 안건</option>
+                  <option value="기술혁신">{t('community.talkModal.catTech')}</option>
+                  <option value="환경보호">{t('community.talkModal.catEnv')}</option>
+                  <option value="세대통합">{t('community.talkModal.catGen')}</option>
+                  <option value="교육복지">{t('community.talkModal.catEdu')}</option>
+                  <option value="기타">{t('community.talkModal.catOther')}</option>
                 </select>
               </div>
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-black text-[#65676b] uppercase">토론 제목</label>
+                <label className="text-xs font-black text-[#65676b] uppercase">{t('community.talkModal.topicTitle')}</label>
                 <input 
                   type="text"
-                  placeholder="예: 우리 마을 쓰레기 처리장 개선 방안"
+                  placeholder={t('community.talkModal.titlePlaceholder')}
                   value={newTalkTitle}
                   onChange={(e) => setNewTalkTitle(e.target.value)}
                   className="bg-[#f8f9fa] border border-[#e4e6eb] rounded-xl px-4 py-3 text-sm font-bold outline-none focus:border-[#00843D] transition-all"
@@ -2371,15 +2394,14 @@ const Community = ({ onSelectUser }) => {
                 />
               </div>
               <p className="text-[11px] text-[#65676b] font-medium leading-relaxed bg-slate-50 p-3 rounded-xl border border-black/5">
-                제안하신 주제는 마을 주민 전체가 볼 수 있으며, <br />
-                함께 댓글로 의견을 나누고 투표를 진행할 수 있습니다.
+                {t('community.talkModal.note')}
               </p>
               <button 
                 type="submit" 
                 disabled={isSubmittingTalk || !newTalkTitle.trim()}
                 className="w-full bg-[#00843D] text-white font-black py-4 rounded-2xl shadow-lg hover:bg-[#006b31] transition-all active:scale-95 disabled:bg-slate-300 flex items-center justify-center gap-2"
               >
-                {isSubmittingTalk ? <Loader2 size={18} className="animate-spin" /> : "토론 제안하기"}
+                {isSubmittingTalk ? <Loader2 size={18} className="animate-spin" /> : t('community.talkModal.submit')}
               </button>
             </form>
           </div>
@@ -2420,27 +2442,27 @@ const Community = ({ onSelectUser }) => {
               <span className="text-4xl">☀️</span>
             </div>
             <h3 className="text-2xl font-black text-slate-800 mb-3">
-              오늘도 부지런히! 출석 완료!
+              {t('community.attendanceModal.title')}
             </h3>
             <p className="text-slate-500 text-sm font-medium leading-relaxed mb-6">
-              근면, 자조, 협동의 정신으로 하루를 시작합니다.
+              {t('community.attendanceModal.sub')}
             </p>
             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex flex-col gap-2 mb-6">
               <div className="flex justify-between items-center text-sm">
-                <span className="text-slate-400 font-bold">기본 출석 포인트</span>
+                <span className="text-slate-400 font-bold">{t('community.attendanceModal.basePoints')}</span>
                 <span className="text-[#00843D] font-black font-mono">+{attendanceResult.pointsEarned} P</span>
               </div>
               <div className="flex justify-between items-center text-sm border-t border-slate-100 pt-2">
-                <span className="text-slate-400 font-bold">연속 출석 기록</span>
-                <span className="text-slate-700 font-black font-mono">{attendanceResult.consecutiveDays} 일 연속</span>
+                <span className="text-slate-400 font-bold">{t('community.attendanceModal.streak')}</span>
+                <span className="text-slate-700 font-black font-mono">{t('community.attendanceModal.streakUnit', { count: attendanceResult.consecutiveDays })}</span>
               </div>
             </div>
             {attendanceResult.unlockedTitles && attendanceResult.unlockedTitles.length > 0 && (
               <div className="mb-6 p-3 bg-indigo-50 border border-indigo-100 rounded-2xl text-left flex items-start gap-2.5 animate-bounce">
                 <span className="text-lg">🎉</span>
                 <div>
-                  <p className="text-indigo-600 font-black text-xs">신규 칭호 획득!</p>
-                  <p className="text-indigo-700 font-bold text-xs mt-0.5">{attendanceResult.unlockedTitles.join(', ')}</p>
+                  <p className="text-indigo-600 font-black text-xs">{t('community.attendanceModal.newTitle')}</p>
+                  <p className="text-indigo-700 font-bold text-xs mt-0.5">{titlesLabel(attendanceResult.unlockedTitles)}</p>
                 </div>
               </div>
             )}
@@ -2448,7 +2470,7 @@ const Community = ({ onSelectUser }) => {
               onClick={() => setShowAttendanceModal(false)}
               className="w-full bg-[#00843D] hover:bg-[#006b31] text-white font-black py-3.5 rounded-2xl transition-all shadow-md active:scale-95 cursor-pointer text-sm"
             >
-              마을로 입장하기
+              {t('community.attendanceModal.enter')}
             </button>
           </div>
         </div>

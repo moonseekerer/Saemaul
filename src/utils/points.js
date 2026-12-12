@@ -14,6 +14,8 @@ import {
 } from "firebase/firestore";
 import { db, auth } from "../firebase";
 import { updateProfile } from "firebase/auth";
+import i18n from "../i18n";
+const msg = (ko, en) => (i18n.language === 'en' ? en : ko);
 
 // 각 활동별 획득 포인트 상수
 export const POINT_VALUES = {
@@ -416,7 +418,7 @@ export async function buyBadge(uid, badgeId, price) {
     const userDoc = await transaction.get(userRef);
 
     if (!userDoc.exists()) {
-      throw new Error("사용자 정보를 찾을 수 없습니다.");
+      throw new Error(msg("사용자 정보를 찾을 수 없습니다.", "User information not found."));
     }
 
     const userData = userDoc.data();
@@ -424,17 +426,17 @@ export async function buyBadge(uid, badgeId, price) {
     const purchasedBadges = userData.purchasedBadges || [];
 
     if (currentPoints < price) {
-      throw new Error("포인트가 부족합니다.");
+      throw new Error(msg("포인트가 부족합니다.", "Not enough points."));
     }
 
     if (purchasedBadges.includes(badgeId)) {
-      throw new Error("이미 보유하고 있는 뱃지입니다.");
+      throw new Error(msg("이미 보유하고 있는 뱃지입니다.", "You already own this badge."));
     }
 
     // 선행 단계 뱃지 소유 검사
     const prerequisite = BADGE_PREREQUISITES[badgeId];
     if (prerequisite && !purchasedBadges.includes(prerequisite)) {
-      throw new Error(`이전 단계인 [${prerequisite}]를 먼저 획득/구매하셔야 합니다.`);
+      throw new Error(msg(`이전 단계인 [${prerequisite}]를 먼저 획득/구매하셔야 합니다.`, `You must first earn or buy the previous step [${prerequisite}].`));
     }
 
     // 포인트 차감 및 인벤토리 추가
@@ -466,7 +468,7 @@ export async function equipTitle(uid, titleId) {
   const userDoc = await getDoc(userRef);
 
   if (!userDoc.exists()) {
-    throw new Error("사용자 정보를 찾을 수 없습니다.");
+    throw new Error(msg("사용자 정보를 찾을 수 없습니다.", "User information not found."));
   }
 
   const userData = userDoc.data();
@@ -478,7 +480,7 @@ export async function equipTitle(uid, titleId) {
   const isUnlockedNormal = unlockedTitles.includes(titleId);
 
   if (!isUnlockedNormal && !isBadgeTitle && titleId !== "새마을 새싹") {
-    throw new Error("아직 획득하지 못한 칭호입니다.");
+    throw new Error(msg("아직 획득하지 못한 칭호입니다.", "You have not earned this title yet."));
   }
 
   await updateDoc(userRef, {
@@ -527,7 +529,7 @@ export async function updateUserReceivedLikes(uid, amount) {
  */
 export async function toggleFollowUser(followerUid, followingUid) {
   if (followerUid === followingUid) {
-    throw new Error("자기 자신을 팔로우할 수 없습니다.");
+    throw new Error(msg("자기 자신을 팔로우할 수 없습니다.", "You cannot follow yourself."));
   }
 
   const followDocId = `${followerUid}_${followingUid}`;
@@ -636,14 +638,14 @@ export async function checkAndUnlockTitles(uid) {
  * @returns {Promise<{success: boolean}>}
  */
 export async function adjustUserPointsByAdmin(adminUid, targetUid, amount, reason = '관리자 조정') {
-  if (!amount || amount === 0) throw new Error('조정 포인트는 0이 될 수 없습니다.');
+  if (!amount || amount === 0) throw new Error(msg("조정 포인트는 0이 될 수 없습니다.", "Adjustment points cannot be zero."));
 
   return await runTransaction(db, async (transaction) => {
     const userRef = doc(db, 'users', targetUid);
     const userDoc = await transaction.get(userRef);
 
     if (!userDoc.exists()) {
-      throw new Error('해당 사용자를 찾을 수 없습니다.');
+      throw new Error(msg("해당 사용자를 찾을 수 없습니다.", "User not found."));
     }
 
     const userData = userDoc.data();
@@ -901,14 +903,14 @@ export async function buyNicknameChangeTicket(uid) {
   return await runTransaction(db, async (transaction) => {
     const userDoc = await transaction.get(userRef);
     if (!userDoc.exists()) {
-      throw new Error("사용자 프로필이 존재하지 않습니다.");
+      throw new Error(msg("사용자 프로필이 존재하지 않습니다.", "User profile does not exist."));
     }
 
     const userData = userDoc.data();
     const currentPoints = userData.points || 0;
 
     if (currentPoints < price) {
-      throw new Error("포인트가 부족합니다.");
+      throw new Error(msg("포인트가 부족합니다.", "Not enough points."));
     }
 
     const currentTickets = userData.nicknameChangeTickets || 0;
@@ -941,14 +943,14 @@ export async function updateUserNicknameWithTicket(uid, newNickname) {
   return await runTransaction(db, async (transaction) => {
     const userDoc = await transaction.get(userRef);
     if (!userDoc.exists()) {
-      throw new Error("사용자 프로필을 찾을 수 없습니다.");
+      throw new Error(msg("사용자 프로필을 찾을 수 없습니다.", "User profile not found."));
     }
 
     const userData = userDoc.data();
     const tickets = userData.nicknameChangeTickets || 0;
 
     if (tickets <= 0) {
-      throw new Error("닉네임 변경권이 부족합니다. 구판장에서 먼저 구매해주세요.");
+      throw new Error(msg("닉네임 변경권이 부족합니다. 구판장에서 먼저 구매해주세요.", "Not enough nickname change tickets. Please buy one at the Saemaul Gupanjang first."));
     }
 
     transaction.update(userRef, {

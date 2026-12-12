@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 const CARD_LABELS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -11,6 +12,15 @@ const CATEGORY_KO = {
   CREATIVITY: '창조',
 };
 
+const CATEGORY_EN = {
+  DILIGENCE: 'Diligence',
+  SELF_HELP: 'Self-help',
+  COOPERATION: 'Cooperation',
+  SHARING: 'Sharing',
+  SERVICE: 'Service',
+  CREATIVITY: 'Creativity',
+};
+
 const CATEGORY_COLORS = {
   DILIGENCE: '#ff6b35',
   SELF_HELP: '#4fc3f7',
@@ -21,6 +31,8 @@ const CATEGORY_COLORS = {
 };
 
 const EventDialog = ({ question, questionIndex, onAnswer, onClose }) => {
+  const { i18n } = useTranslation();
+  const isEn = i18n.language === 'en';
   const [phase, setPhase] = useState('TYPING'); // 'TYPING' | 'CHOICES'
   const [displayedText, setDisplayedText] = useState('');
   const [textComplete, setTextComplete] = useState(false);
@@ -29,7 +41,7 @@ const EventDialog = ({ question, questionIndex, onAnswer, onClose }) => {
 
   const charIndexRef = useRef(0);
   const timerRef = useRef(null);
-  const fullText = question.background;
+  const fullText = (isEn && question.backgroundEn) || question.background;
   const catColor = CATEGORY_COLORS[question.category] || '#f5c518';
 
   // Shuffle options on mount
@@ -116,7 +128,7 @@ const EventDialog = ({ question, questionIndex, onAnswer, onClose }) => {
               backgroundColor: 'rgba(0,0,0,0.2)',
               padding: '3px 8px',
             }}>
-              [{CATEGORY_KO[question.category] || question.category}]
+              [{(isEn ? CATEGORY_EN : CATEGORY_KO)[question.category] || question.category}]
             </span>
           </div>
           <button
@@ -190,7 +202,7 @@ const EventDialog = ({ question, questionIndex, onAnswer, onClose }) => {
               wordBreak: 'keep-all',
               fontWeight: 600,
             }}>
-              ▶ {question.question}
+              ▶ {(isEn && question.questionEn) || question.question}
             </div>
 
             {/* Option buttons */}
@@ -237,7 +249,7 @@ const EventDialog = ({ question, questionIndex, onAnswer, onClose }) => {
                     }}>
                       {CARD_LABELS[idx]}
                     </span>
-                    <span>{opt.label}</span>
+                    <span>{(isEn && opt.labelEn) || opt.label}</span>
                   </button>
                 );
               })}
@@ -255,7 +267,7 @@ const EventDialog = ({ question, questionIndex, onAnswer, onClose }) => {
             fontWeight: 500,
             flexShrink: 0,
           }}>
-            클릭 또는 스페이스바로 계속...
+            {isEn ? 'Click or press space to continue...' : '클릭 또는 스페이스바로 계속...'}
           </div>
         )}
       </div>

@@ -1,9 +1,17 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import appLocales from './locales/app';
+import communityLocales from './locales/community';
+import chatbotLocales from './locales/chatbot';
+import hubLocales from './locales/hub';
 
 const resources = {
   ko: {
     translation: {
+      ...appLocales.ko,
+      ...communityLocales.ko,
+      ...chatbotLocales.ko,
+      ...hubLocales.ko,
       nav: {
         home: "홈",
         test: "새마을 테스트",
@@ -63,6 +71,10 @@ const resources = {
   },
   en: {
     translation: {
+      ...appLocales.en,
+      ...communityLocales.en,
+      ...chatbotLocales.en,
+      ...hubLocales.en,
       nav: {
         home: "Home",
         test: "Saemaul Test",

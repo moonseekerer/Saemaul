@@ -2,6 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { X, Search, Award, TrendingUp, Users, Calendar, Shield } from 'lucide-react';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
+import { useTranslation } from 'react-i18next';
+
+// 칭호는 DB에 한국어 문자열로 저장되므로, 표시할 때만 번역 키로 매핑한다.
+const TITLE_KEYS = {
+  '새마을 새싹': 'titles.sprout.name',
+  '아침을 깨우는 자': 'titles.dawnRiser.name',
+  '백만 송이 새벽별': 'titles.dawnStars.name',
+  '마을 대변인': 'titles.spokesperson.name',
+  '따뜻한 이웃': 'titles.warmNeighbor.name',
+  '마을의 자랑': 'titles.pride.name',
+  '기록 복원가': 'titles.recordRestorer.name',
+  '역사 편찬위원': 'titles.historyEditor.name',
+  '새마을의 눈': 'titles.eyeOfSaemaul.name',
+  '[기초] 새마을지도자': 'badges.basic.title',
+  '[자조] 새마을지도자': 'badges.selfHelp.title',
+  '[자립] 새마을지도자': 'badges.selfReliance.title',
+  '[자영] 새마을지도자': 'badges.selfManagement.title',
+  '[복지] 새마을지도자': 'badges.welfare.title'
+};
+const titleLabel = (t, raw) => (TITLE_KEYS[raw] ? t(TITLE_KEYS[raw]) : raw);
+// 목업 주민 이름도 표시만 번역한다 (원본 값은 그대로 유지).
+const displayNameLabel = (t, user) =>
+  user.uid && user.uid.startsWith('mock_')
+    ? t(`mockNames.${user.uid}`, { defaultValue: user.displayName })
+    : user.displayName;
 
 const MOCK_USERS = [
   {
@@ -55,6 +80,7 @@ const MOCK_USERS = [
 ];
 
 export default function UserListModal({ isOpen, onClose, currentUser, onSelectUser }) {
+  const { t } = useTranslation();
   const [usersList, setUsersList] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('ranking'); // 'ranking' | 'followers' | 'newest'
@@ -149,8 +175,8 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
           <div className="flex items-center gap-2.5">
             <span className="text-2xl">📋</span>
             <div>
-              <h3 className="text-lg font-black text-slate-900 leading-tight">새마을 주민 명부</h3>
-              <p className="text-xs text-slate-400 font-semibold mt-0.5">자랑스러운 기여 랭킹과 이웃 주민들을 찾아보세요.</p>
+              <h3 className="text-lg font-black text-slate-900 leading-tight">{t('residents.title')}</h3>
+              <p className="text-xs text-slate-400 font-semibold mt-0.5">{t('residents.subtitle')}</p>
             </div>
           </div>
           <button 
@@ -168,7 +194,7 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input 
               type="text"
-              placeholder={currentUser ? "이웃 주민 이름 또는 이메일 검색..." : "이웃 주민 이름 검색..."}
+              placeholder={currentUser ? t('residents.searchPlaceholderWithEmail') : t('residents.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-11 pr-4 py-2.5 rounded-2xl border border-slate-200 text-sm font-semibold focus:outline-none focus:border-saemaul-green bg-white shadow-sm"
@@ -186,7 +212,7 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
               }`}
             >
               <TrendingUp size={14} />
-              <span>기여도 랭킹</span>
+              <span>{t('residents.sortRanking')}</span>
             </button>
             <button
               onClick={() => setSortBy('followers')}
@@ -197,7 +223,7 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
               }`}
             >
               <Users size={14} />
-              <span>인기 주민</span>
+              <span>{t('residents.sortFollowers')}</span>
             </button>
             <button
               onClick={() => setSortBy('newest')}
@@ -208,7 +234,7 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
               }`}
             >
               <Calendar size={14} />
-              <span>신규 가입</span>
+              <span>{t('residents.sortNewest')}</span>
             </button>
           </div>
         </div>
@@ -218,11 +244,11 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
           {isLoading ? (
             <div className="py-20 text-center text-slate-400 font-semibold flex flex-col items-center justify-center gap-2">
               <div className="w-8 h-8 rounded-full border-4 border-slate-200 border-t-saemaul-green animate-spin" />
-              <span className="text-sm">주민들 명단을 읽어오는 중...</span>
+              <span className="text-sm">{t('residents.loading')}</span>
             </div>
           ) : sortedUsers.length === 0 ? (
             <div className="py-20 text-center text-slate-400 font-bold text-sm">
-              조건에 부합하는 주민이 없습니다.
+              {t('residents.empty')}
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
@@ -263,20 +289,20 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
                       <div className="overflow-hidden">
                         <div className="flex items-center gap-1.5">
                           <span className="font-black text-slate-800 group-hover:text-saemaul-green transition-colors truncate text-sm">
-                            {userItem.displayName || "익명의 주민"}
+                            {displayNameLabel(t, userItem) || t('residents.anonymous')}
                           </span>
                           {userItem.role === 'admin' && (
                             <Shield size={12} className="text-blue-500 shrink-0" />
                           )}
                           {!userItem.isProfilePublic && (
                             <span className="text-[8px] font-bold px-1 py-0.2 bg-slate-100 text-slate-400 rounded shrink-0">
-                              비공개
+                              {t('residents.private')}
                             </span>
                           )}
                         </div>
                         <p className="text-[10px] font-black text-slate-400 truncate mt-0.5 flex items-center gap-1">
                           <Award size={10} className="text-saemaul-green" />
-                          <span>{userItem.equippedTitle || "새마을 새싹"}</span>
+                          <span>{titleLabel(t, userItem.equippedTitle || '새마을 새싹')}</span>
                         </p>
                       </div>
                     </div>
@@ -285,7 +311,7 @@ export default function UserListModal({ isOpen, onClose, currentUser, onSelectUs
                     <div className="text-right shrink-0">
                       <div className="text-xs font-black text-slate-700">💰 {points} P</div>
                       <div className="text-[9px] font-bold text-slate-400 mt-0.5">
-                        👥 {userItem.followerCount ?? 0} 팔로워
+                        👥 {t('residents.followers', { count: userItem.followerCount ?? 0 })}
                       </div>
                     </div>
 

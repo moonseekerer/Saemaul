@@ -4,6 +4,7 @@ import { FileText, Search, MapPin, ChevronRight, BookOpen, Filter, Video, Play, 
 import { auth, db } from '../../firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { collection, onSnapshot, addDoc, deleteDoc, doc } from 'firebase/firestore';
+import { useTranslation } from 'react-i18next';
 
 const documents = [
   // 새마을운동 10년사 (history10)
@@ -116,6 +117,7 @@ const extractYoutubeId = (url) => {
 };
 
 const KnowledgeHub = () => {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('document'); // 'document' | 'video'
   const [activeDocSource, setActiveDocSource] = useState('history10'); // 'history10' | 'footsteps'
   const [searchTerm, setSearchTerm] = useState('');
@@ -180,12 +182,12 @@ const KnowledgeHub = () => {
   const handleAddVideo = async (e) => {
     e.preventDefault();
     if (!videoForm.url || !videoForm.desc) {
-      alert('유튜브 링크와 설명을 모두 입력해주세요.');
+      alert(t('hub.alertNeedLinkDesc'));
       return;
     }
     const videoId = extractYoutubeId(videoForm.url);
     if (!videoId) {
-      alert('올바른 유튜브 링크 형식이 아닙니다.');
+      alert(t('hub.alertInvalidLink'));
       return;
     }
 
@@ -206,25 +208,25 @@ const KnowledgeHub = () => {
         category: '문화/기록',
         desc: ''
       });
-      alert('영상이 성공적으로 추가되었습니다.');
+      alert(t('hub.alertVideoAdded'));
     } catch (error) {
       console.error("Error adding video: ", error);
-      alert('영상 추가 중 오류가 발생했습니다.');
+      alert(t('hub.alertVideoAddError'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDeleteVideo = async (docId) => {
-    if (!window.confirm('정말 이 영상을 아카이브에서 삭제하시겠습니까?')) {
+    if (!window.confirm(t('hub.confirmDeleteVideo'))) {
       return;
     }
     try {
       await deleteDoc(doc(db, "videos", docId));
-      alert('영상이 성공적으로 삭제되었습니다.');
+      alert(t('hub.alertVideoDeleted'));
     } catch (error) {
       console.error("Error deleting video: ", error);
-      alert('영상 삭제 중 오류가 발생했습니다.');
+      alert(t('hub.alertVideoDeleteError'));
     }
   };
 
@@ -256,13 +258,13 @@ const KnowledgeHub = () => {
         <div className="text-center mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 text-indigo-600 text-sm font-bold mb-4 border border-indigo-100">
             <BookOpen size={16} />
-            새마을 디지털 아카이브
+            {t('hub.badge')}
           </div>
           <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">
-            지식 허브 (Knowledge Hub)
+            {t('hub.title')}
           </h1>
           <p className="text-slate-500 font-medium text-lg max-w-3xl mx-auto leading-relaxed">
-            새마을운동 역사 도서의 국가기록원 PDF 원본 스캔 화면과 정제된 현대어 번역 아카이브를 1:1 비교화면으로 제공합니다. 독자들의 집단지성을 바탕으로 오탈자를 교정하고 다듬는 실시간 오타 정정 대시보드(0p)를 함께 체험해보세요.
+            {t('hub.subtitle')}
           </p>
         </div>
 
@@ -278,7 +280,7 @@ const KnowledgeHub = () => {
               }`}
             >
               <FileText size={18} />
-              문서 아카이브 (OCR)
+              {t('hub.tabDocument')}
             </button>
             <button
               onClick={() => handleTabChange('video')}
@@ -289,7 +291,7 @@ const KnowledgeHub = () => {
               }`}
             >
               <Video size={18} />
-              영상 아카이브
+              {t('hub.tabVideo')}
             </button>
           </div>
         </div>
@@ -302,7 +304,7 @@ const KnowledgeHub = () => {
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
                 <input 
                   type="text"
-                  placeholder={activeTab === 'document' ? "문서 제목 또는 지역명 검색..." : "영상 제목 또는 제작처 검색..."}
+                  placeholder={activeTab === 'document' ? t('hub.searchPlaceholderDoc') : t('hub.searchPlaceholderVideo')}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-12 pr-4 py-3 rounded-xl bg-slate-50 border border-transparent focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none font-medium text-slate-700"
@@ -313,7 +315,7 @@ const KnowledgeHub = () => {
               {activeTab === 'document' && activeDocSource === 'footsteps' && (
                 <div className="flex flex-wrap gap-2 w-full md:w-auto justify-start md:justify-end">
                   <div className="flex items-center gap-2 text-xs font-black text-slate-400 uppercase tracking-wider px-2">
-                    <Filter size={14} /> 필터
+                    <Filter size={14} /> {t('hub.filter')}
                   </div>
                   <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar w-full md:w-auto">
                     {docCategories.map(cat => (
@@ -351,7 +353,7 @@ const KnowledgeHub = () => {
                       e-Book Viewer
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-black text-white mb-6 tracking-tight leading-snug">
-                      새마을운동 10년사 e-Book 뷰어 📖
+                      {t('hub.banner10yearsTitle')}
                     </h2>
                     <div className="flex flex-wrap gap-2">
                       {['한국어', 'English', 'Español', '中文', 'Français', 'Tiếng Việt', 'Русский', 'العربية'].map(lang => (
@@ -363,7 +365,7 @@ const KnowledgeHub = () => {
                     to="/reader/10years?page=1"
                     className="px-8 py-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-3 transition-all shadow-xl shadow-indigo-600/30 group-hover:translate-x-1.5 duration-300 whitespace-nowrap self-start md:self-center cursor-pointer border border-indigo-500/30"
                   >
-                    e-Book 리더 열기 <ArrowRight size={20} />
+                    {t('hub.openReader')} <ArrowRight size={20} />
                   </Link>
                 </div>
               </div>
@@ -377,7 +379,7 @@ const KnowledgeHub = () => {
                       e-Book Viewer
                     </span>
                     <h2 className="text-2xl sm:text-3xl font-black text-white mb-6 tracking-tight leading-snug">
-                      영광의 발자취 e-Book 뷰어 📖
+                      {t('hub.bannerGloryTitle')}
                     </h2>
                     <div className="flex flex-wrap gap-2">
                       {['한국어', 'English', 'Español', '中文', 'Français', 'Tiếng Việt', 'Русский', 'العربية'].map(lang => (
@@ -389,7 +391,7 @@ const KnowledgeHub = () => {
                     to="/reader/glory?page=1"
                     className="px-8 py-5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm sm:text-base flex items-center justify-center gap-3 transition-all shadow-xl shadow-amber-600/30 group-hover:translate-x-1.5 duration-300 whitespace-nowrap self-start md:self-center cursor-pointer border border-amber-500/30"
                   >
-                    e-Book 리더 열기 <ArrowRight size={20} />
+                    {t('hub.openReader')} <ArrowRight size={20} />
                   </Link>
                 </div>
               </div>
@@ -405,17 +407,17 @@ const KnowledgeHub = () => {
                       <Video size={20} />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-slate-800">영상 아카이브 관리 (관리자 권한)</h3>
-                      <p className="text-xs text-slate-500 font-medium">유튜브 링크와 설명을 입력하여 새로운 영상을 아카이브에 추가하세요.</p>
+                      <h3 className="text-lg font-bold text-slate-800">{t('hub.videoManageTitle')}</h3>
+                      <p className="text-xs text-slate-500 font-medium">{t('hub.videoManageDesc')}</p>
                     </div>
                   </div>
                   
                   <form onSubmit={handleAddVideo} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5 col-span-2">
-                      <label className="text-xs font-bold text-slate-600">유튜브 링크 *</label>
+                      <label className="text-xs font-bold text-slate-600">{t('hub.youtubeLink')}</label>
                       <input 
                         type="text" 
-                        placeholder="https://www.youtube.com/watch?v=... 또는 https://youtu.be/..."
+                        placeholder={t('hub.youtubeLinkPlaceholder')}
                         value={videoForm.url}
                         onChange={(e) => setVideoForm({...videoForm, url: e.target.value})}
                         className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none text-sm text-slate-700 font-medium"
@@ -424,10 +426,10 @@ const KnowledgeHub = () => {
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-bold text-slate-600">영상 제목 (선택)</label>
+                      <label className="text-xs font-bold text-slate-600">{t('hub.videoTitleLabel')}</label>
                       <input 
                         type="text" 
-                        placeholder="미입력 시 기본 제목 적용"
+                        placeholder={t('hub.videoTitlePlaceholder')}
                         value={videoForm.title}
                         onChange={(e) => setVideoForm({...videoForm, title: e.target.value})}
                         className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none text-sm text-slate-700 font-medium"
@@ -435,10 +437,10 @@ const KnowledgeHub = () => {
                     </div>
 
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-bold text-slate-600">채널/출처 (선택)</label>
+                      <label className="text-xs font-bold text-slate-600">{t('hub.channelLabel')}</label>
                       <input 
                         type="text" 
-                        placeholder="예: KBS 다큐극장, 포항MBC"
+                        placeholder={t('hub.channelPlaceholder')}
                         value={videoForm.channel}
                         onChange={(e) => setVideoForm({...videoForm, channel: e.target.value})}
                         className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none text-sm text-slate-700 font-medium"
@@ -446,26 +448,26 @@ const KnowledgeHub = () => {
                     </div>
 
                     <div className="flex flex-col gap-1.5 col-span-2">
-                      <label className="text-xs font-bold text-slate-600">카테고리</label>
+                      <label className="text-xs font-bold text-slate-600">{t('hub.categoryLabel')}</label>
                       <select
                         value={videoForm.category}
                         onChange={(e) => setVideoForm({...videoForm, category: e.target.value})}
                         className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 transition-all outline-none text-sm text-slate-700 font-medium"
                       >
-                        <option value="문화/기록">문화/기록</option>
-                        <option value="역사/기원">역사/기원</option>
-                        <option value="다큐멘터리">다큐멘터리</option>
-                        <option value="해외전파">해외전파</option>
-                        <option value="대통령 기록">대통령 기록</option>
-                        <option value="역사/연설">역사/연설</option>
-                        <option value="기타">기타</option>
+                        <option value="문화/기록">{t('hub.categoryCulture')}</option>
+                        <option value="역사/기원">{t('hub.categoryHistoryOrigin')}</option>
+                        <option value="다큐멘터리">{t('hub.categoryDocumentary')}</option>
+                        <option value="해외전파">{t('hub.categoryGlobal')}</option>
+                        <option value="대통령 기록">{t('hub.categoryPresident')}</option>
+                        <option value="역사/연설">{t('hub.categoryHistorySpeech')}</option>
+                        <option value="기타">{t('hub.categoryEtc')}</option>
                       </select>
                     </div>
 
                     <div className="flex flex-col gap-1.5 col-span-2">
-                      <label className="text-xs font-bold text-slate-600">설명 *</label>
+                      <label className="text-xs font-bold text-slate-600">{t('hub.descLabel')}</label>
                       <textarea 
-                        placeholder="영상의 배경이나 주요 설명글을 입력하세요."
+                        placeholder={t('hub.descPlaceholder')}
                         value={videoForm.desc}
                         onChange={(e) => setVideoForm({...videoForm, desc: e.target.value})}
                         rows="3"
@@ -480,7 +482,7 @@ const KnowledgeHub = () => {
                         disabled={isSubmitting}
                         className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-extrabold text-sm transition-all shadow-md shadow-indigo-600/10 flex items-center gap-2 cursor-pointer"
                       >
-                        {isSubmitting ? '등록 중...' : '영상 등록하기'}
+                        {isSubmitting ? t('hub.submitting') : t('hub.submitVideo')}
                       </button>
                     </div>
                   </form>
@@ -522,7 +524,7 @@ const KnowledgeHub = () => {
                               handleDeleteVideo(vid.docId);
                             }}
                             className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-lg transition-colors cursor-pointer"
-                            title="아카이브에서 삭제"
+                            title={t('hub.deleteVideoTitle')}
                           >
                             <X size={16} />
                           </button>
@@ -549,7 +551,7 @@ const KnowledgeHub = () => {
                             onClick={() => setSelectedVideo(vid)}
                             className="text-indigo-600 font-bold text-sm inline-flex items-center gap-1 hover:underline cursor-pointer"
                           >
-                            영상 재생하기 <Play size={12} fill="currentColor" />
+                            {t('hub.playVideo')} <Play size={12} fill="currentColor" />
                           </button>
                           <a 
                             href={`https://www.youtube.com/watch?v=${vid.id}`} 
@@ -557,7 +559,7 @@ const KnowledgeHub = () => {
                             rel="noopener noreferrer"
                             className="text-slate-400 font-bold text-sm inline-flex items-center gap-1 hover:text-slate-600"
                           >
-                            YouTube에서 보기
+                            {t('hub.watchOnYoutube')}
                           </a>
                         </div>
                       </div>
@@ -569,8 +571,8 @@ const KnowledgeHub = () => {
                   <div className="w-20 h-20 mx-auto mb-4 bg-slate-50 rounded-full flex items-center justify-center text-slate-300">
                     <Search size={32} />
                   </div>
-                  <h3 className="text-xl font-bold text-slate-800 mb-2">검색 결과가 없습니다</h3>
-                  <p className="text-slate-500">다른 영상 검색어를 시도해보세요.</p>
+                  <h3 className="text-xl font-bold text-slate-800 mb-2">{t('hub.noResults')}</h3>
+                  <p className="text-slate-500">{t('hub.noResultsDesc')}</p>
                 </div>
               )}
             </div>

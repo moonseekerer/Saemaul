@@ -4,6 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { ArrowLeft, BookOpen, Loader2 } from 'lucide-react';
 import mermaid from 'mermaid';
+import { useTranslation } from 'react-i18next';
 
 mermaid.initialize({
   startOnLoad: false,
@@ -69,6 +70,7 @@ const FILE_LABELS = {
 };
 
 const DocViewer = () => {
+  const { t } = useTranslation();
   const { filename } = useParams();
   const navigate = useNavigate();
   const [content, setContent] = useState('');
@@ -107,34 +109,34 @@ const DocViewer = () => {
       <div className="container mx-auto px-6 max-w-4xl">
         <div className="flex items-center gap-3 mb-8">
           <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-slate-500 hover:text-saemaul-green font-bold transition-colors">
-            <ArrowLeft size={20} /> 돌아가기
+            <ArrowLeft size={20} /> {t('reader.docBack')}
           </button>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2 text-slate-400 text-sm">
             <BookOpen size={16} />
-            <span className="font-medium">영광의 발자취</span>
+            <span className="font-medium">{t('reader.docBookTitle')}</span>
           </div>
         </div>
 
         <div className="bg-amber-50 border border-amber-200 rounded-2xl px-6 py-4 mb-8 flex items-center justify-between flex-wrap gap-3">
           <div>
-            <p className="text-amber-800 font-black text-sm">📚 영광의 발자취 — 마을 단위 새마을운동 추진사</p>
+            <p className="text-amber-800 font-black text-sm">{t('reader.docBannerTitle')}</p>
             <p className="text-amber-600 text-xs mt-1">{label}</p>
           </div>
-          <span className="px-3 py-1 bg-amber-200 text-amber-800 rounded-full text-xs font-bold">현대어 번역본</span>
+          <span className="px-3 py-1 bg-amber-200 text-amber-800 rounded-full text-xs font-bold">{t('reader.docModernBadge')}</span>
         </div>
 
         <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
           {loading && (
             <div className="flex flex-col items-center justify-center py-32 gap-4">
               <Loader2 size={40} className="text-saemaul-green animate-spin" />
-              <p className="text-slate-400 font-medium">문서를 불러오는 중...</p>
+              <p className="text-slate-400 font-medium">{t('reader.docLoading')}</p>
             </div>
           )}
           {error && (
             <div className="flex flex-col items-center justify-center py-32 gap-4">
-              <p className="text-slate-400 font-bold text-lg">문서를 찾을 수 없습니다.</p>
-              <button onClick={() => navigate(-1)} className="text-saemaul-green font-bold underline">돌아가기</button>
+              <p className="text-slate-400 font-bold text-lg">{t('reader.docNotFound')}</p>
+              <button onClick={() => navigate(-1)} className="text-saemaul-green font-bold underline">{t('reader.docBack')}</button>
             </div>
           )}
           {!loading && !error && (
@@ -180,7 +182,7 @@ const DocViewer = () => {
 
         <div className="mt-8 flex justify-center">
           <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-slate-500 hover:text-saemaul-green font-bold transition-colors">
-            <ArrowLeft size={16} /> 결과 화면으로 돌아가기
+            <ArrowLeft size={16} /> {t('reader.docBackToResults')}
           </button>
         </div>
       </div>
