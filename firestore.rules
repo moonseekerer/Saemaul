@@ -172,5 +172,34 @@ service cloud.firestore {
       allow create, update, delete: if request.auth != null &&
         request.auth.token.email == 'anstlr6665@gmail.com';
     }
+
+    // 16. 새마을 여행지 규칙 (Destinations)
+    match /destinations/{destinationId} {
+      allow read: if true;
+      // 등록/수정/삭제 UI는 관리자 전용이므로 쓰기는 총관리자만 허용한다.
+      // 주의: 컬렉션이 비어 있을 때의 기본 3건 자동 시딩도 관리자 방문 시에만 성공한다.
+      allow create, delete: if request.auth != null &&
+        request.auth.token.email == 'anstlr6665@gmail.com';
+      allow update: if request.auth != null &&
+        request.auth.token.email == 'anstlr6665@gmail.com';
+      // 좋아요 카운트(likes)만 +-1 바꾸는 경우는 로그인 사용자가 허용된다.
+      // 중복 방지는 destination_likes 기록으로 클라이언트에서 처리한다.
+      allow update: if request.auth != null &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) &&
+        request.resource.data.likes is number &&
+        (request.resource.data.likes - resource.data.get('likes', 0) == 1 ||
+         request.resource.data.likes - resource.data.get('likes', 0) == -1);
+    }
+
+    // 17. 여행지 좋아요 규칙 (Destination Likes)
+    match /destination_likes/{likeId} {
+      // 본인 좋아요 목록(where uid==본인)만 조회하므로 본인/관리자만 읽기 허용.
+      allow read: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.get('uid', '');
+      allow delete: if request.auth != null &&
+        (request.auth.uid == resource.data.get('uid', '') || request.auth.token.email == 'anstlr6665@gmail.com');
+    }
   }
 }
