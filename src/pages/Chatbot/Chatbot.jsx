@@ -14,7 +14,8 @@ import {
   doc, 
   limit,
   onSnapshot,
-  deleteDoc
+  deleteDoc,
+  setDoc
 } from 'firebase/firestore';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -522,6 +523,10 @@ const Chatbot = () => {
         setNickname(currentUser.displayName || 'Guest');
         localStorage.setItem('saemaul_nickname', currentUser.displayName || 'Guest');
         setShowNameModal(false);
+        setDoc(doc(db, 'users', currentUser.uid), {
+          chatbotNickname: currentUser.displayName || 'Guest',
+          chatbotConsent: true
+        }, { merge: true }).catch(e => console.error('챗봇 계정 정보 저장 실패:', e));
         loadChatFromFirestore(currentUser.uid);
       } else {
         const stored = localStorage.getItem('saemaul_nickname');
@@ -630,7 +635,7 @@ const Chatbot = () => {
     try {
       const q = query(
         collection(db, `users/${uid}/messages`),
-        orderBy('timestamp', 'asc'),
+        orderBy('timestamp', 'desc'),
         limit(50)
       );
       const querySnapshot = await getDocs(q);
@@ -638,9 +643,9 @@ const Chatbot = () => {
       querySnapshot.forEach((doc) => {
         history.push({ id: doc.id, ...doc.data() });
       });
-      if (history.length > 0) {
-        setChatHistory(history);
-      }
+      history.reverse();
+      // 로그인 사용자는 계정 기록이 정본이다 (기기 간 이어짐)
+      setChatHistory(history);
     } catch (e) {
       console.error("Error loading chat history from Firestore: ", e);
     } finally {
@@ -752,8 +757,16 @@ const Chatbot = () => {
     }
   };
 
-  const handleClearChat = () => {
+  const handleClearChat = async () => {
     if (window.confirm(currentLang === 'ko' ? '정말 대화 내용을 모두 지우시겠습니까?' : 'Are you sure you want to clear chat history?')) {
+      if (user) {
+        try {
+          const snap = await getDocs(collection(db, `users/${user.uid}/messages`));
+          await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+        } catch (e) {
+          console.error('계정 대화 기록 삭제 실패:', e);
+        }
+      }
       const initialHistory = [{
         id: Date.now().toString(),
         text: t.greet(nickname || 'Guest'),
@@ -828,7 +841,7 @@ const Chatbot = () => {
     
     // Save locally
     if (newHistory.length > 50) newHistory.shift();
-    localStorage.setItem('saemaul_chat_history', JSON.stringify(newHistory));
+    if (!user) localStorage.setItem('saemaul_chat_history', JSON.stringify(newHistory));
 
     // Save to Firestore and Collect
     if (user) await saveMessageToFirestore(newUserMsg);
@@ -863,14 +876,14 @@ const Chatbot = () => {
 
       if (user) await saveMessageToFirestore({ text: answer, type: 'bot', time: botTime });
 
-      localStorage.setItem('saemaul_chat_history', JSON.stringify(tempHistory));
+      if (!user) localStorage.setItem('saemaul_chat_history', JSON.stringify(tempHistory));
     } catch (e) {
       console.error(e);
       const botTime = new Date().toLocaleTimeString(currentLang === 'ko' ? 'ko-KR' : 'en-US', {hour: '2-digit', minute:'2-digit'});
       const errorMsg = { id: (Date.now()+1).toString(), text: `🚫 **응답 실패:**\n일시적으로 답변을 생성할 수 없습니다. 잠시 후 다시 시도해 주세요.`, type: 'bot', time: botTime };
       const finalHistory = [...newHistory, errorMsg];
       setChatHistory(finalHistory);
-      localStorage.setItem('saemaul_chat_history', JSON.stringify(finalHistory));
+      if (!user) localStorage.setItem('saemaul_chat_history', JSON.stringify(finalHistory));
     }
 
     setIsLoading(false);

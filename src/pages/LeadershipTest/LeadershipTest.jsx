@@ -326,10 +326,10 @@ const LeadershipTest = () => {
         content: {
           title: `나의 새마을 리더십 유형은? [${result.role}]`,
           description: `"${result.title}" — 지금 바로 테스트해보세요!`,
-          imageUrl: 'https://saemaul-sdgs.web.app/assets/og-image.png',
-          link: { mobileWebUrl: 'https://saemaul-sdgs.web.app/test', webUrl: 'https://saemaul-sdgs.web.app/test' },
+          imageUrl: 'https://globalsaemaul.com/assets/og-image.png',
+          link: { mobileWebUrl: 'https://globalsaemaul.com/test', webUrl: 'https://globalsaemaul.com/test' },
         },
-        buttons: [{ title: '나도 테스트 하러가기 👀', link: { mobileWebUrl: 'https://saemaul-sdgs.web.app/test', webUrl: 'https://saemaul-sdgs.web.app/test' } }],
+        buttons: [{ title: '나도 테스트 하러가기 👀', link: { mobileWebUrl: 'https://globalsaemaul.com/test', webUrl: 'https://globalsaemaul.com/test' } }],
       });
     } else {
       alert('카카오톡 공유 기능이 초기화되지 않았습니다.');

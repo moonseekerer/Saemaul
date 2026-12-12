@@ -50,7 +50,8 @@ import {
   where,
   limit,
   Timestamp,
-  deleteDoc
+  deleteDoc,
+  setDoc
 } from 'firebase/firestore';
 import { onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { addPointWithLimit, adjustUserPointsByAdmin, checkAndProcessAttendance, updateUserReceivedLikes } from '../../utils/points';
@@ -103,80 +104,6 @@ const getAvatarMarkup = (displayName, photoURL) => {
   return <div className="w-10 h-10 rounded-full bg-[#00843D]/10 text-[#00843D] flex items-center justify-center font-extrabold text-xs border-2 border-[#00843D]/20 shadow-sm shrink-0">{initial}</div>;
 };
 
-const fallbackPosts = [
-  {
-    id: 'mock1',
-    uid: 'mock_laos_leader',
-    displayName: '해외지역 청년지도자',
-    content: '[현장보고] 라오스 농촌개발 새마을 프로젝트 현황입니다. 스마트 관개 시스템 덕분에 첫 수확을 마쳤습니다! 🌾🚜 #SDGs #Saemaul',
-    timestamp: { seconds: Date.now()/1000 - 600 },
-    likes: 342,
-    category: 'SDG 2',
-    location: '라오스 사업장',
-    image: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'mock2',
-    uid: 'mock_gumi_leader',
-    displayName: '구미지역 청년지도자',
-    content: '구미 새마을운동 테마공원에 다녀왔습니다. 글로벌관에서 아프리카·동남아 ODA 성과 전시를 보며 우리 운동이 세계에 미치는 영향을 실감했어요. 세미나실과 도서관도 잘 갖춰져 있어 연구 방문하기에도 좋습니다 📚🌏 #새마을테마공원 #구미',
-    timestamp: { seconds: Date.now()/1000 - 10800 },
-    likes: 211,
-    category: '역사관광',
-    location: '구미 새마을 테마공원',
-    image: 'https://images.unsplash.com/photo-1473215161041-e946a48a49c6?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'mock3',
-    uid: 'mock_hope_member',
-    displayName: '희망지역 부녀회원',
-    content: "COP28 이후 탄소중립 이행 속도에 대한 논의가 뜨겁습니다. 새마을 정신인 '자조'와 '협동'이 개발도상국 에너지 전환 격차를 줄이는 실질적인 대안이 될 수 있을까요? 🌍💬 여러분의 생각을 댓글로 나눠주세요!",
-    timestamp: { seconds: Date.now()/1000 - 7200 },
-    likes: 156,
-    category: '글로벌 이슈',
-    location: '글로벌 이슈 토론',
-    image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80'
-  }
-];
-
-const discussionTopics = [
-  {
-    id: 1,
-    title: '스마트 팜 기술 도입을 통한 마을 소득 증대 방안',
-    author: '김마을 이장',
-    date: '2026-05-15',
-    participants: 24,
-    status: '진행중',
-    category: '기술혁신'
-  },
-  {
-    id: 2,
-    title: '탄소 중립 실천을 위한 마을 쓰레기 분리수거함 현대화',
-    author: '이협동 부녀회장',
-    date: '2026-05-14',
-    participants: 18,
-    status: '투표중',
-    category: '환경보호'
-  },
-  {
-    id: 3,
-    title: '청년 세대의 새마을운동 참여 확대를 위한 디지털 소통 전략',
-    author: '박청년 청년회장',
-    date: '2026-05-13',
-    participants: 32,
-    status: '진행중',
-    category: '세대통합'
-  },
-  {
-    id: 4,
-    title: '마을 회관 유휴 공간을 활용한 실버 정보화 교육 센터 구축',
-    author: '최자조 노인회장',
-    date: '2026-05-12',
-    participants: 15,
-    status: '검토완료',
-    category: '교육복지'
-  }
-];
 
 const sdgGoals = [
   { num: 1, emoji: '🚫', nameKo: '빈곤퇴치', nameEn: 'No Poverty', color: '#E5243B', desc: '모든 국가에서 모든 형태의 빈곤 퇴치', targets: ['2030년까지 절대빈곤 퇴치 ($1.25/일 미만)', '빈곤 인구 비율 50% 감소', '사회보호 시스템 구축', '경제적 자원에 대한 동등한 접근 보장'] },
@@ -262,7 +189,14 @@ const Community = ({ onSelectUser }) => {
     return saved ? new Set(JSON.parse(saved)) : new Set();
   });
 
-  const toggleBookmark = (destId) => {
+  // 로그인 사용자는 계정(users 문서)에 저장된 북마크를 불러온다 (기기 간 동기화)
+  useEffect(() => {
+    if (user && currentUserData && Array.isArray(currentUserData.bookmarkedDestinations)) {
+      setBookmarkedDestinations(new Set(currentUserData.bookmarkedDestinations));
+    }
+  }, [user, currentUserData]);
+
+  const toggleBookmark = async (destId) => {
     const next = new Set(bookmarkedDestinations);
     if (next.has(destId)) {
       next.delete(destId);
@@ -271,6 +205,13 @@ const Community = ({ onSelectUser }) => {
     }
     setBookmarkedDestinations(next);
     localStorage.setItem('saemaul_bookmarks', JSON.stringify([...next]));
+    if (user) {
+      try {
+        await setDoc(doc(db, 'users', user.uid), { bookmarkedDestinations: [...next] }, { merge: true });
+      } catch (e) {
+        console.error('북마크 계정 저장 실패:', e);
+      }
+    }
   };
 
   // 여행지 (Firestore destinations 실시간 구독)
@@ -457,6 +398,7 @@ const Community = ({ onSelectUser }) => {
   const [newTalkTitle, setNewTalkTitle] = useState('');
   const [newTalkCategory, setNewTalkCategory] = useState('기술혁신');
   const [isSubmittingTalk, setIsSubmittingTalk] = useState(false);
+  const [myDiscussionVotes, setMyDiscussionVotes] = useState({}); // { [discussionId]: 'agree' | 'disagree' }
 
   // LiveChat States
   const [liveChatMessages, setLiveChatMessages] = useState([]);
@@ -754,11 +696,67 @@ const Community = ({ onSelectUser }) => {
     const q = query(collection(db, 'discussions'), orderBy('timestamp', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const dbTalks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      // 예시 데이터와 합침 (데모용)
-      setDiscussions([...dbTalks, ...discussionTopics]);
+      setDiscussions(dbTalks);
     });
     return unsubscribe;
   }, []);
+
+  // 내 토론 투표 상태 추적
+  useEffect(() => {
+    if (!user) { setMyDiscussionVotes({}); return; }
+    const q = query(collection(db, 'discussion_votes'), where('uid', '==', user.uid));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const votes = {};
+      snapshot.docs.forEach(d => { votes[d.data().discussionId] = d.data().choice; });
+      setMyDiscussionVotes(votes);
+    }, (error) => console.error('Discussion votes fetch error:', error));
+    return unsubscribe;
+  }, [user]);
+
+  const handleDiscussionVote = async (discussion, choice) => {
+    if (!user) {
+      alert('투표하려면 로그인이 필요합니다.');
+      handleGoogleLogin();
+      return;
+    }
+    const prev = myDiscussionVotes[discussion.id];
+    const voteRef = doc(db, 'discussion_votes', `${discussion.id}_${user.uid}`);
+    const talkRef = doc(db, 'discussions', discussion.id);
+    try {
+      if (prev === choice) {
+        // 같은 버튼 다시 누르면 투표 취소
+        await deleteDoc(voteRef);
+        await updateDoc(talkRef, {
+          [choice === 'agree' ? 'agreeCount' : 'disagreeCount']: increment(-1),
+          participants: increment(-1)
+        });
+      } else if (prev) {
+        await setDoc(voteRef, { discussionId: discussion.id, uid: user.uid, choice, timestamp: serverTimestamp() });
+        await updateDoc(talkRef, {
+          [choice === 'agree' ? 'agreeCount' : 'disagreeCount']: increment(1),
+          [prev === 'agree' ? 'agreeCount' : 'disagreeCount']: increment(-1)
+        });
+      } else {
+        await setDoc(voteRef, { discussionId: discussion.id, uid: user.uid, choice, timestamp: serverTimestamp() });
+        await updateDoc(talkRef, {
+          [choice === 'agree' ? 'agreeCount' : 'disagreeCount']: increment(1),
+          participants: increment(1)
+        });
+      }
+    } catch (e) {
+      console.error('토론 투표 실패:', e);
+      alert('투표 처리 중 오류가 발생했습니다.');
+    }
+  };
+
+  const handleDeleteDiscussion = async (discussion) => {
+    if (!window.confirm('이 토론 주제를 삭제하시겠습니까?')) return;
+    try {
+      await deleteDoc(doc(db, 'discussions', discussion.id));
+    } catch (e) {
+      alert('토론 삭제에 실패했습니다.');
+    }
+  };
 
   // 4. Read Global Streams (Posts and Attendance)
   useEffect(() => {
@@ -1255,7 +1253,9 @@ const Community = ({ onSelectUser }) => {
         author: user.displayName || '익명 주민',
         uid: user.uid,
         date: new Date().toISOString().split('T')[0],
-        participants: 1,
+        participants: 0,
+        agreeCount: 0,
+        disagreeCount: 0,
         status: '진행중',
         timestamp: serverTimestamp()
       });
@@ -1270,7 +1270,7 @@ const Community = ({ onSelectUser }) => {
   };
 
   const getPostCountForSDG = (goalNum) => {
-    return [...posts, ...fallbackPosts].filter(p => 
+    return posts.filter(p => 
       p.category === `SDG ${goalNum}` || 
       (p.content && (
         p.content.toLowerCase().includes(`sdg ${goalNum}`) || 
@@ -1280,7 +1280,7 @@ const Community = ({ onSelectUser }) => {
     ).length;
   };
 
-  const rawPosts = [...posts, ...fallbackPosts];
+  const rawPosts = posts;
   // 'SDG 1'이 'SDG 10' 본문에 부분 일치하지 않도록 단어 경계로 매칭
   const feedFilterRegex = feedFilter ? new RegExp(`\\b${feedFilter.replace(' ', '\\s*')}\\b`, 'i') : null;
   const displayedPosts = feedFilter
@@ -1558,6 +1558,13 @@ const Community = ({ onSelectUser }) => {
 
                 {/* FEEDS CONTAINER */}
                 <div className="flex flex-col gap-5">
+                  {displayedPosts.length === 0 && (
+                    <div className="py-16 bg-white border border-dashed border-[#e4e6eb] rounded-2xl text-center flex flex-col items-center gap-2">
+                      <span className="text-3xl">🌱</span>
+                      <p className="font-black text-[#1c1e21] text-sm">아직 게시글이 없습니다</p>
+                      <p className="text-[12px] text-[#65676b] font-bold">첫 번째 마을 소식을 남겨보세요.</p>
+                    </div>
+                  )}
                   {displayedPosts.map((post) => {
                     const canDelete = user && !post.id.startsWith('mock') && (user.uid === post.uid || isAdmin);
                     const isEditing = editingPostId === post.id;
@@ -2020,6 +2027,71 @@ const Community = ({ onSelectUser }) => {
                 <div className="flex flex-col gap-1 pb-1 border-b border-[#e4e6eb]">
                   <h2 className="text-2xl font-black text-[#1c1e21] tracking-tight flex items-center gap-2">💬 협동 토론방</h2>
                   <p className="text-[#65676b] text-[12px] font-bold">마을 주민들과 실시간으로 소통하며 공동체 문제를 함께 논의하세요.</p>
+                </div>
+
+                {/* ── 토론 주제 목록 (Firestore) ── */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-base font-black text-[#1c1e21]">🗳️ 토론 주제</h3>
+                    <button
+                      onClick={() => user ? setShowTalkModal(true) : handleGoogleLogin()}
+                      className="bg-[#00843D] hover:bg-[#006b31] text-white text-[12px] font-black px-4 py-2 rounded-xl transition-all active:scale-95 flex items-center gap-1.5"
+                    >
+                      <PlusCircle size={14} /> 새 토론 제안
+                    </button>
+                  </div>
+                  {discussions.length === 0 && (
+                    <div className="py-12 bg-white border border-dashed border-[#e4e6eb] rounded-2xl text-center flex flex-col items-center gap-2">
+                      <span className="text-3xl">💬</span>
+                      <p className="font-black text-[#1c1e21] text-sm">아직 제안된 토론 주제가 없습니다</p>
+                      <p className="text-[12px] text-[#65676b] font-bold">마을 공동체 안건을 첫 번째로 제안해보세요.</p>
+                    </div>
+                  )}
+                  {discussions.map((talk) => {
+                    const myVote = myDiscussionVotes[talk.id];
+                    const agree = talk.agreeCount || 0;
+                    const disagree = talk.disagreeCount || 0;
+                    const total = agree + disagree;
+                    return (
+                      <div key={talk.id} className="bg-white rounded-2xl border border-[#e4e6eb] shadow-sm p-4 flex flex-col gap-3">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[10px] font-black bg-[#00843D]/10 text-[#00843D] px-2 py-0.5 rounded-full">{talk.category || '기타'}</span>
+                              <span className="text-[10px] font-black bg-amber-50 text-amber-600 px-2 py-0.5 rounded-full">{talk.status || '진행중'}</span>
+                            </div>
+                            <p className="font-black text-[14px] text-[#1c1e21] mt-1.5 leading-snug">{talk.title}</p>
+                            <p className="text-[11px] text-[#65676b] font-bold mt-1">{talk.author || '익명 주민'} · {talk.date || ''} · 참여 {talk.participants || 0}명</p>
+                          </div>
+                          {(isAdmin || (user && user.uid === talk.uid)) && (
+                            <button onClick={() => handleDeleteDiscussion(talk)} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg shrink-0" title="토론 삭제">
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                        {total > 0 && (
+                          <div className="flex h-2 rounded-full overflow-hidden bg-[#f0f2f5]">
+                            <div className="bg-[#00843D]" style={{ width: `${(agree / total) * 100}%` }} />
+                            <div className="bg-red-400" style={{ width: `${(disagree / total) * 100}%` }} />
+                          </div>
+                        )}
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => handleDiscussionVote(talk, 'agree')}
+                            className={`flex-1 py-2 rounded-xl text-[12px] font-black transition-all active:scale-95 ${myVote === 'agree' ? 'bg-[#00843D] text-white' : 'bg-[#00843D]/10 text-[#00843D] hover:bg-[#00843D]/20'}`}
+                          >
+                            👍 찬성 {agree}
+                          </button>
+                          <button
+                            onClick={() => handleDiscussionVote(talk, 'disagree')}
+                            className={`flex-1 py-2 rounded-xl text-[12px] font-black transition-all active:scale-95 ${myVote === 'disagree' ? 'bg-red-500 text-white' : 'bg-red-50 text-red-500 hover:bg-red-100'}`}
+                          >
+                            👎 반대 {disagree}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {/* ── 과거 날짜 아카이브 ── */}
