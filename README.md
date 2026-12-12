@@ -36,3 +36,5 @@ If you are developing a production application, we recommend using TypeScript wi
 
 권한 재부여 후 재배포 확인용 메모 (2026-12-12 22:50 KST).
 <!-- redeploy check 2026-12-12: Firebase service account secret re-entered -->
+
+<!-- 배포 재시도 확인: 2026-12-12 리뷰 후속 반영 -->
