@@ -125,7 +125,7 @@ const KnowledgeHub = () => {
   const [selectedVideo, setSelectedVideo] = useState(null);
 
   // Firestore & Auth states
-  const [videos, setVideos] = useState([]);
+  const [videos, setVideos] = useState(defaultVideos);
   const [user, setUser] = useState(null);
   const [videoForm, setVideoForm] = useState({
     url: '',
@@ -149,23 +149,34 @@ const KnowledgeHub = () => {
         videoList.push({ docId: doc.id, ...doc.data() });
       });
 
-      if (snapshot.metadata.hasPendingWrites || seedingStarted) {
-        setVideos(videoList);
+      if (videoList.length === 0) {
+        // Firestore가 비어 있으면 자동 시딩 성공 여부와 관계없이 기본 영상 12개를 바로 표시한다.
+        setVideos(defaultVideos);
+        if (!snapshot.metadata.fromCache && !seedingStarted) {
+          seedingStarted = true;
+          try {
+            for (const vid of defaultVideos) {
+              await addDoc(collection(db, "videos"), vid);
+            }
+          } catch (err) {
+            console.error("Error seeding default videos:", err);
+            setVideos(defaultVideos);
+          }
+        }
         return;
       }
 
-      if (videoList.length === 0 && !snapshot.metadata.fromCache) {
-        seedingStarted = true;
-        try {
-          for (const vid of defaultVideos) {
-            await addDoc(collection(db, "videos"), vid);
-          }
-        } catch (err) {
-          console.error("Error seeding default videos:", err);
-        }
-      } else {
-        setVideos(videoList);
+      if (seedingStarted && videoList.length < defaultVideos.length) {
+        // 시딩이 진행 중이거나 일부만 성공한 경우에도 기본 영상이 빠지지 않게 채워서 표시한다.
+        const existingIds = new Set(videoList.map((vid) => vid.id));
+        setVideos([
+          ...videoList,
+          ...defaultVideos.filter((vid) => !existingIds.has(vid.id)),
+        ]);
+        return;
       }
+
+      setVideos(videoList);
     }, (error) => {
       console.error("Error subscribing to videos collection:", error);
       setVideos(defaultVideos);
