@@ -116,9 +116,10 @@ const Home = ({ onWatchVideo }) => {
       title: t('features.card4.title'),
       desc: t('features.card4.desc'),
       to: '/hub',
-      img: '/images/page_1_img_1.png',
-      imgAlt: isKo ? '영광의 발자취 표지' : 'Cover of Traces of Glory',
-      imgClass: 'object-contain bg-white p-4',
+      imgs: [
+        { src: '/images/glory_cover.png', alt: isKo ? '영광의 발자취 표지' : 'Cover of Traces of Glory' },
+        { src: '/images/10years_cover.png', alt: isKo ? '새마을운동 10년사 표지' : 'Cover of Saemaul Undong 10 Years History' },
+      ],
       sectionClass: 'bg-[#e3d3b8] text-stone-900',
       eyebrowClass: 'text-stone-500',
       descClass: 'text-stone-700',
@@ -228,12 +229,26 @@ const Home = ({ onWatchVideo }) => {
               </div>
             </div>
             <div data-reveal style={{ '--reveal-delay': '160ms' }} className={`lg:col-span-6 ${chapter.flip ? 'lg:order-1' : ''}`}>
-              <img
-                src={chapter.img}
-                alt={chapter.imgAlt}
-                loading="lazy"
-                className={`aspect-[4/3] w-full ${chapter.imgClass}`}
-              />
+              {chapter.imgs ? (
+                <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                  {chapter.imgs.map((image) => (
+                    <img
+                      key={image.src}
+                      src={image.src}
+                      alt={image.alt}
+                      loading="lazy"
+                      className="aspect-[3/4] w-full bg-white object-contain p-2 shadow-sm sm:p-3"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <img
+                  src={chapter.img}
+                  alt={chapter.imgAlt}
+                  loading="lazy"
+                  className={`aspect-[4/3] w-full ${chapter.imgClass}`}
+                />
+              )}
             </div>
           </div>
         </section>
